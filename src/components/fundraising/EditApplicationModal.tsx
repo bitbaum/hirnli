@@ -7,6 +7,7 @@
 
 'use client';
 
+import { DictationField } from '@bitbaum/chatkit/react';
 import { useState, useRef, useId } from 'react';
 import {
   APPLICATION_STATUSES,
@@ -216,13 +217,13 @@ export function EditApplicationModal({
               <label htmlFor={`${id}-project-focus`} className={FORM_LABEL_CLASS}>
                 Projektfokus
               </label>
-              <input
+              <DictationField
                 id={`${id}-project-focus`}
-                type="text"
+                ariaLabel="Projektfokus"
+                multiline={false}
                 value={projectFocus}
-                onChange={(e) => setProjectFocus(e.target.value)}
+                onValueChange={setProjectFocus}
                 placeholder="z.B. Hub-Einrichtung"
-                className={FORM_INPUT_CLASS}
               />
             </div>
           </div>
@@ -249,13 +250,12 @@ export function EditApplicationModal({
             <label htmlFor={`${id}-notes`} className={FORM_LABEL_CLASS}>
               Notizen
             </label>
-            <textarea
+            <DictationField
               id={`${id}-notes`}
               value={customizationNotes}
-              onChange={(e) => setCustomizationNotes(e.target.value)}
+              onValueChange={setCustomizationNotes}
               rows={3}
               placeholder="Interne Notizen, Anpassungen, Besonderheiten..."
-              className={FORM_INPUT_CLASS}
             />
           </div>
 

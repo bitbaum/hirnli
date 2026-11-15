@@ -10,6 +10,7 @@
  * actually contains.
  */
 
+import { DictationField } from '@bitbaum/chatkit/react';
 import { useActionState, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { fieldLabel, SECTION_LABELS } from '@/lib/content/field-labels';
@@ -95,40 +96,42 @@ export function BlockEditorForm({
               const value = values[f.path] ?? '';
               const isTodo = value.includes(TODO_MARKER);
               const r = rows(value);
+              const labelNode = (
+                <span className="flex items-center gap-2">
+                  {fieldLabel(f.path)}
+                  {isTodo && (
+                    <span className="rounded bg-surface-raised px-1.5 py-0.5 text-xs font-normal text-text-muted">
+                      offen
+                    </span>
+                  )}
+                </span>
+              );
+              const setValue = (next: string) => setValues((v) => ({ ...v, [f.path]: next }));
+              if (f.kind !== 'number') {
+                // Prose: chatkit's field, so the microphone is part of it.
+                return (
+                  <DictationField
+                    key={f.path}
+                    className="text-sm font-medium text-text-primary"
+                    label={labelNode}
+                    name={`f:${f.path}`}
+                    multiline={r > 0}
+                    rows={r > 0 ? r : undefined}
+                    value={value}
+                    onValueChange={setValue}
+                  />
+                );
+              }
               return (
                 <label key={f.path} className="text-sm font-medium text-text-primary">
-                  <span className="flex items-center gap-2">
-                    {fieldLabel(f.path)}
-                    {isTodo && (
-                      <span className="rounded bg-surface-raised px-1.5 py-0.5 text-xs font-normal text-text-muted">
-                        offen
-                      </span>
-                    )}
-                  </span>
-                  {f.kind === 'number' ? (
-                    <input
-                      name={`f:${f.path}`}
-                      inputMode="decimal"
-                      className={FIELD}
-                      value={value}
-                      onChange={(e) => setValues((v) => ({ ...v, [f.path]: e.target.value }))}
-                    />
-                  ) : r > 0 ? (
-                    <textarea
-                      name={`f:${f.path}`}
-                      rows={r}
-                      className={FIELD}
-                      value={value}
-                      onChange={(e) => setValues((v) => ({ ...v, [f.path]: e.target.value }))}
-                    />
-                  ) : (
-                    <input
-                      name={`f:${f.path}`}
-                      className={FIELD}
-                      value={value}
-                      onChange={(e) => setValues((v) => ({ ...v, [f.path]: e.target.value }))}
-                    />
-                  )}
+                  {labelNode}
+                  <input
+                    name={`f:${f.path}`}
+                    inputMode="decimal"
+                    className={FIELD}
+                    value={value}
+                    onChange={(e) => setValue(e.target.value)}
+                  />
                 </label>
               );
             })}

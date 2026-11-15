@@ -42,6 +42,7 @@
     "@bitbaum/accountkit": "^0.32.1",
     "@bitbaum/ai-kit": "^1.30.0",
     "@bitbaum/chartkit": "^0.8.0",
+    "@bitbaum/chatkit": "^0.44.0",
     "@bitbaum/design-tokens": "^1.7.1",
     "@bitbaum/mail-kit": "^0.4.0",
     "@bitbaum/whenkit": "^0.3.3",

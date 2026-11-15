@@ -1,3 +1,4 @@
+import { DictationField } from '@bitbaum/chatkit/react';
 import { useId } from 'react';
 import { FORM_INPUT_CLASS, FORM_LABEL_CLASS, FORM_GRID_2COL_CLASS } from '@/lib/utils/form-classes';
 import type { ApplicationStatusId } from '@/lib/config/application-statuses';
@@ -96,31 +97,25 @@ export function ApplicationOutcomeFields({
     <>
       {status === 'accepted' && (
         <div>
-          <label htmlFor={`${id}-success-factors`} className={FORM_LABEL_CLASS}>
-            Erfolgsfaktoren
-          </label>
-          <textarea
+          <DictationField
             id={`${id}-success-factors`}
+            label="Erfolgsfaktoren"
             value={successFactors}
-            onChange={(e) => onChange('successFactors', e.target.value)}
+            onValueChange={(v) => onChange('successFactors', v)}
             rows={rows}
             placeholder="Was hat zum Erfolg beigetragen?"
-            className={FORM_INPUT_CLASS}
           />
         </div>
       )}
       {status === 'rejected' && (
         <div>
-          <label htmlFor={`${id}-rejection-reason`} className={FORM_LABEL_CLASS}>
-            Ablehnungsgrund
-          </label>
-          <textarea
+          <DictationField
             id={`${id}-rejection-reason`}
+            label="Ablehnungsgrund"
             value={rejectionReason}
-            onChange={(e) => onChange('rejectionReason', e.target.value)}
+            onValueChange={(v) => onChange('rejectionReason', v)}
             rows={rows}
             placeholder="Warum wurde das Gesuch abgelehnt?"
-            className={FORM_INPUT_CLASS}
           />
         </div>
       )}
