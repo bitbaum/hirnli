@@ -1,5 +1,6 @@
 'use client';
 
+import { DictationField } from '@bitbaum/chatkit/react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
@@ -163,12 +164,12 @@ export default function FoundationResearchEditPanel({
           <label className={FORM_LABEL_CLASS}>Stiftungszweck</label>
           <CharCounter value={purpose} min={QUALITY_THRESHOLDS.purposeSummaryMinChars} />
         </div>
-        <textarea
+        <DictationField
+          ariaLabel="Stiftungszweck"
           value={purpose}
-          onChange={(e) => setPurpose(e.target.value)}
+          onValueChange={setPurpose}
           rows={4}
           placeholder="Was ist der Stiftungszweck? (aus Statuten, Website oder ESA-Register)"
-          className={FORM_INPUT_CLASS}
         />
       </div>
 
@@ -177,12 +178,12 @@ export default function FoundationResearchEditPanel({
           <label className={FORM_LABEL_CLASS}>Recherche-Notizen</label>
           <CharCounter value={notes} min={QUALITY_THRESHOLDS.researchNotesMinChars} />
         </div>
-        <textarea
+        <DictationField
+          ariaLabel="Recherche-Notizen"
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
+          onValueChange={setNotes}
           rows={5}
           placeholder="Warum passt diese Stiftung? Besonderheiten, Förderhistorie, Hinweise zur Bewerbung..."
-          className={FORM_INPUT_CLASS}
         />
       </div>
 
