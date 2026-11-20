@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { DictationField } from '@bitbaum/chatkit/react';
 import { AI_PRESETS } from '@/lib/config/ai-presets';
 import { buildExternalPrompt } from '@/lib/domain/prompt-builder';
 import type { FoundationAIContext } from '@/lib/domain/ai-context';
@@ -50,6 +51,7 @@ export default function FieldRow({
   const { copied, copy } = useCopyToClipboard({ resetAfter: UI_TIMINGS.copySuccessShort });
 
   const isModified = value !== originalValue;
+  const fieldId = useId();
 
   // The prompt tells a frontier model who it is writing for. Read from the
   // provider, not imported: this text is pasted into ChatGPT and comes back as
@@ -93,7 +95,9 @@ export default function FieldRow({
       {/* Label row */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <label className="heading-xs-label">{label}</label>
+          <label htmlFor={fieldId} className="heading-xs-label">
+            {label}
+          </label>
           {isModified && (
             <button
               type="button"
@@ -132,28 +136,17 @@ export default function FieldRow({
         </div>
       </div>
 
-      {/* Text input */}
-      {multiline ? (
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onBlur={onBlur}
-          placeholder={placeholder}
-          rows={4}
-          className="block w-full resize-y rounded-md border border-border-default bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none transition focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
-        />
-      ) : (
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onBlur={onBlur}
-          placeholder={placeholder}
-          className="block w-full rounded-md border border-border-default bg-surface-raised px-3 py-2 text-sm text-text-primary outline-none transition focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary"
-        />
-      )}
-      {/* Field location hint */}
-      <p className="text-sm text-text-muted">{fieldDescription}</p>
+      {/* Text input — chatkit's field: the microphone is part of it */}
+      <DictationField
+        id={fieldId}
+        value={value}
+        onValueChange={onChange}
+        onBlur={onBlur}
+        placeholder={placeholder}
+        multiline={multiline}
+        rows={4}
+        hint={fieldDescription}
+      />
 
       {/* AI panel */}
       {showAi && (
@@ -175,16 +168,17 @@ export default function FieldRow({
 
           {/* Custom instruction */}
           <div className="flex gap-2">
-            <input
-              type="text"
+            <DictationField
+              className="min-w-0 flex-1"
+              ariaLabel="Eigene Anweisung an die KI"
               value={aiInstruction}
-              onChange={(e) => setAiInstruction(e.target.value)}
+              onValueChange={setAiInstruction}
+              onSubmit={() => runAi(aiInstruction)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') runAi(aiInstruction);
                 if (e.key === 'Escape') setShowAi(false);
               }}
+              multiline={false}
               placeholder="Eigene Anweisung, z.B. «Auf Winterthur-Fokus anpassen»"
-              className="min-w-0 flex-1 rounded bg-surface-raised px-2.5 py-1.5 text-sm text-text-secondary outline-none ring-1 ring-border focus-visible:ring-primary"
               autoFocus
             />
             <button

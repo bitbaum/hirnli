@@ -7,6 +7,7 @@
 
 'use client';
 
+import { DictationField } from '@bitbaum/chatkit/react';
 import { use, useEffect } from 'react';
 import Link from 'next/link';
 import Card from '@/components/ui/Card';
@@ -195,24 +196,24 @@ export default function ApplicationDetailPage({ params }: ApplicationDetailProps
             </div>
             <div>
               <label className={labelClass}>Projektfokus</label>
-              <input
-                type="text"
+              <DictationField
+                ariaLabel="Projektfokus"
+                multiline={false}
                 value={fields.projectFocus}
-                onChange={(e) => updateField('projectFocus', e.target.value)}
+                onValueChange={(v) => updateField('projectFocus', v)}
                 placeholder="z.B. Hub-Einrichtung"
-                className={inputClass}
               />
             </div>
           </div>
 
           <div>
             <label className={labelClass}>Notizen</label>
-            <textarea
+            <DictationField
+              ariaLabel="Notizen"
               value={fields.customizationNotes}
-              onChange={(e) => updateField('customizationNotes', e.target.value)}
+              onValueChange={(v) => updateField('customizationNotes', v)}
               rows={4}
               placeholder="Interne Notizen, Anpassungen, Besonderheiten..."
-              className={inputClass}
             />
           </div>
         </Card>

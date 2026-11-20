@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@bitbaum/chartkit/styles.css';
+@import '@bitbaum/chatkit/styles.css';
 
 /* ─── Dark-mode variant ────────────────────────────────────────────────────── */
 @custom-variant dark (&:is(.dark *));
