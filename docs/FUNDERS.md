@@ -192,6 +192,47 @@ nobody assumes the generalisation is finished.
   without a legal entity can be entered, but most foundations will not fund
   it, and the onboarding should say so before any research is spent.
 
+## Hirnli as its own product (proposal for the owner)
+
+Not decided. Written 2026-11-29 at the owner's request, to be accepted,
+changed or struck. Nothing in this section is built or promised anywhere.
+
+**What it is.** One place where an organisation sees every way it could be
+financed, each with the same three things: who exists (a register with its
+sources), how well each fits (with the reasons, and with "unknown" shown as
+unknown), and a document for each one worth approaching. OrangeCat is for
+everything; Hirnli is for this one question.
+
+**Who it is for.** A small organisation with real work and no fundraiser:
+a Verein, a project on the way to becoming one, a young company. Someone who
+today loses weeks finding out who funds what and rewriting the same text.
+
+**What the first paying user looks like.** Proposed, not observed: a Swiss
+non-profit with a legal entity, an annual report and one person who writes
+applications beside their real job. It pays for the foundation side, because
+that side has a complete official register and a finished document. BiasLens
+is not that user yet (no legal entity), which is why it is a good test of
+everything that has to work before a document is written. No price is stated
+here because none has been tested.
+
+**What must be true before the investor and lender registers are opened to
+other organisations.** Each line is a condition, not a plan:
+
+1. The owner has used the investor side for a real raise and says the fit and
+   the memo saved time. Until then it is a tool for one person.
+2. Every row has been read by a second reader, and rows carry a re-read date
+   younger than the staleness limit, or are shown as stale.
+3. There is a named person who maintains the register. A hand-curated register
+   nobody maintains turns into the guessed data this product exists to avoid.
+4. Themes are per-seeker data, so two organisations on the foundation side do
+   not share one organisation's fields of work.
+5. The legal question is answered in writing by a lawyer: what Hirnli may do
+   for a third party that is raising equity or debt, without advising on or
+   offering investments. Until then, other organisations get the foundation
+   side only.
+6. Still no marketplace. Opening the registers to more seekers changes who
+   reads them. It does not let funders browse seekers, and it sends nothing.
+
 ## Order of work
 
 1. This document.
