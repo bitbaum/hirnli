@@ -77,15 +77,19 @@ opens the fund's own site or a named news report and records what it says.
   stage, sector, geography, check size. Each returns match, no match, or
   "unknown" when either side has no sourced value. Unknown is never counted as
   a match. The score is shown with its reasons, never alone.
-- **Page.** `/fundraising/investoren` (list, sorted by fit for the viewing
-  organisation) and `/fundraising/investoren/[slug]` (facts with sources, fit
+- **Page.** `/o/<slug>/fundraising/investoren` (list, sorted by fit for the viewing
+  organisation) and `…/investoren/<investor>` (facts with sources, fit
   with reasons). Both sit behind the internal gate like the rest of
   `/fundraising`.
 - **Document.** A one-page memo per investor
   (`src/lib/domain/investor-memo.ts`), composed the way a Gesuch is: from the
   seeker's own profile and raise profile, and from the investor's sourced
   facts. It states only what the seeker has recorded as true and built. It is
-  rendered for the seeker to read, edit elsewhere and send personally.
+  rendered on the investor's page for the seeker to read, print, rework and
+  send personally. There is no PDF route yet; the page prints.
+- **First rows.** `data/investors/seed-2026-11-29.json`: nine investors, read
+  on their own sites and in named news reports on 2026-11-29. They are in the
+  repository, not in the production database: the import is run by a person.
 
 What an investor row is **not**: a recommendation, a claim that the fund is
 raising or open, or evidence the fund knows the seeker exists.

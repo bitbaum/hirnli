@@ -525,3 +525,36 @@ export const funderProfiles = pgTable(
 );
 
 export type FunderProfileRow = typeof funderProfiles.$inferSelect;
+
+/**
+ * Investors — the second register, beside foundations.
+ *
+ * Shared by every seeker and owned by none, like `foundations`, and for the
+ * same reason has no `org_id`: who an investor is does not depend on who asks.
+ * What one seeker makes of an investor is computed from that seeker's own
+ * raise profile (`org_content['raise-profile']`) and is not stored here.
+ *
+ * Unlike foundations there is no official register to import, so every row is
+ * hand-curated and every fact inside `data` carries the URL it was read from
+ * and the date (`investorSchema` in src/lib/schemas/investor.ts). `data` is
+ * validated on every read; a row that fails is not shown.
+ *
+ * Deliberately no contact columns. See docs/FUNDERS.md.
+ */
+export const investors = pgTable(
+  'fundraising_investors',
+  {
+    /** kebab-case slug, e.g. 'verve-ventures'. Equals `data.id`. */
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    data: jsonb('data').notNull(),
+    archived: boolean('archived').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    byArchived: index('fund_investors_archived_idx').on(table.archived),
+  }),
+);
+
+export type InvestorRow = typeof investors.$inferSelect;

@@ -386,6 +386,21 @@ Quality gate is enforced at import time by `src/lib/domain/foundation-quality.ts
 
 ---
 
+## Investor Register
+
+The second register, beside foundations: `fundraising_investors`, read through
+`src/lib/db/investors-repo.ts`, shown at `/o/<slug>/fundraising/investoren`. It is
+hand-curated, and every fact carries the URL it was read from and the date
+(`src/lib/schemas/investor.ts`); the schema refuses a fact without a source and
+has no field for a person. Fit (`src/lib/domain/investor-fit.ts`) compares an
+investor with the organisation's `org_content['raise-profile']`; a missing value
+on either side is "unknown", never a match. The memo
+(`src/lib/domain/investor-memo.ts`) is internal: nothing sends it and there is
+no share link. What is built, what is not, and why there is no marketplace:
+`docs/FUNDERS.md`.
+
+---
+
 ## Organization Profile
 
 ### `org_profiles.profile` — Identity SSOT

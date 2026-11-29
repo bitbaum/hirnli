@@ -25,6 +25,8 @@
     "research:batch": "tsx scripts/foundation-batch-research.ts",
     "screen": "tsx scripts/foundation-screen.ts",
     "screen:org": "tsx scripts/org-screen.ts",
+    "investors:import": "tsx scripts/investor-import.ts",
+    "raise-profile:put": "tsx scripts/raise-profile-put.ts",
     "research:queue": "tsx scripts/foundation-research-queue.ts",
     "zhaw:ingest": "tsx scripts/zhaw-ingest.ts",
     "pipeline:incremental": "tsx scripts/pipeline-incremental.ts",

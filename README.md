@@ -149,6 +149,7 @@ rewriting analysis + branding, not re-doing the registry.
 - **[`docs/DATABASE_SETUP.md`](./docs/DATABASE_SETUP.md)** — PostgreSQL + Drizzle local-dev setup
 - **[`docs/REWRITE-PLAN.md`](./docs/REWRITE-PLAN.md)** — what a measured audit found, the target shape and the order of the rewrite
 - **[`ROADMAP.md`](./ROADMAP.md)** and **[`CHANGELOG.md`](./CHANGELOG.md)** — the public records; the site renders them at `/roadmap` and `/changelog`
+- **[`docs/FUNDERS.md`](./docs/FUNDERS.md)** — how "funder" generalises from foundation to investor, lender and donor; the investor register; why there is no marketplace
 - **[`public/documents/README.md`](./public/documents/README.md)** — anonymised source document library
 
 ---

@@ -38,7 +38,7 @@ Stated by BiasLens about itself, and binding on any document Hirnli generates:
   audio/video debates, cross-outlet comparisons.
 - **Teaching.** The tool can be used in a lesson as it is. An interface for
   teachers and newsrooms is an open roadmap item, not built (`ROADMAP.md`,
-  unchecked; `docs/plans/2026-11-ready-for-users.md` describes class codes as
+  unchecked; its "ready for users" plan of November 2026 in the BiasLens repository describes class codes as
   what would have to change). No school or teacher is recorded as using it.
 - **The commercial side** (AI spokespeople for people who claim a profile) is
   not what a foundation funds and is left out of the foundation side entirely.
@@ -118,6 +118,21 @@ liquidation); it is where reading starts.
 
 The candidate file is `research/org-screen/biaslens-<date>.json` (not
 committed; it is reproducible from the two commands above).
+
+## Investor side
+
+`raise-profile.json` is what BiasLens would tell an investor: what is built
+(each line with a link), what is not, and four values the owner has not decided
+(stage, amount, seat, legal entity), each empty with its reason. Until they are
+filled, the fit of every investor is mostly "offen" (unknown), which is the
+true answer.
+
+```bash
+pnpm run raise-profile:put -- --org biaslens          # dry run
+pnpm run investors:import -- data/investors/seed-2026-11-29.json   # dry run
+```
+
+Both write only with `--write`, and need the organisation to exist first.
 
 ## Leads outside the keyword screen
 

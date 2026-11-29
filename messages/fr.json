@@ -111,6 +111,13 @@
       "label": "Méthodologie du pipeline",
       "desc": "🔬 Comment trouver les bonnes parmi {universe} fondations"
     },
+    "investorenSection": {
+      "label": "Investisseurs"
+    },
+    "investoren": {
+      "label": "Registre des investisseurs",
+      "desc": "Tenu à la main, chaque donnée avec sa source"
+    },
     "dokumente": {
       "label": "Documents"
     },
