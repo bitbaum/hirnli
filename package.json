@@ -24,6 +24,7 @@
     "research:foundation": "tsx scripts/foundation-research-assistant.ts",
     "research:batch": "tsx scripts/foundation-batch-research.ts",
     "screen": "tsx scripts/foundation-screen.ts",
+    "screen:org": "tsx scripts/org-screen.ts",
     "research:queue": "tsx scripts/foundation-research-queue.ts",
     "zhaw:ingest": "tsx scripts/zhaw-ingest.ts",
     "pipeline:incremental": "tsx scripts/pipeline-incremental.ts",
