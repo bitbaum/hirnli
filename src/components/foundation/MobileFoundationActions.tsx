@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import AddToPipelineButton from './AddToPipelineButton';
 import { Button } from '@/components/ui/Button';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 interface Props {
   foundationId: string;
@@ -17,6 +18,7 @@ export default function MobileFoundationActions({
   gesuchReady,
   priorityLevel,
 }: Props) {
+  const wp = useWorkspacePath();
   const [inPipeline, setInPipeline] = useState(false);
 
   return (
@@ -29,11 +31,11 @@ export default function MobileFoundationActions({
       />
       {gesuchReady && !inPipeline && (
         <>
-          <Button href={`/fundraising/stiftungen/${foundationId}/gesuch`} size="sm">
+          <Button href={wp(`/fundraising/stiftungen/${foundationId}/gesuch`)} size="sm">
             Gesuch öffnen
           </Button>
           <Button
-            href={`/api/pdf/gesuch/${foundationId}`}
+            href={wp(`/api/pdf/gesuch/${foundationId}`)}
             variant="secondary"
             size="sm"
             target="_blank"

@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import Badge from '@/components/ui/Badge';
 import type { Foundation } from '@/lib/schemas/foundation';
@@ -14,6 +16,7 @@ import { hasGesuchPage } from '@/lib/domain/foundation-helpers';
 import { QUALITY_THRESHOLDS } from '@/lib/config/fit-scoring';
 import { isRegistryUrl } from '@/lib/config/registry-domains';
 import ThemeBadgeList from './ThemeBadgeList';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 interface FoundationCardProps {
   foundation: Foundation;
@@ -23,6 +26,7 @@ interface FoundationCardProps {
 }
 
 export default function FoundationCard({ foundation: f, inPipeline, score }: FoundationCardProps) {
+  const wp = useWorkspacePath();
   const statusLabel = STATUS_LABELS[f.status];
   const typeLabel = TYPE_LABELS[f.type];
   const { tierLabel, tierColor, fitLevel, trustDisplay } = getFoundationPresentation(f);
@@ -45,7 +49,7 @@ export default function FoundationCard({ foundation: f, inPipeline, score }: Fou
 
   return (
     <Link
-      href={`/fundraising/stiftungen/${f.slug}`}
+      href={wp(`/fundraising/stiftungen/${f.slug}`)}
       className="block rounded-lg border border-border-default bg-surface-base p-4 transition-all hover:border-primary/30 hover:shadow-md hover:no-underline"
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">

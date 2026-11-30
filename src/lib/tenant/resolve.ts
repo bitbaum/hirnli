@@ -14,6 +14,7 @@
  */
 
 import { cache } from 'react';
+import { parseVisibility, type OrgVisibility } from './visibility';
 import { TENANT_HOST_HEADER, TENANT_PATH_HEADER } from './registry';
 import { safeNextPath } from '@/lib/auth/next-path';
 import { PLATFORM_BRAND } from '@/lib/config/platform-brand';
@@ -79,6 +80,37 @@ export const workspaceSlug = cache(async (): Promise<string | null> => {
   return match ? match[1] : null;
 });
 
+/** Where share links live: `src/app/(share)/gesuch/share/[token]`. */
+const SHARE_PATH_PREFIX = '/gesuch/share/';
+
+/** Which organisation a host belongs to, and whether it shows itself. */
+const orgOfHost = cache(
+  async (host: string): Promise<{ orgId: string; visibility: OrgVisibility } | null> => {
+    const rows = await db
+      .select({ orgId: orgDomains.orgId, visibility: orgProfiles.visibility })
+      .from(orgDomains)
+      .innerJoin(orgProfiles, eq(orgProfiles.orgId, orgDomains.orgId))
+      .where(eq(orgDomains.host, host))
+      .limit(1);
+    const row = rows[0];
+    return row ? { orgId: row.orgId, visibility: parseVisibility(row.visibility) } : null;
+  },
+);
+
+/**
+ * The organisation this HOST belongs to, private or not, or null.
+ *
+ * For the two things a private organisation's host still answers: a share
+ * link (one document, behind its own signed token) and the redirect of old
+ * tool links into the workspace. Anything that renders the organisation's
+ * public pages uses getTenant(), which a private organisation does not pass.
+ */
+export const getHostOrgIdAnyVisibility = cache(async (): Promise<string | null> => {
+  const host = (await headers()).get(TENANT_HOST_HEADER);
+  if (!host) return null;
+  return (await orgOfHost(host))?.orgId ?? null;
+});
+
 const resolveOrgId = cache(async (): Promise<string | null> => {
   // A workspace URL says which organisation it is for. That wins over the
   // host: the workspace lives on the platform's host, which is no
@@ -107,13 +139,17 @@ const resolveOrgId = cache(async (): Promise<string | null> => {
     );
   }
 
-  const rows = await db
-    .select({ orgId: orgDomains.orgId })
-    .from(orgDomains)
-    .where(eq(orgDomains.host, host))
-    .limit(1);
-
-  const orgId = rows[0]?.orgId;
+  const hostOrg = await orgOfHost(host);
+  // A private organisation has a workspace and no public site. Its host then
+  // answers like a host nobody registered: with the product's own page, which
+  // says nothing about whether the organisation exists.
+  //
+  // One path is exempt: a share link. It is one document behind its own signed
+  // token, sent by the organisation to one reader, and a private organisation
+  // still has to be able to send its application to somebody.
+  const path = (await headers()).get(TENANT_PATH_HEADER) ?? '';
+  const shows = hostOrg?.visibility === 'public' || path.startsWith(SHARE_PATH_PREFIX);
+  const orgId = hostOrg && shows ? hostOrg.orgId : undefined;
   if (!orgId) {
     // A host nobody has registered is not a tenant — so serve the PRODUCT, not
     // a customer. This is the third possible answer and the only correct one:

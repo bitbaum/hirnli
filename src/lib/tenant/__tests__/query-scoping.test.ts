@@ -41,9 +41,9 @@ describe('tenant query scoping', () => {
 
   it('resolves the org id per request in the gesuch-overrides routes', () => {
     const routes = [
-      'src/app/api/gesuch-overrides/route.ts',
-      'src/app/api/gesuch-overrides/[slug]/route.ts',
-      'src/app/api/gesuch-overrides/[slug]/variants/route.ts',
+      'src/app/o/[slug]/api/gesuch-overrides/route.ts',
+      'src/app/o/[slug]/api/gesuch-overrides/[foundation]/route.ts',
+      'src/app/o/[slug]/api/gesuch-overrides/[foundation]/variants/route.ts',
     ];
     for (const r of routes) {
       const src = readFileSync(r, 'utf-8');

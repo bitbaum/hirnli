@@ -13,6 +13,7 @@ import {
   API_ERR_DELETE,
 } from '@/lib/utils/errors';
 import { normalizeDateInput } from '@/lib/utils/format';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 export interface ApplicationFormFields {
   status: ApplicationStatusId;
@@ -83,6 +84,7 @@ export function buildPatchPayload(fields: ApplicationFormFields) {
 }
 
 export function useApplicationForm(id: string) {
+  const wp = useWorkspacePath();
   const router = useRouter();
   const [foundation, setFoundation] = useState<FoundationRowWithAssessment | null>(null);
   const [foundationDetail, setFoundationDetail] = useState<Foundation | null>(null);
@@ -160,7 +162,7 @@ export function useApplicationForm(id: string) {
     try {
       const result = await deleteApplication(id);
       if (result.success) {
-        router.push('/fundraising/applications');
+        router.push(wp('/fundraising/applications'));
       } else {
         setDeleteError(result.error ?? API_ERR_DELETE);
         setIsDeleting(false);
@@ -169,7 +171,7 @@ export function useApplicationForm(id: string) {
       setDeleteError(NET_ERR_DELETE);
       setIsDeleting(false);
     }
-  }, [id, router]);
+  }, [id, router, wp]);
 
   return {
     foundation,

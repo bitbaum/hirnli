@@ -8,6 +8,7 @@ import { READINESS_ENGINE } from '@/lib/config/fit-scoring';
 import type { QualityTier } from '@/lib/schemas/foundation';
 import type { FilterPresetId } from '@/lib/domain/foundation-filter';
 import type { ResearchStats } from '@/lib/domain/foundation-research-stats';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 interface Props {
   researchStats: ResearchStats;
@@ -39,6 +40,7 @@ export default function PipelineOverviewCard({
   onTogglePriority,
   onToggleRequireGesuch,
 }: Props) {
+  const wp = useWorkspacePath();
   const TILE_INTERACTIVE =
     'w-full cursor-pointer transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
   const ACTIVE_RING = 'ring-2 ring-primary ring-offset-1';
@@ -143,7 +145,10 @@ export default function PipelineOverviewCard({
 
       <p className="text-sm text-text-muted">
         Priorität = Fit × Bereitschaft. Scores algorithmisch berechnet.{' '}
-        <Link href="/fundraising/scoring-methodik" className="text-primary-text hover:underline">
+        <Link
+          href={wp('/fundraising/scoring-methodik')}
+          className="text-primary-text hover:underline"
+        >
           Methodik
         </Link>
       </p>

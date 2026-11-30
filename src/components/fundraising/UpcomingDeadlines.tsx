@@ -15,6 +15,7 @@ import {
 } from '@/lib/utils/time';
 import { getStatusConfig } from '@/lib/config/application-statuses';
 import type { ApplicationStatusId } from '@/lib/config/application-statuses';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 export interface Deadline {
   id: string;
@@ -30,6 +31,7 @@ interface UpcomingDeadlinesProps {
 }
 
 export function UpcomingDeadlines({ deadlines }: UpcomingDeadlinesProps) {
+  const wp = useWorkspacePath();
   const getUrgencyColor = (days: number) => {
     if (days <= DEADLINE_CRITICAL_DAYS) return 'bg-danger/10 border-danger/20 text-danger-text';
     if (days <= DEADLINE_WARNING_DAYS) return 'bg-warning/10 border-warning/20 text-warning-text';
@@ -55,7 +57,7 @@ export function UpcomingDeadlines({ deadlines }: UpcomingDeadlinesProps) {
       {deadlines.map((deadline) => (
         <Link
           key={deadline.id}
-          href={`/fundraising/applications/${deadline.id}`}
+          href={wp(`/fundraising/applications/${deadline.id}`)}
           className={`block border rounded-lg p-4 hover:shadow-md transition-shadow ${getUrgencyColor(deadline.daysUntilDeadline)}`}
         >
           <div className="flex items-start justify-between">

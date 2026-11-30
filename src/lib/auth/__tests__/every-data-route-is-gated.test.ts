@@ -7,15 +7,22 @@
  * that does not start with the gate. It is a source test on purpose: the
  * failure it guards against is a line that is missing.
  *
- * The public routes are listed with the reason each is public. Adding to that
- * list is a decision somebody makes and explains.
+ * Data routes live in the workspace, `src/app/o/[slug]/api`: the organisation
+ * is in the URL and the gate reads it from there. `src/app/api` holds only the
+ * routes that act for no organisation. Those are listed with the reason each
+ * is public; adding to that list is a decision somebody makes and explains. A
+ * data route put back under `src/app/api` would have no organisation to act
+ * for, so the test refuses that too.
  */
 
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const API_DIR = 'src/app/api';
+/** Routes that act for no organisation. */
+const PUBLIC_API_DIR = 'src/app/api';
+/** One organisation's data: every route here is gated. */
+const API_DIR = 'src/app/o/[slug]/api';
 
 const PUBLIC_ROUTES: Record<string, string> = {
   'auth/[...all]': 'The account system itself: sign-in has to be reachable signed out.',
@@ -41,7 +48,11 @@ function routeFiles(dir: string): string[] {
   });
 }
 
-const routeName = (file: string) => file.replace(`${API_DIR}/`, '').replace(/\/?route\.tsx?$/, '');
+const routeName = (file: string) =>
+  file
+    .replace(`${API_DIR}/`, '')
+    .replace(`${PUBLIC_API_DIR}/`, '')
+    .replace(/\/?route\.tsx?$/, '');
 
 /** method → the handler's source, from its declaration to the next one. */
 function handlers(source: string): Record<string, string> {
@@ -55,14 +66,28 @@ function handlers(source: string): Record<string, string> {
   return out;
 }
 
-const files = routeFiles(API_DIR);
-const gated = files.filter((f) => !(routeName(f) in PUBLIC_ROUTES));
+const publicFiles = routeFiles(PUBLIC_API_DIR);
+const gated = routeFiles(API_DIR);
 
 describe('every data route is gated', () => {
   it('finds the routes it is meant to check', () => {
-    expect(files.length).toBeGreaterThan(20);
+    expect(gated.length).toBeGreaterThan(15);
     for (const name of Object.keys(PUBLIC_ROUTES)) {
-      expect(files.map(routeName), `stale exemption: ${name}`).toContain(name);
+      expect(publicFiles.map(routeName), `stale exemption: ${name}`).toContain(name);
+    }
+  });
+
+  it('nothing but the public routes is left outside the workspace', () => {
+    // A route under src/app/api has no organisation in its URL, so the gate
+    // answers 404 there: a data route added here would be dead, or worse,
+    // written without the gate to make it work.
+    const strays = publicFiles.map(routeName).filter((name) => !(name in PUBLIC_ROUTES));
+    expect(strays, `data routes belong in ${API_DIR}`).toEqual([]);
+  });
+
+  it('no public route sits in the workspace', () => {
+    for (const file of gated) {
+      expect(routeName(file) in PUBLIC_ROUTES, file).toBe(false);
     }
   });
 
@@ -116,8 +141,19 @@ describe('every data route is gated', () => {
 });
 
 describe('the tools are members only', () => {
-  it('one layout covers every page under /fundraising', () => {
-    const layout = readFileSync('src/app/(tenant)/fundraising/layout.tsx', 'utf-8');
-    expect(layout).toMatch(/await requireOrgPage\(\)/);
+  it('one layout covers every page and route under /o/[slug]', () => {
+    const layout = readFileSync('src/app/o/[slug]/layout.tsx', 'utf-8');
+    expect(layout).toMatch(/const access = await getOrgAccess\(slug\);/);
+    expect(layout).toMatch(/if \(!access\) redirect\(/);
+  });
+
+  it('the tools have no pages left on an organisation’s own host', () => {
+    // Only the redirect to the workspace remains there.
+    const left = readdirSync('src/app/(tenant)/fundraising');
+    expect(left).toEqual(['[[...rest]]']);
+    const page = readFileSync('src/app/(tenant)/fundraising/[[...rest]]/page.tsx', 'utf-8');
+    expect(page).toMatch(
+      /redirect\(\s*`https:\/\/\$\{PLATFORM_HOST\}\/o\/\$\{[\w.]+\}\/fundraising\//,
+    );
   });
 });

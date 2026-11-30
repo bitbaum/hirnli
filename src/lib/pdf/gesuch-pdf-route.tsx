@@ -32,7 +32,7 @@ import { streamToBuffer, sanitizeFoundationFilename } from '@/lib/pdf/utils';
 import { apiError } from '@/lib/api/route-helpers';
 import { getTenant } from '@/lib/tenant/resolve';
 
-type RouteContext = { params: Promise<{ slug: string }> };
+type RouteContext = { params: Promise<{ slug: string; foundation: string }> };
 
 interface GesuchPdfRouteSpec {
   /** The react-pdf document rendered from the composed gesuch. */
@@ -49,7 +49,7 @@ export function createGesuchPdfRoute({ Document, filenamePrefix, errorLabel }: G
     const caller = await requireOrgApi();
     if (caller instanceof NextResponse) return caller;
     try {
-      const { slug } = await params;
+      const { foundation: slug } = await params;
 
       const foundation = await getFoundationBySlug(slug);
       if (!foundation) {

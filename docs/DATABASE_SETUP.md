@@ -27,7 +27,7 @@ SHARE_SECRET=...         # required for /gesuch/share/[token] HMAC tokens
 
 ## Step 2 — Verify connection
 
-Run `pnpm run dev` and load `/fundraising/stiftungen` — foundation pages read
+Run `pnpm run dev`, sign in, and load `/o/<slug>/fundraising/stiftungen` — foundation pages read
 live from the DB through a cached read layer (`src/lib/db/foundations-repo.ts`,
 `unstable_cache`, 1h TTL). If the page loads with foundation cards, the
 connection works. Check the terminal for `[foundations-repo] DB unreachable`
@@ -108,6 +108,6 @@ unexpected DROP statements.
 - `.env.local` is gitignored
 - `DATABASE_URL` includes credentials — keep secret
 - `SHARE_SECRET` controls who can generate /gesuch/share/[token] URLs
-- Internal routes are for signed-in members of the organisation (see
-  `src/lib/auth/require.ts`); grant yourself membership with
+- An organisation's tools and data are in its workspace (`/o/<slug>/…`), for its
+  signed-in members (see `src/lib/auth/require.ts`); grant yourself membership with
   `scripts/grant-org-membership.ts`

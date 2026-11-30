@@ -336,6 +336,11 @@ export const orgProfiles = pgTable('org_profiles', {
   /** Per-tenant design tokens (colours, logo). Consumed by the tenant chrome. */
   branding: jsonb('branding').notNull().default({}),
   defaultLocale: text('default_locale').notNull().default('de'),
+  /**
+   * 'private' (a workspace only) or 'public' (its host serves its showcase).
+   * Read through parseVisibility (src/lib/tenant/visibility.ts).
+   */
+  visibility: text('visibility').notNull().default('private'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

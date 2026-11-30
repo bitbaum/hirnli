@@ -189,19 +189,22 @@ PUBLIC (anyone)                          INTERNAL (members of the organisation)
                                          /api/activity-log/**
 ```
 
-**How auth works:** an organisation's tools and data are for its members. One
-layout (`src/app/(tenant)/fundraising/layout.tsx`, `requireOrgPage`) covers every
-tool page, and every data handler starts with `requireOrgApi`
-(`src/lib/auth/require.ts`): the organisation is the one whose site the request is
-on, and the caller must be a signed-in member of it. Writes and model calls are
-rate-limited per person (`@bitbaum/limitkit`). The shared register of funders is
-changed only by the platform operator (`requireOperator`, set with
-`scripts/set-operator.ts`); a member writes only its own organisation's assessment.
-A test (`src/lib/auth/__tests__/every-data-route-is-gated.test.ts`) refuses a data
-route without the gate. The shared password (`INTERNAL_PASSWORD`) and the public
-mode (`INTERNAL_AUTH=off`) were removed on 2026-11-30; the middleware only routes
-hosts. Sign-in happens on the organisation's own host (the session cookie is
-host-only).
+**How auth works:** one person signs in once, on the platform's host, and works for
+any number of organisations ([docs/PRODUCT.md](docs/PRODUCT.md)). An organisation's
+tools and data live in its WORKSPACE, `/o/<slug>/…`: the pages under
+`src/app/o/[slug]/`, the data routes under `src/app/o/[slug]/api/`. The organisation is
+the one named in the URL, and the caller must be a signed-in member of it: the
+workspace layout checks every page, and every data handler starts with
+`requireOrgApi` (`src/lib/auth/require.ts`). Writes and model calls are rate-limited
+per person (`@bitbaum/limitkit`). The shared register of funders is changed only by
+the platform operator (`requireOperator`, set with `scripts/set-operator.ts`); a
+member writes only its own organisation's assessment. A test
+(`src/lib/auth/__tests__/every-data-route-is-gated.test.ts`) refuses a data route
+without the gate, and a data route outside the workspace. An organisation's own host
+serves only its public pages, and only if the organisation is public
+(`org_profiles.visibility`, `scripts/set-visibility.ts`; private is the default).
+The shared password (`INTERNAL_PASSWORD`) and the public mode (`INTERNAL_AUTH=off`)
+were removed on 2026-11-30; the middleware only routes hosts.
 The accounts are on **`@bitbaum/accountkit`** (the fleet's
 account runtime, Better Auth underneath: email+password, passkeys, second factor, a
 sign-in link and password recovery by email, "Weiter mit OrangeCat" with

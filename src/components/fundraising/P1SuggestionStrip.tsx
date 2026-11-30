@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { Foundation } from '@/lib/schemas/foundation';
 import { createApplication } from '@/lib/api/applications';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 interface Props {
   /** Priority-1 foundations only — fetched once server-side and passed down */
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function P1SuggestionStrip({ p1Foundations, trackedIds, onAdded }: Props) {
+  const wp = useWorkspacePath();
   const [expanded, setExpanded] = useState(false);
   const [adding, setAdding] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -59,7 +61,7 @@ export function P1SuggestionStrip({ p1Foundations, trackedIds, onAdded }: Props)
             >
               <div className="flex min-w-0 items-center gap-3">
                 <a
-                  href={`/fundraising/stiftungen/${f.slug}`}
+                  href={wp(`/fundraising/stiftungen/${f.slug}`)}
                   className="truncate text-sm font-medium text-text-primary hover:underline"
                 >
                   {f.name}

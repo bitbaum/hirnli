@@ -21,6 +21,7 @@ import type { ComposedCompetency, TenantStory } from '@/lib/content/story-engine
 import type { ThemeKey } from '@/lib/content/story-themes';
 import { THEME_ID_TO_STORY_KEY, THEME_PRIORITY } from '@/lib/content/story-themes';
 import type { Tenant } from '@/lib/tenant/profile';
+import { workspacePath } from '@/lib/tenant/workspace-path';
 import { formatDateDE } from '@/lib/utils/format';
 import type {
   Evidence,
@@ -505,9 +506,11 @@ export function composeGesuchDokument(
     },
     // A tenant with no hosted site of its own gets a relative path rather than
     // one absolute against somebody else's domain — this URL is printed in a
-    // Gesuch that goes to a foundation.
+    // Gesuch that goes to a foundation. The page itself is in the workspace:
+    // the organisation's own host forwards `/fundraising/…` there, and without
+    // a host the path names the organisation itself.
     landingPageUrl: tenant.siteUrl
       ? `${tenant.siteUrl.replace(/\/$/, '')}/fundraising/stiftungen/${foundation.slug}/gesuch`
-      : `/fundraising/stiftungen/${foundation.slug}/gesuch`,
+      : workspacePath(tenant.orgId, `/fundraising/stiftungen/${foundation.slug}/gesuch`),
   });
 }

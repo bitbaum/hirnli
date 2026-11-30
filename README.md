@@ -93,10 +93,11 @@ pnpm run audit       # live pipeline + Gesuch funnel report
 pnpm run build       # production build (no DB access needed)
 ```
 
-Internal routes (`/fundraising/*`, the data routes under `/api/*`) are for signed-in
-members of the organisation whose site they are on
-([`src/lib/auth/require.ts`](./src/lib/auth/require.ts)). There is no shared password
-and no public mode.
+An organisation's tools and data are in its workspace, `/o/<slug>/…` on the platform's
+host, for signed-in members of that organisation
+([`src/lib/auth/require.ts`](./src/lib/auth/require.ts), [docs/PRODUCT.md](./docs/PRODUCT.md)).
+One sign-in covers every organisation a person belongs to. An organisation's own host
+serves its public pages only, and only if it is public. There is no shared password.
 
 ---
 

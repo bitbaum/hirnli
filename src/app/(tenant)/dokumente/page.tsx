@@ -7,6 +7,8 @@ import { buildDocuments } from '@/lib/config/documents';
 import { STORY_BRIDGES } from '@/lib/config/story-bridges';
 import { getAllFoundations } from '@/lib/db/foundations-repo';
 import { getTenant } from '@/lib/tenant/resolve';
+import { PLATFORM_HOST } from '@/lib/tenant/registry';
+import { workspaceBase } from '@/lib/tenant/workspace-path';
 import { ownsCodeContent } from '@/lib/content/page-content';
 
 export const metadata: Metadata = {
@@ -21,7 +23,15 @@ export default async function DokumentePage() {
     ownsCodeContent('fundraising'),
     ownsCodeContent('finanzen'),
   ]);
-  const { documents, stats } = buildDocuments(foundations, tenant, ownsContent, ownsFinancials);
+  const { documents, stats } = buildDocuments(
+    foundations,
+    tenant,
+    // The documents are generated in the workspace, on the platform's host;
+    // this page is on the organisation's own.
+    `https://${PLATFORM_HOST}${workspaceBase(tenant.orgId)}`,
+    ownsContent,
+    ownsFinancials,
+  );
 
   return (
     <>

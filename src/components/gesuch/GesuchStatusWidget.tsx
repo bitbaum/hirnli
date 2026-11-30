@@ -16,6 +16,7 @@ import { computeFollowUpDate } from '@/lib/utils/parse-response-time';
 import { formatDateCHLong, getTodayISO } from '@/lib/utils/format';
 import { createApplication, patchApplication, findActiveApplication } from '@/lib/api/applications';
 import Spinner from '@/components/ui/Spinner';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 interface GesuchStatusWidgetProps {
   slug: string;
@@ -28,6 +29,7 @@ export default function GesuchStatusWidget({
   responseTime,
   shareToken,
 }: GesuchStatusWidgetProps) {
+  const wp = useWorkspacePath();
   const [appId, setAppId] = useState<string | null | undefined>(undefined);
   const [status, setStatus] = useState<ApplicationStatusId | null>(null);
   const [followUpDate, setFollowUpDate] = useState<string | null>(null);
@@ -148,7 +150,7 @@ export default function GesuchStatusWidget({
           </span>
         )}
         <Link
-          href={`/fundraising/applications/${appId}`}
+          href={wp(`/fundraising/applications/${appId}`)}
           className="text-sm text-primary hover:underline"
         >
           In Pipeline ansehen →

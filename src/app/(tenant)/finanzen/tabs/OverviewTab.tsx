@@ -15,7 +15,7 @@ import {
   DATA_QUALITY,
 } from '../data';
 import { InsightCard, ProfitLossTable, CostStructureCard, DataQualityBanner } from '../components';
-import type { InspectorHandle } from '@/app/(tenant)/fundraising/sections/Inspectable';
+import type { InspectorHandle } from '@/app/o/[slug]/fundraising/sections/Inspectable';
 
 export default function OverviewTab({ inspector }: { inspector: InspectorHandle }) {
   return (

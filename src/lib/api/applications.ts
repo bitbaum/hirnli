@@ -9,6 +9,7 @@ import {
   type RequiredField,
 } from '@/lib/config/application-statuses';
 import { apiFetch, type BaseApiResponse } from './client-fetch';
+import { workspaceApiBase } from '@/lib/tenant/workspace-path';
 
 /** Minimal shape returned by /api/applications? endpoints — every consumer needs at least
  *  id, status, foundationId. submissionDate is here because GesuchStatusWidget
@@ -37,7 +38,7 @@ export function createApplication(
   status: string,
   priorityLevel?: number,
 ): Promise<ApplicationApiResponse> {
-  return request('/api/applications', {
+  return request(`${workspaceApiBase()}/api/applications`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -52,7 +53,7 @@ export function patchApplication(
   id: string,
   payload: Record<string, unknown>,
 ): Promise<ApplicationApiResponse> {
-  return request(`/api/applications/${id}`, {
+  return request(`${workspaceApiBase()}/api/applications/${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -60,11 +61,13 @@ export function patchApplication(
 }
 
 export function deleteApplication(id: string): Promise<ApplicationApiResponse> {
-  return request(`/api/applications/${id}`, { method: 'DELETE' });
+  return request(`${workspaceApiBase()}/api/applications/${id}`, { method: 'DELETE' });
 }
 
 export function getApplicationsByFoundation(foundationId: string): Promise<ApplicationApiResponse> {
-  return request(`/api/applications?foundationId=${encodeURIComponent(foundationId)}`);
+  return request(
+    `${workspaceApiBase()}/api/applications?foundationId=${encodeURIComponent(foundationId)}`,
+  );
 }
 
 /**
@@ -81,13 +84,13 @@ export async function findActiveApplication(
 }
 
 export function getApplication(id: string): Promise<ApplicationApiResponse> {
-  return request(`/api/applications/${id}`);
+  return request(`${workspaceApiBase()}/api/applications/${id}`);
 }
 
 export function getApplications(): Promise<ApplicationApiResponse> {
-  return request('/api/applications');
+  return request(`${workspaceApiBase()}/api/applications`);
 }
 
 export function getApplicationsDashboard(): Promise<ApplicationApiResponse> {
-  return request('/api/applications/dashboard');
+  return request(`${workspaceApiBase()}/api/applications/dashboard`);
 }

@@ -5,12 +5,14 @@ import Link from 'next/link';
 import { getStatusConfig } from '@/lib/config/application-statuses';
 import { formatCHF, formatDateCH } from '@/lib/utils/format';
 import type { ApplicationWithFoundation } from '@/lib/db/schema';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 interface ClosedApplicationsListProps {
   applications: ApplicationWithFoundation[];
 }
 
 export function ClosedApplicationsList({ applications }: ClosedApplicationsListProps) {
+  const wp = useWorkspacePath();
   const [isOpen, setIsOpen] = useState(false);
 
   if (applications.length === 0) return null;
@@ -42,7 +44,7 @@ export function ClosedApplicationsList({ applications }: ClosedApplicationsListP
                     {status.label}
                   </span>
                   <Link
-                    href={`/fundraising/applications/${application.id}`}
+                    href={wp(`/fundraising/applications/${application.id}`)}
                     className="truncate text-sm font-medium hover:text-primary transition-colors"
                   >
                     {foundation?.name ?? 'Unbekannte Stiftung'}

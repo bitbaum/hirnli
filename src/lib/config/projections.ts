@@ -11,7 +11,7 @@
  */
 
 import { NUMBERS_REGISTRY, getNumericValue } from '@/lib/config/numbers';
-import { REVENUE_HISTORY } from '@/app/(tenant)/fundraising/data';
+import { REVENUE_HISTORY } from '@/app/o/[slug]/fundraising/data';
 import { HUB_SPACE_AREAS } from '@/lib/config/hub-space-plan';
 import { formatCHF } from '@/lib/utils/format';
 

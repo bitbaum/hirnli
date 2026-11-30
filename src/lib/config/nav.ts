@@ -1,8 +1,6 @@
 import { z } from 'zod';
 import type { SiteNavLinkGroup } from '@bitbaum/sitekit/react';
 import { BRANDING } from './branding';
-import { TEMPLATE_TYPES } from './gesuch-templates';
-import { HUB_SPACE_DISPLAY, SWISS_FOUNDATIONS_DISPLAY } from './projections';
 import { FINANCIAL_YEAR_LABEL, FINANCIAL_YEAR_RANGE } from '@/lib/config/financial-constants';
 
 // ---------------------------------------------------------------------------
@@ -75,15 +73,17 @@ export const BRAND_NAME = BRANDING.siteName;
 // ---------------------------------------------------------------------------
 
 /**
- * Built at render time — the Stiftungen count comes from the DB read layer, not
- * a module-scope import.
+ * Built at render time. This is an organisation's PUBLIC menu: the tools
+ * (/o/<slug>/fundraising/…) are in the workspace's own header and are not
+ * listed here. `_stiftungenCount` labelled the tools' entries and is kept so
+ * callers do not change; nothing in the public menu reads it now.
  *
  * `hiddenHrefs` removes entries for pages this tenant has not authored. The
  * menu previously offered every page to every tenant, including one route
  * named after the reference tenant's own project.
  */
 export function buildNavStructure(
-  stiftungenCount: number,
+  _stiftungenCount: number,
   hiddenHrefs: readonly string[] = [],
 ): {
   logo: { text: string; href: string };
@@ -120,60 +120,6 @@ export function buildNavStructure(
           {
             msg: 'vision',
             items: [{ msg: 'vision', href: '/vision', hasDesc: true }],
-          },
-          {
-            msg: 'projekte',
-            items: [
-              {
-                msg: 'hub',
-                href: '/fundraising/hub',
-                hasDesc: true,
-                highlight: true,
-                values: { space: HUB_SPACE_DISPLAY },
-              },
-              { msg: 'bildung', href: '/fundraising/bildung', hasDesc: true },
-            ],
-          },
-        ],
-      },
-      {
-        msg: 'fundraising',
-        icon: '🎯',
-        href: '/fundraising',
-        mega: true,
-        sections: [
-          {
-            msg: 'budgetStatus',
-            items: [
-              { msg: 'plan', href: '/fundraising', hasDesc: true },
-              { msg: 'dashboard', href: '/fundraising/dashboard', hasDesc: true },
-            ],
-          },
-          {
-            msg: 'stiftungenSection',
-            items: [
-              {
-                msg: 'stiftungen',
-                href: '/fundraising/stiftungen',
-                hasDesc: true,
-                values: { count: stiftungenCount },
-              },
-              {
-                msg: 'vorlagen',
-                href: '/fundraising/gesuch-vorlagen',
-                hasDesc: true,
-                values: { count: TEMPLATE_TYPES.length },
-              },
-              { msg: 'gesuche', href: '/fundraising/gesuche', hasDesc: true },
-              { msg: 'pipeline', href: '/fundraising/applications', hasDesc: true },
-              { msg: 'scoring', href: '/fundraising/scoring-methodik', hasDesc: true },
-              {
-                msg: 'pipelineMethodik',
-                href: '/fundraising/pipeline-methodik',
-                hasDesc: true,
-                values: { universe: SWISS_FOUNDATIONS_DISPLAY },
-              },
-            ],
           },
         ],
       },

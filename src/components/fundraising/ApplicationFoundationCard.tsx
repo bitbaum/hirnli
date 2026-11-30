@@ -1,9 +1,12 @@
+'use client';
+
 import Link from 'next/link';
 import Card from '@/components/ui/Card';
 import type { FoundationRowWithAssessment } from '@/lib/db/schema';
 import type { Foundation } from '@/lib/schemas/foundation';
 import { UNKNOWN_FIELD } from '@/lib/schemas/foundation';
 import { getApplicationUrlContext } from '@/lib/domain/foundation-presenter';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 interface ApplicationFoundationCardProps {
   foundation: FoundationRowWithAssessment;
@@ -14,6 +17,7 @@ export default function ApplicationFoundationCard({
   foundation,
   foundationDetail,
 }: ApplicationFoundationCardProps) {
+  const wp = useWorkspacePath();
   return (
     <Card className="space-y-3">
       <h2 className="heading-item">Stiftung</h2>
@@ -84,7 +88,7 @@ export default function ApplicationFoundationCard({
         <div>
           <p className="heading-xs-label">Gesuch</p>
           <Link
-            href={`/fundraising/stiftungen/${foundation.id}/gesuch`}
+            href={wp(`/fundraising/stiftungen/${foundation.id}/gesuch`)}
             className="text-primary hover:underline"
           >
             Gesuch öffnen →
