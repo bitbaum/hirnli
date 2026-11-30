@@ -1,6 +1,6 @@
 # Funders: from foundations to investors, lenders and donors
 
-Last verified: 2026-11-29
+Last verified: 2026-11-30
 
 Hirnli today does one thing end to end: it turns the Swiss foundation register
 into a pipeline for one organisation and generates a tailored application
@@ -167,26 +167,37 @@ document again for each of them.
 
 ## What is still foundation-shaped
 
-Found while onboarding BiasLens as the second real use (2026-11-29). Listed so
-nobody assumes the generalisation is finished.
+Found while onboarding BiasLens as the second real use. Listed so nobody
+assumes the generalisation is finished.
 
-- **Themes are one seeker's.** `ThemeId` in `src/lib/schemas/foundation.ts` is
-  a code enum holding Revamp-IT's seven fields of work, and
-  `scripts/lib/theme-classifier.ts` holds its keywords. A seeker whose work is
-  media literacy and journalism has no theme to be matched on. The keyword
-  screen is now runnable per organisation from a file
-  (`scripts/org-screen.ts`, rules in `org-context/<org>/screen.json`); the
-  stored assessments and the foundation pages still need themes to become
-  per-seeker data before a second seeker's themes can be written to the
-  database.
-- **The LLM triage prompt names one seeker.** `scripts/pipeline-graduate.ts`
-  phase 2 describes Revamp-IT in its system prompt. Running it for another
-  organisation would score that organisation's foundations by Revamp-IT's
-  relevance.
-- **Phase 1 reads a dropped column.** The same script selects
-  `f.research_depth` from `fundraising_foundations`; migration 0015 moved that
-  column to the assessments table. Read in the code on 2026-11-29, not run
-  against the live database.
+Done 2026-11-30:
+
+- **Themes are each organisation's data.** `org_content['themes']`, authored
+  in `org-context/<org>/themes.json` (`src/lib/schemas/theme.ts`). Badges,
+  filters, the CSV export, fit narratives, Gesuch composition, the keyword
+  classifier and the screen all read the reading organisation's vocabulary.
+  The first tenant's vocabulary was moved into its own row unchanged
+  (migration 0020): its classifier gives the same themes on all 16,781
+  foundations of the 29 Nov register, and a test holds its story mapping to
+  what the code said.
+- **The triage prompts are built from the organisation's own brief**
+  (`org_content['triage-brief']`) and themes, not from text about one
+  organisation.
+- **Phase 1 of `pipeline-graduate.ts` runs again.** It read a column migration
+  0015 had dropped; it now reads the organisation's own assessments, and a
+  foundation it has not assessed counts as unresearched.
+
+Still open:
+
+- **The starter story is written in the first tenant's five sections**
+  (`src/lib/content/starter-content.ts`). A new organisation's themes default
+  to sections named after themselves, so until it writes those sections a
+  Gesuch says which one is missing rather than composing.
+- **Schwerpunkte** (the focus variants of a Gesuch) are the first tenant's,
+  in code (`src/lib/config/schwerpunkte.ts`).
+- **The geographic fit dimension is centred on Zürich**
+  (`src/lib/config/fit-scoring.ts`: Zürich 3, neighbouring cantons 2). Every
+  organisation is scored as if it were based there.
 - **A seeker is assumed to be a legal entity.** `storedTenantProfileSchema`
   requires a legal form, a founding year, a location and an email. A project
   without a legal entity can be entered, but most foundations will not fund
@@ -240,7 +251,7 @@ other organisations.** Each line is a condition, not a plan:
    public register with its own rules.
 3. Investor register, first version: entity, import, fit, page, memo.
 4. Themes as per-seeker data, so a second seeker's foundation assessments can
-   be stored and its Gesuche generated. This is the step that makes the
-   foundation side truly multi-seeker, and it is the next one.
+   be stored and its Gesuche generated. Done 2026-11-30; what remains of the
+   foundation side being one seeker's is listed above.
 5. Lenders, when a seeker on the platform can borrow.
 6. Any public or two-sided feature: only after the legal decision.

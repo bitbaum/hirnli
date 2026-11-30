@@ -12,7 +12,6 @@
  * To add a genuinely new compute type: add one function here + register it.
  */
 
-import { ThemeId } from '@/lib/schemas/foundation';
 import {
   SCORING_ENGINE,
   FIT_DISPLAY,
@@ -111,7 +110,10 @@ function evaluateWeightedCategoryMatch(
 
   let total = 0;
   for (const cat of config.categories) {
-    const hits = tags.filter((t) => (cat.members as readonly string[]).includes(t)).length;
+    // '*' stands for any theme: the flat category of an organisation that has
+    // stated no priorities (see engineWithPriorities).
+    const members = cat.members as readonly string[];
+    const hits = tags.filter((t) => members.includes('*') || members.includes(t)).length;
     total += Math.min(hits * cat.weight, cat.cap);
   }
 
@@ -318,7 +320,7 @@ function engineWithPriorities(thematic: ThemeCategory[] | null): ScoringEngineCo
                 categories: [
                   {
                     name: 'matched',
-                    members: ThemeId.options,
+                    members: ['*'],
                     weight: 1,
                     cap: d.maxScore,
                   },

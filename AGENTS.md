@@ -386,6 +386,21 @@ Quality gate is enforced at import time by `src/lib/domain/foundation-quality.ts
 
 ---
 
+## Themes
+
+An organisation's themes are its data: `org_content['themes']`, authored in
+`org-context/<org>/themes.json`, read by the app through
+`src/lib/content/themes-source.ts` and by scripts through
+`scripts/lib/org-themes.ts`. Shape and lookups: `src/lib/schemas/theme.ts`.
+A theme carries its label, the story section a Gesuch draws on for it
+(`story`), the HOW slot (`competency`), whether it is a region, and the
+keywords the register is classified with. The order of the list is the
+order the organisation leads with. An organisation without a vocabulary has
+no themes; it never borrows another's. What a triage model is told about the
+organisation is `org_content['triage-brief']` (`src/lib/schemas/triage-brief.ts`).
+
+---
+
 ## Investor Register
 
 The second register, beside foundations: `fundraising_investors`, read through
@@ -418,7 +433,9 @@ search-replace). See file headers for details.
 ### Swapping Orgs Checklist
 1. Write the new org's identity into its `org_profiles` row (provisioning: `src/lib/tenant/provision.ts`)
 2. Write its narratives into `org_content['stories']` (read by `src/lib/content/stories-source.ts`)
-3. Rewrite THEMES in `metadata.ts` + ThemeId enum in `foundation.ts`
+3. Write its themes in `org-context/<org>/themes.json` and its triage brief in
+   `org-context/<org>/triage-brief.json`, then `pnpm run org-content:put -- --org <org> --key themes --write`
+   (and `--key triage-brief`). Themes are data, not code: see "Themes" below.
 4. Reseed foundation DB (new research, fit scores, priorities) — pages read live, no sync step
 5. Rewrite NOT_RECOMMENDED, schwerpunkte, budget-scenarios
 6. Rewrite page content (/revamp-2030, /strategie, /team)
@@ -728,7 +745,7 @@ Semantic heading scale defined in `globals.css` via `@layer utilities`:
 
 ### Note on `lib/utils/theme.ts`
 
-`themeStyle(color)` in `src/lib/utils/theme.ts` returns an inline style object (`{ backgroundColor: color + '33', color }`). This is used for dynamic theme badge colors sourced from `THEMES` config — the color value comes from the token at runtime, so this is an acceptable non-violation (dynamic, not hardcoded).
+`themeStyle(color)` in `src/lib/utils/theme.ts` returns an inline style object (`{ backgroundColor: color + '33', color }`). This is used for dynamic theme badge colors sourced from the organisation's theme vocabulary — the color value comes from the token at runtime, so this is an acceptable non-violation (dynamic, not hardcoded).
 
 ### SSOT Rule
 
@@ -875,7 +892,7 @@ for the step-by-step checklist.
 | 7 | `src/lib/config/gesuch-templates.ts` | Gesuch document templates |
 | 8 | `src/lib/config/fit-scoring.ts` | Priority formula and scoring weights |
 | 9 | `src/lib/config/value-cascade.ts` | Value chain specific to org's process |
-| 10 | `src/lib/schemas/foundation.ts` | ThemeId enum (org's focus area categories) |
+| 10 | `org_content['themes']` row (authored in `org-context/<org>/themes.json`) | The org's themes: labels, story sections, keywords |
 | 11 | `src/app/(tenant)/revamp-2030/page.tsx` | Vision/mission/strategy page |
 | 12 | `src/app/(tenant)/strategie/data.ts` | Strategy page data |
 | 13 | `src/app/(tenant)/strategie/components.tsx` | Strategy page components |
@@ -891,7 +908,7 @@ for the step-by-step checklist.
 1. Read all docs from `org-context/<org-name>/`
 2. Extract: legal identity, mission, themes, team, financials, stories
 3. Rewrite `org-profile.ts` with new identity
-4. Define themes (ThemeId enum + THEMES object in metadata.ts)
+4. Write `org-context/<org>/themes.json` and `triage-brief.json` and store them with `pnpm run org-content:put`
 5. Rewrite `stories.ts`, `schwerpunkte.ts`, `budget-scenarios.ts`, `numbers.ts`
 6. Rewrite `gesuch-templates.ts`
 7. Rewrite page content (team, strategy, vision, finanzen)

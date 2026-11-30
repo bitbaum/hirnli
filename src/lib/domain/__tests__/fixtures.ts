@@ -12,6 +12,41 @@ import {
 import { CODE_BUDGET_MODEL } from '@/lib/config/budget-model';
 import { budgetBlockSchema, type BudgetBlock } from '@/lib/schemas/budget';
 import { tenantBudget, type TenantBudget } from '@/lib/content/budget-engine';
+import { themeSchema, themeVocabulary, type ThemeVocabulary } from '@/lib/schemas/theme';
+
+/**
+ * The fixture organisation's theme vocabulary.
+ *
+ * Its ids are the ones the test foundations carry, and its story sections are
+ * the five the fixture story is written in. Several themes share a section and
+ * one is a region, because those are the cases the composers must get right.
+ * The order is the order the organisation leads with.
+ */
+export const FIXTURE_THEMES: ThemeVocabulary = themeVocabulary(
+  [
+    { id: 'klima', label: 'Klima & Umwelt', icon: '🌍', competency: 'environmental' },
+    {
+      id: 'soziale-integration',
+      label: 'Soziale Integration',
+      story: 'sozial',
+      competency: 'social',
+    },
+    {
+      id: 'arbeitsintegration',
+      label: 'Arbeitsintegration',
+      story: 'sozial',
+      competency: 'social',
+    },
+    { id: 'kreislaufwirtschaft', label: 'Kreislaufwirtschaft', competency: 'technical' },
+    { id: 'digitale-bildung', label: 'Digitale Bildung', story: 'bildung' },
+    {
+      id: 'digitale-souveraenitaet',
+      label: 'Digitale Souveränität',
+      story: 'digital',
+    },
+    { id: 'zuerich', label: 'Region Zürich', kind: 'region', story: 'klima' },
+  ].map((t) => themeSchema.parse(t)),
+);
 
 /**
  * Factory for creating test Foundation objects.
@@ -143,7 +178,7 @@ export function makeStory(
   blockOverrides: Partial<StoriesBlock> = {},
 ): TenantStory {
   const block = storiesBlockSchema.parse({ ...LESEWERK_STORY, ...blockOverrides });
-  return tenantStory(tenant, block);
+  return tenantStory(tenant, block, FIXTURE_THEMES);
 }
 
 /**
@@ -154,7 +189,7 @@ export function makeStory(
  * visibly unfinished document rather than a polished one.
  */
 export function makeStarterStory(tenant: Tenant = makeTenant()): TenantStory {
-  return tenantStory(tenant, storiesBlockSchema.parse(STARTER_STORIES));
+  return tenantStory(tenant, storiesBlockSchema.parse(STARTER_STORIES), FIXTURE_THEMES);
 }
 
 /**

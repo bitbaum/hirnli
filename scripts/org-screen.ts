@@ -3,7 +3,7 @@
  * Org Screen — keyword screen of the public register for one organisation.
  *
  * Reads a register snapshot (`pnpm run zefix:download`) and the organisation's
- * own rules (`org-context/<org>/screen.json`), and writes the candidates to
+ * own theme vocabulary (`org-context/<org>/themes.json`), and writes the candidates to
  * `research/org-screen/<org>-<date>.json`.
  *
  * Reads no database and writes none; calls no model; contacts nobody. The
@@ -19,7 +19,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { requireOrgId } from './lib/require-org';
-import { screenRegister, screenRulesSchema, type RegisterEntry } from './lib/org-screen';
+import { screenRegister, type RegisterEntry } from './lib/org-screen';
+import { themeVocabulary, themeVocabularySchema } from '../src/lib/schemas/theme';
 
 function latestRegister(): string | null {
   const dir = path.resolve('research');
@@ -42,14 +43,15 @@ function main() {
     process.exit(1);
   }
 
-  const rulesPath = path.resolve('org-context', orgId, 'screen.json');
+  const rulesPath = path.resolve('org-context', orgId, 'themes.json');
   if (!fs.existsSync(rulesPath)) {
-    console.error(`No screening rules for '${orgId}': ${rulesPath} does not exist.`);
+    console.error(`No theme vocabulary for '${orgId}': ${rulesPath} does not exist.`);
     process.exit(1);
   }
-  const rules = screenRulesSchema.parse(JSON.parse(fs.readFileSync(rulesPath, 'utf-8')));
-  if (rules.orgId !== orgId) {
-    console.error(`${rulesPath} is for '${rules.orgId}', not '${orgId}'.`);
+  const stored = themeVocabularySchema.parse(JSON.parse(fs.readFileSync(rulesPath, 'utf-8')));
+  const themes = themeVocabulary(stored.themes);
+  if (!stored.themes.some((t) => t.keywords.length > 0 || t.compounds.length > 0)) {
+    console.error(`${rulesPath} has no keywords; nothing can be matched.`);
     process.exit(1);
   }
 
@@ -65,7 +67,7 @@ function main() {
     process.exit(1);
   }
 
-  const report = screenRegister(register.foundations, rules);
+  const report = screenRegister(register.foundations, orgId, themes);
 
   console.log(`\nKeyword screen for '${orgId}'`);
   console.log(`  Register: ${registerPath} (${register.meta.source}, ${register.meta.date})`);
@@ -77,7 +79,7 @@ function main() {
   console.log(`  Candidates:                         ${report.candidates.length}`);
   console.log(`    core theme matched:               ${report.byTier.core}`);
   console.log(`    adjacent theme only:              ${report.byTier.adjacent}`);
-  for (const theme of rules.themes) {
+  for (const theme of stored.themes) {
     console.log(`    ${theme.id.padEnd(22)} ${report.byTheme[theme.id] ?? 0}`);
   }
 
@@ -86,7 +88,7 @@ function main() {
   const outPath = path.join(outDir, `${orgId}-${register.meta.date}.json`);
   fs.writeFileSync(
     outPath,
-    JSON.stringify({ register: register.meta, rulesBasis: rules.basis, ...report }, null, 2),
+    JSON.stringify({ register: register.meta, rulesBasis: stored.basis, ...report }, null, 2),
   );
   console.log(`\n  Written: ${outPath}`);
   console.log('  These are candidates to read about, not assessed fits.\n');

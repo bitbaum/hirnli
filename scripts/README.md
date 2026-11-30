@@ -23,9 +23,9 @@ here is operations.
 | `pnpm run zefix:ingest` | `zefix-ingest.ts` | Bulk-import from Zefix snapshot |
 | `pnpm run zhaw:ingest` | `zhaw-ingest.ts` | ZHAW register-text ingest |
 | `pnpm run screen` | `foundation-screen.ts` | Phase-1 LLM screening |
-| `pnpm run screen:org -- --org <id>` | `org-screen.ts` | Keyword screen of a register snapshot with one organisation's own rules (`org-context/<id>/screen.json`); reads and writes no database |
+| `pnpm run screen:org -- --org <id>` | `org-screen.ts` | Keyword screen of a register snapshot with one organisation's own themes (`org-context/<id>/themes.json`); reads and writes no database |
 | `pnpm run investors:import -- <file>` | `investor-import.ts` | Validate a hand-curated, sourced investor list; dry run unless `--write` |
-| `pnpm run raise-profile:put -- --org <id>` | `raise-profile-put.ts` | Validate and store what an organisation is raising; dry run unless `--write` |
+| `pnpm run org-content:put -- --org <id> --key <key>` | `org-content-put.ts` | Validate and store one block from `org-context/<id>/<key>.json` (`themes`, `triage-brief`, `raise-profile`); dry run unless `--write` |
 | `pnpm run research:queue` | `foundation-research-queue.ts` | Build research candidate queue |
 | `pnpm run research:foundation` | `foundation-research-assistant.ts` | Per-foundation research prompt |
 | `pnpm run research:batch` | `foundation-batch-research.ts` | Batch research prompt set |

@@ -14,8 +14,6 @@
  */
 
 import type {
-  Theme,
-  ThemeId,
   Source,
   SourceId,
   FoundationType,
@@ -24,7 +22,6 @@ import type {
   StatusLabel,
   ApplicationMethod,
 } from '../../schemas/foundation';
-import { THEME_COLORS } from '@/lib/config/chart-colors';
 
 // Human-readable labels for ApplicationMethod enum values.
 // Hide when value is 'unknown' or 'none' (no useful info to show).
@@ -44,61 +41,10 @@ export const APPLICATION_METHOD_LABELS: Record<ApplicationMethod, string | null>
   invitation: 'Nur auf Einladung',
 };
 
-// ============================================================================
-// THEME DEFINITIONS - Revamp-IT relevant categories
-// ============================================================================
-
-export const THEMES: Record<ThemeId, Theme> = {
-  klima: {
-    id: 'klima',
-    label: 'Klima & Umwelt',
-    icon: '\u{1F30D}',
-    description: 'Klimaschutz, CO2-Reduktion, Nachhaltigkeit',
-    color: THEME_COLORS.klima,
-  },
-  kreislaufwirtschaft: {
-    id: 'kreislaufwirtschaft',
-    label: 'Kreislaufwirtschaft',
-    icon: '\u267B\uFE0F',
-    description: 'Wiederverwendung, Reparatur, E-Waste',
-    color: THEME_COLORS.kreislaufwirtschaft,
-  },
-  'soziale-integration': {
-    id: 'soziale-integration',
-    label: 'Soziale Integration',
-    icon: '\u{1F91D}',
-    description: 'Benachteiligte, Chancengleichheit, Second Chance',
-    color: THEME_COLORS.soziale_integration,
-  },
-  'digitale-bildung': {
-    id: 'digitale-bildung',
-    label: 'Digitale Bildung',
-    icon: '\u{1F4BB}',
-    description: 'IT-Workshops, Tech Skills, Medienkompetenz',
-    color: THEME_COLORS.digitale_bildung,
-  },
-  'digitale-souveraenitaet': {
-    id: 'digitale-souveraenitaet',
-    label: 'Digitale Souver\u00E4nit\u00E4t',
-    icon: '\u{1F513}',
-    description: 'Open Source, Linux, Unabh\u00E4ngigkeit',
-    color: THEME_COLORS.digitale_souveraenitaet,
-  },
-  zuerich: {
-    id: 'zuerich',
-    label: 'Region Z\u00FCrich',
-    icon: '\u{1F4CD}',
-    description: 'Stadt oder Kanton Z\u00FCrich Fokus',
-    color: THEME_COLORS.zuerich,
-  },
-  arbeitsintegration: {
-    id: 'arbeitsintegration',
-    label: 'Arbeitsintegration',
-    icon: '\u{1F4BC}',
-    description: 'Arbeitsmarkt-Integration, Besch\u00E4ftigung',
-    color: THEME_COLORS.arbeitsintegration,
-  },
-} as const satisfies Record<ThemeId, Theme>;
+// Theme definitions used to live here: one organisation's seven fields of work,
+// which every tenant's pages were then described in. They are each
+// organisation's data now: org_content['themes'], read through
+// src/lib/content/themes-source.ts (shape: src/lib/schemas/theme.ts).
 
 // ============================================================================
 // SOURCE DEFINITIONS - Where we found the foundation

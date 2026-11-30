@@ -1,0 +1,24 @@
+{
+  "basis": "Ported 2026-11-30 unchanged from the triage prompt in scripts/pipeline-graduate.ts, where it was written into the code.",
+  "about": [
+    "**Kerngeschäft**: IT-Geräte refurbishing (Hardware aufbereiten, nicht Forschung)",
+    "**Soziale Mission**: Arbeitsintegration (8-10 Praktikumsplätze für Sozialhilfe/RAV/IV-Bezüger)",
+    "**Bildung**: Linux-Kurse, Reparatur-Workshops (IT-fokussiert, keine allgemeine Bildung)",
+    "**Standort**: Zürich (gemeinnütziger Verein seit 2009)",
+    "**Kreislaufwirtschaft**: E-Waste, Ressourcenschonung, Secondhand-IT"
+  ],
+  "notAFit": [
+    "**MEDIZIN/GESUNDHEIT**: Krebsforschung, Herz-Kreislauf, Kliniken, Spitäler, Pflege → **KEINE PASSUNG**",
+    "**SPORT**: Fussball, Leichtathletik, Sportförderung → **KEINE PASSUNG**",
+    "**KULTUR/KUNST**: Musik, Theater, Film, Denkmalpflege, Literatur → **KEINE PASSUNG**",
+    "**LANDWIRTSCHAFT**: Bauernhöfe, ökologischer Anbau → **KEINE PASSUNG**",
+    "**ALLGEMEINE BILDUNG**: Schulen, Universitäten, Stipendien (ohne IT/Digital-Fokus) → **KEINE PASSUNG**",
+    "**INTERNATIONALE ENTWICKLUNG**: Afrika, Asien, Südamerika (ohne CH-Fokus) → **KEINE PASSUNG**"
+  ],
+  "validation": {
+    "arbeitsintegration": "NUR wenn \"berufliche Integration\", \"Arbeitsmarkt\", \"Beschäftigungsmassnahmen\" WÖRTLICH vorkommen",
+    "digitale-bildung": "NUR wenn \"IT\", \"Informatik\", \"digitale Kompetenz\", \"Medienkompetenz\" WÖRTLICH vorkommen",
+    "kreislaufwirtschaft": "NUR wenn \"Recycling\", \"Ressourcen\", \"Kreislauf\", \"Wiederverwendung\" WÖRTLICH vorkommen",
+    "soziale-integration": "NUR wenn \"Benachteiligte\", \"Migration\", \"Randgruppen\", \"soziale Teilhabe\" WÖRTLICH vorkommen"
+  }
+}

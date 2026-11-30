@@ -56,6 +56,8 @@ export const CONTENT_KEYS = [
   'gesuch-templates',
   // What the organisation is raising from investors. See docs/FUNDERS.md.
   'raise-profile',
+  // What a triage model is told about the organisation. See src/lib/schemas/triage-brief.ts.
+  'triage-brief',
 ] as const;
 
 export type ContentKey = (typeof CONTENT_KEYS)[number];

@@ -18,6 +18,7 @@ import FoundationDetailTabs from './FoundationDetailTabs';
 import { getThemePriorities } from '@/lib/content/scoring-source';
 import { getTenant } from '@/lib/tenant/resolve';
 import { workspaceBase } from '@/lib/tenant/workspace-path';
+import { getThemeVocabulary } from '@/lib/content/themes-source';
 
 // Must be dynamic: the root layout reads the locale cookie (next-intl), so no
 // route can be statically prerendered — an SSG attempt here 500s at request
@@ -56,11 +57,16 @@ export default async function FoundationDetailPage({ params }: Props) {
   }
 
   // Compute contextualization data (pure functions, no I/O)
-  const fitNarrative = generateFitNarrative(tenant, foundation);
+  const themes = await getThemeVocabulary(tenant.orgId);
+  const fitNarrative = generateFitNarrative(tenant, foundation, themes);
   // Null when this organisation has not written its story: the themes still
   // show, without a claim about what the applicant does. Borrowing that claim
   // from whoever did write one is the bug this replaced.
-  const themeAlignments = generateThemeAlignments(foundation, await loadTenantStory(tenant));
+  const themeAlignments = generateThemeAlignments(
+    foundation,
+    themes,
+    await loadTenantStory(tenant),
+  );
   const approachSteps = generateApproachSteps(foundation);
   const readiness = getApplicationReadiness(foundation);
   const similar = findSimilarFoundations(foundation, allFoundations, 5);

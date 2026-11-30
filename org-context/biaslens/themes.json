@@ -1,10 +1,10 @@
 {
-  "orgId": "biaslens",
-  "basis": "Written 2026-11-29 from the BiasLens README (bitbaum/biaslens at c3497b7): an open-source tool that shows how a news article argues, with a public method, usable in media-literacy teaching. German and French terms, because the register is in both. Not yet reviewed by the owner.",
+  "basis": "Written 2026-11-29 (as screen.json; moved into this vocabulary 2026-11-30) from the BiasLens README (bitbaum/biaslens at c3497b7): an open-source tool that shows how a news article argues, with a public method, usable in media-literacy teaching. German and French terms, because the register is in both. Not yet reviewed by the owner.",
   "themes": [
     {
       "id": "medienkompetenz",
       "label": "Medienkompetenz",
+      "description": "Nachrichten und Argumente prüfen lernen, im Unterricht und ausserhalb",
       "core": true,
       "keywords": [
         "medienkompetenz",
@@ -24,6 +24,7 @@
     {
       "id": "journalismus",
       "label": "Journalismus und Medienqualität",
+      "description": "Unabhängiger Journalismus, Medienvielfalt und Medienqualität",
       "core": true,
       "keywords": [
         "journalis",
@@ -42,7 +43,7 @@
     {
       "id": "demokratie",
       "label": "Demokratie und politische Bildung",
-      "core": false,
+      "description": "Politische Bildung, öffentlicher Diskurs, Meinungsfreiheit",
       "keywords": [
         "demokratie",
         "démocratie",
@@ -59,7 +60,7 @@
     {
       "id": "kritisches-denken",
       "label": "Digitale Bildung und kritisches Denken",
-      "core": false,
+      "description": "Digitale Kompetenz und kritisches Denken",
       "keywords": [
         "digitale bildung",
         "digitale kompetenz",
@@ -73,7 +74,7 @@
     {
       "id": "offene-software",
       "label": "Offene Software und offene Daten",
-      "core": false,
+      "description": "Quelloffene Software und offene Daten",
       "keywords": [
         "open source",
         "quelloffen",

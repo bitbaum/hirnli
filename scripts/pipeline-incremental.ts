@@ -32,7 +32,6 @@ import {
   classifyType,
   detectApplicationMethod,
   toSlug,
-  THEME_LABELS,
 } from './lib/theme-classifier';
 
 // ============================================================================
@@ -57,6 +56,8 @@ interface EsaRegister {
 
 import type { ResearchDepth } from './lib/utilities';
 import { requireOrgId } from './lib/require-org';
+import { requireOrgName, requireThemeVocabulary } from './lib/org-themes';
+import { EMPTY_THEME_VOCABULARY, type ThemeVocabulary } from '../src/lib/schemas/theme';
 import { upsertAssessment } from './lib/assessment-write';
 import { splitFoundationPatch } from '../src/lib/db/assessment-write';
 
@@ -71,6 +72,13 @@ let THEME_PRIORITIES: ThemeCategory[] | null = null;
 // Resolved before any work begins: a run that cannot say whose data it is
 // producing should fail at the start, not after writing half a register.
 const ORG_ID = requireOrgId();
+
+/**
+ * The organisation's own themes and name, loaded once in `main()`. Every theme
+ * this script assigns comes from this vocabulary, never another organisation's.
+ */
+let THEMES: ThemeVocabulary = EMPTY_THEME_VOCABULARY;
+let ORG_NAME = '';
 
 // ============================================================================
 // DRAFT GENERATION (same logic as esa-bulk-ingest.ts)
@@ -145,11 +153,9 @@ function generateResearchNotes(
   }
 
   if (themes.length > 0) {
-    parts.push(
-      `Thematische Anknüpfungspunkte: ${themes.map((t) => THEME_LABELS[t] || t).join(', ')}.`,
-    );
+    parts.push(`Thematische Anknüpfungspunkte: ${themes.map((t) => THEMES.label(t)).join(', ')}.`);
   } else {
-    parts.push('Keine direkten thematischen Anknüpfungspunkte für Revamp-IT erkannt.');
+    parts.push(`Keine direkten thematischen Anknüpfungspunkte für ${ORG_NAME} erkannt.`);
   }
 
   if (entry.canton) {
@@ -186,7 +192,7 @@ async function upsertEntry(
   const purposeLower = entry.purpose.toLowerCase();
   const nameLower = entry.name.toLowerCase();
   const { funder, operator } = scoreFunderOperator(entry.purpose);
-  const themes = classifyThemes(purposeLower, nameLower);
+  const themes = classifyThemes(purposeLower, nameLower, THEMES);
   const type = classifyType(entry.purpose, entry.name, funder, operator);
   const applicationMethod = detectApplicationMethod(entry.purpose);
   const isFunder = funder > operator;
@@ -286,6 +292,8 @@ async function upsertEntry(
 
 async function main() {
   THEME_PRIORITIES = await loadThemePriorities(ORG_ID);
+  THEMES = await requireThemeVocabulary(ORG_ID);
+  ORG_NAME = await requireOrgName(ORG_ID);
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
   const limitArg = parseInt(args.find((a) => a.startsWith('--limit='))?.split('=')[1] || '0', 10);
@@ -366,7 +374,7 @@ async function main() {
         const _slug = toSlug(entry.name);
         const purposeLower = entry.purpose.toLowerCase();
         const nameLower = entry.name.toLowerCase();
-        const themes = classifyThemes(purposeLower, nameLower);
+        const themes = classifyThemes(purposeLower, nameLower, THEMES);
         if (themes.length > 0) withThemes++;
       } else {
         errors++;
@@ -379,7 +387,7 @@ async function main() {
     for (const entry of toProcess) {
       const purposeLower = entry.purpose.toLowerCase();
       const nameLower = entry.name.toLowerCase();
-      const themes = classifyThemes(purposeLower, nameLower);
+      const themes = classifyThemes(purposeLower, nameLower, THEMES);
       if (themes.length > 0) withThemes++;
     }
     console.log(`\n  Would upsert ${toProcess.length} foundations (${withThemes} with themes)`);

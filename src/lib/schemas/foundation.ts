@@ -1,15 +1,11 @@
 import { z } from 'zod';
+import { themeIdSchema } from './theme';
 
 // ORG-SPECIFIC: Theme values match current org's focus areas
-export const ThemeId = z.enum([
-  'klima',
-  'kreislaufwirtschaft',
-  'soziale-integration',
-  'digitale-bildung',
-  'digitale-souveraenitaet',
-  'zuerich',
-  'arbeitsintegration',
-]);
+// A theme id is a string. What it means belongs to the organisation reading
+// the foundation: its vocabulary in org_content['themes'] (src/lib/schemas/theme.ts).
+// This used to be an enum of one organisation's seven fields of work.
+export const ThemeId = themeIdSchema;
 export type ThemeId = z.infer<typeof ThemeId>;
 
 // Foundation types (Robert Schmuki classification)
@@ -92,15 +88,8 @@ export const RESEARCH_METHOD_RANK: Record<ApplicationResearchMethod, number> = {
 // Guard before displaying: `value && value !== UNKNOWN_FIELD`
 export const UNKNOWN_FIELD = 'Unbekannt';
 
-// Theme definition
-export const themeSchema = z.object({
-  id: ThemeId,
-  label: z.string(),
-  icon: z.string(),
-  description: z.string(),
-  color: z.string(),
-});
-export type Theme = z.infer<typeof themeSchema>;
+// Theme definition: one organisation's, see src/lib/schemas/theme.ts.
+export { themeSchema, type Theme } from './theme';
 
 // Source definition
 export const sourceSchema = z.object({

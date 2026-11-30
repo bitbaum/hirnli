@@ -22,7 +22,7 @@ import { sql, type SqlClient } from './lib/db';
 import { loadThemePriorities } from './lib/scoring';
 import type { ThemeCategory } from '../src/lib/config/fit-scoring';
 import { computeFitScore, fitScoreToDisplay } from '../src/lib/domain/fit-scoring';
-import { classifyThemes, toSlug, THEME_LABELS } from './lib/theme-classifier';
+import { classifyThemes, toSlug } from './lib/theme-classifier';
 
 // ============================================================================
 // Types
@@ -50,6 +50,8 @@ interface ZefixRegister {
 
 import type { ResearchDepth } from './lib/utilities';
 import { requireOrgId } from './lib/require-org';
+import { requireThemeVocabulary } from './lib/org-themes';
+import { EMPTY_THEME_VOCABULARY, type ThemeVocabulary } from '../src/lib/schemas/theme';
 import { upsertAssessment } from './lib/assessment-write';
 import { splitFoundationPatch } from '../src/lib/db/assessment-write';
 
@@ -64,6 +66,12 @@ let THEME_PRIORITIES: ThemeCategory[] | null = null;
 // Resolved before any work begins: a run that cannot say whose data it is
 // producing should fail at the start, not after writing half a register.
 const ORG_ID = requireOrgId();
+
+/**
+ * The organisation's own themes, loaded once in `main()`. Every theme
+ * this script assigns comes from this vocabulary, never another organisation's.
+ */
+let THEMES: ThemeVocabulary = EMPTY_THEME_VOCABULARY;
 
 // ============================================================================
 // EXCLUSION FILTER — Non-charitable foundation patterns
@@ -148,7 +156,7 @@ function generateNameOnlyResearchNotes(entry: ZefixEntry, themes: string[]): str
 
   if (themes.length > 0) {
     parts.push(
-      `Mögliche thematische Anknüpfungspunkte (aus Name abgeleitet): ${themes.map((t) => THEME_LABELS[t] || t).join(', ')}.`,
+      `Mögliche thematische Anknüpfungspunkte (aus Name abgeleitet): ${themes.map((t) => THEMES.label(t)).join(', ')}.`,
     );
   } else {
     parts.push('Keine thematischen Anknüpfungspunkte aus dem Namen erkennbar.');
@@ -177,7 +185,7 @@ async function upsertEntry(sql: SqlClient, entry: ZefixEntry): Promise<{ success
   const slug = toSlug(entry.name);
   const nameLower = entry.name.toLowerCase();
   // Zefix has no purpose text — classify from name only
-  const themes = classifyThemes('', nameLower);
+  const themes = classifyThemes('', nameLower, THEMES);
   const isFunder = false; // Can't determine without purpose text
   const applicationMethod = 'unknown';
 
@@ -281,6 +289,7 @@ async function upsertEntry(sql: SqlClient, entry: ZefixEntry): Promise<{ success
 
 async function main() {
   THEME_PRIORITIES = await loadThemePriorities(ORG_ID);
+  THEMES = await requireThemeVocabulary(ORG_ID);
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
   const limitArg = parseInt(args.find((a) => a.startsWith('--limit='))?.split('=')[1] || '0', 10);
@@ -396,7 +405,7 @@ async function main() {
   let withThemes = 0;
   for (const entry of toProcess) {
     const nameLower = entry.name.toLowerCase();
-    const themes = classifyThemes('', nameLower);
+    const themes = classifyThemes('', nameLower, THEMES);
     if (themes.length > 0) withThemes++;
   }
 
@@ -404,7 +413,7 @@ async function main() {
     console.log(`\n  Would upsert ${toProcess.length} foundations (${withThemes} with themes)`);
     console.log('\n  Sample entries:');
     for (const e of toProcess.slice(0, 10)) {
-      const themes = classifyThemes('', e.name.toLowerCase());
+      const themes = classifyThemes('', e.name.toLowerCase(), THEMES);
       const themeStr = themes.length > 0 ? ` [${themes.join(', ')}]` : '';
       console.log(`    - ${e.name} (${e.uid}) — ${e.city}${themeStr}`);
     }

@@ -443,8 +443,8 @@ export const foundationAssessments = pgTable(
      * Stored rather than constrained to an enum on purpose. The current values
      * are Revamp-IT's seven mission areas, and a second tenant's would be
      * different — a theme vocabulary is one tenant's description of its own
-     * work, so it is data. `ThemeId` in schemas/foundation.ts is still a code
-     * enum, which is the next thing this argument applies to.
+     * work, so it is data, and so is the vocabulary that gives the ids their
+     * meaning (org_content['themes'], src/lib/schemas/theme.ts).
      */
     themes: jsonb('themes').notNull().default([]),
 

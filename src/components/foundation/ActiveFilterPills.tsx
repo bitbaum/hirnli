@@ -7,6 +7,7 @@ import type { FoundationFilters } from '@/lib/domain/foundation-filter';
 import type { SchwerpunktId } from '@/lib/config/schwerpunkte';
 import type { TrustLevel } from '@/lib/config/trust-levels';
 import type { QualityTier } from '@/lib/schemas/foundation';
+import { useThemeVocabulary } from '@/lib/tenant/TenantProvider';
 
 interface ActiveFilterPillsProps {
   filters: FoundationFilters;
@@ -51,6 +52,7 @@ export default function ActiveFilterPills({
   setMinTier,
   resetFilters,
 }: ActiveFilterPillsProps) {
+  const themes = useThemeVocabulary();
   if (!hasActiveFilters) return null;
 
   return (
@@ -59,7 +61,7 @@ export default function ActiveFilterPills({
         <FilterPill label={`SP: ${filters.schwerpunkt}`} onRemove={() => setSchwerpunkt(null)} />
       )}
       {filters.themes.map((t) => (
-        <FilterPill key={t} label={t} onRemove={() => toggleTheme(t)} />
+        <FilterPill key={t} label={themes.label(t)} onRemove={() => toggleTheme(t)} />
       ))}
       {filters.statuses.map((s) => (
         <FilterPill key={s} label={s} onRemove={() => toggleStatus(s)} />

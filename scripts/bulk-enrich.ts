@@ -37,6 +37,8 @@ import { sql } from './lib/db';
 import { classifyThemes, scoreFunderOperator, classifyType } from './lib/theme-classifier';
 import { isRegistryUrl } from '../src/lib/config/registry-domains';
 import { requireOrgId } from './lib/require-org';
+import { requireThemeVocabulary } from './lib/org-themes';
+import { EMPTY_THEME_VOCABULARY, type ThemeVocabulary } from '../src/lib/schemas/theme';
 import { loadThemePriorities } from './lib/scoring';
 import type { ThemeCategory } from '../src/lib/config/fit-scoring';
 import { computeFitScore, fitScoreToDisplay } from '../src/lib/domain/fit-scoring';
@@ -59,6 +61,12 @@ let THEME_PRIORITIES: ThemeCategory[] | null = null;
  * priorities happened to be compiled into the module.
  */
 const ORG_ID = requireOrgId();
+
+/**
+ * The organisation's own themes, loaded once in `main()`. Every theme
+ * this script assigns comes from this vocabulary, never another organisation's.
+ */
+let THEMES: ThemeVocabulary = EMPTY_THEME_VOCABULARY;
 // ============================================================================
 // CONFIG
 // ============================================================================
@@ -305,7 +313,11 @@ function enrichFoundation(
   // Theme classification from purpose + name
   const purposeText = enriched.officialPurpose || '';
   if (enriched.themes.length === 0 && purposeText.length > 20) {
-    const classified = classifyThemes(purposeText.toLowerCase(), enriched.name.toLowerCase());
+    const classified = classifyThemes(
+      purposeText.toLowerCase(),
+      enriched.name.toLowerCase(),
+      THEMES,
+    );
     if (classified.length > 0) {
       enriched.themes = classified;
       changes.push({
@@ -515,6 +527,7 @@ function buildMinimalResearchNotes(f: Foundation, esa?: ESAEntry): string {
 
 async function main() {
   THEME_PRIORITIES = await loadThemePriorities(ORG_ID);
+  THEMES = await requireThemeVocabulary(ORG_ID);
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
   const statsOnly = args.includes('--stats-only');

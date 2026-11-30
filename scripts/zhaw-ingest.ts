@@ -25,6 +25,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { sql } from './lib/db';
 import { requireOrgId } from './lib/require-org';
+import { requireOrgName, requireThemeVocabulary } from './lib/org-themes';
+import { EMPTY_THEME_VOCABULARY, type ThemeVocabulary } from '../src/lib/schemas/theme';
 import { loadThemePriorities } from './lib/scoring';
 import type { ThemeCategory } from '../src/lib/config/fit-scoring';
 import { computeFitScore } from '../src/lib/domain/fit-scoring';
@@ -34,7 +36,6 @@ import {
   classifyType,
   detectApplicationMethod,
   toSlug,
-  THEME_LABELS,
 } from './lib/theme-classifier';
 
 /**
@@ -54,6 +55,13 @@ let THEME_PRIORITIES: ThemeCategory[] | null = null;
  * priorities happened to be compiled into the module.
  */
 const ORG_ID = requireOrgId();
+
+/**
+ * The organisation's own themes and name, loaded once in `main()`. Every theme
+ * this script assigns comes from this vocabulary, never another organisation's.
+ */
+let THEMES: ThemeVocabulary = EMPTY_THEME_VOCABULARY;
+let ORG_NAME = '';
 
 // ============================================================================
 // TYPES
@@ -179,11 +187,9 @@ function generateResearchNotes(
 
   // Themes
   if (themes.length > 0) {
-    parts.push(
-      `Thematische Anknüpfungspunkte: ${themes.map((t) => THEME_LABELS[t] || t).join(', ')}.`,
-    );
+    parts.push(`Thematische Anknüpfungspunkte: ${themes.map((t) => THEMES.label(t)).join(', ')}.`);
   } else {
-    parts.push('Keine direkten thematischen Anknüpfungspunkte für Revamp-IT erkannt.');
+    parts.push(`Keine direkten thematischen Anknüpfungspunkte für ${ORG_NAME} erkannt.`);
   }
 
   // ZHAW-specific enrichment
@@ -222,7 +228,7 @@ function generateDraft(zhaw: ZhawFoundation): object {
   const purposeLower = zhaw.purpose.toLowerCase();
   const nameLower = zhaw.name.toLowerCase();
   const { funder, operator } = scoreFunderOperator(zhaw.purpose);
-  const themes = classifyThemes(purposeLower, nameLower);
+  const themes = classifyThemes(purposeLower, nameLower, THEMES);
   const type = classifyType(zhaw.purpose, zhaw.name, funder, operator);
   const applicationMethod = detectApplicationMethod(zhaw.purpose);
   const isFunder = funder > operator;
@@ -382,6 +388,8 @@ function enrichExistingDraft(
 
 async function main() {
   THEME_PRIORITIES = await loadThemePriorities(ORG_ID);
+  THEMES = await requireThemeVocabulary(ORG_ID);
+  ORG_NAME = await requireOrgName(ORG_ID);
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
   const limitArg = parseInt(args.find((a) => a.startsWith('--limit='))?.split('=')[1] || '0', 10);

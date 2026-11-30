@@ -1,207 +1,56 @@
 /**
- * Theme Classifier — Shared keyword-based theme classification
+ * Theme Classifier — keyword classification of register text, per organisation.
  *
- * Single source of truth for theme keyword rules.
+ * The keywords are the organisation's own: each theme in its vocabulary
+ * (`org_content['themes']`, authored in `org-context/<org>/themes.json`) lists
+ * the words that assign it, and combinations of word groups that must all
+ * appear. This module used to hold one organisation's keyword rules, so every
+ * organisation's register was classified into that organisation's fields of
+ * work. The rules moved into that organisation's vocabulary unchanged.
  *
- * Used by: scripts/{zhaw-ingest, bulk-enrich, zefix-ingest,
- * foundation-research-queue, pipeline-incremental, pipeline-graduate}.
+ * The rest of this file (funder or operator, application method, foundation
+ * type) reads the foundation, not the applicant, and is the same for everyone.
+ *
+ * Used by: scripts/{zhaw-ingest, bulk-enrich, zefix-ingest, org-screen,
+ * pipeline-incremental, pipeline-graduate}.
  */
 
-import type { ThemeId } from '../../src/lib/schemas/foundation';
+import type { Theme, ThemeVocabulary } from '../../src/lib/schemas/theme';
 
 // ============================================================================
-// THEME RULES — Keywords that trigger theme assignment
+// THEMES — the organisation's own keywords
 // ============================================================================
-// Weight is informational (used by screening for EV scoring, not by classifier)
-
-export const THEME_RULES: Record<string, { keywords: string[]; weight: number }> = {
-  arbeitsintegration: {
-    keywords: [
-      'arbeitsintegration',
-      'berufliche integration',
-      'arbeitsmarkt',
-      'wiedereingliederung',
-      'beschäftigungsprogramm',
-      'arbeitstraining',
-      'langzeitarbeitslos',
-      'sozialfirma',
-      'sozialer betrieb',
-      'berufseinstieg',
-      'lehrstelle',
-      'berufsbildung',
-      'berufsausbildung',
-      'umschulung',
-      'weiterbildung',
-      'qualifizierung',
-      'sozialer arbeitsmarkt',
-      'beschäftigungsmassnahme',
-      'sozialunternehmen',
-      'werkstätte',
-    ],
-    weight: 3,
-  },
-  kreislaufwirtschaft: {
-    keywords: [
-      'kreislaufwirtschaft',
-      'recycling',
-      'wiederverwend',
-      'reparatur',
-      'refurbish',
-      'ressourcenschon',
-      'zirkulär',
-      'elektroschrott',
-      'e-waste',
-      'secondhand',
-      'second-hand',
-      'wiederaufbereitung',
-      'abfallvermeidung',
-      'zero waste',
-      'materialkreislauf',
-    ],
-    weight: 3,
-  },
-  'soziale-integration': {
-    keywords: [
-      'soziale integration',
-      'sozial benachteiligt',
-      'migrant',
-      'migration',
-      'flüchtling',
-      'asyl',
-      'marginalisiert',
-      'randgruppen',
-      'existenzsicher',
-      'sozialhilfeempfänger',
-      'arbeitsintegration',
-      'berufliche integration',
-      'soziale teilhabe',
-      'chancengleichheit',
-      'inklusion',
-      'teilhabe',
-      'benachteiligt',
-      'armut',
-      'existenzsicherung',
-    ],
-    weight: 2,
-  },
-  'digitale-bildung': {
-    keywords: [
-      'informatik',
-      'programmier',
-      'software',
-      'medienkompetenz',
-      'it-kompetenz',
-      'digital literacy',
-      'digitale kompetenz',
-      'digitale bildung',
-      'ict',
-      'informationstechnologie',
-      'mint',
-      'stem',
-      'digitale teilhabe',
-      'it-bildung',
-      'it-ausbildung',
-    ],
-    weight: 2,
-  },
-  'digitale-souveraenitaet': {
-    keywords: [
-      'open source',
-      'quelloffen',
-      'linux',
-      'datensouveränität',
-      'digitale selbstbestimmung',
-      'freie software',
-      'open data',
-      'datensicher',
-      'souverän',
-    ],
-    weight: 3,
-  },
-  klima: {
-    keywords: [
-      'klima',
-      'klimaschutz',
-      'klimawandel',
-      'co2',
-      'kohlendioxid',
-      'treibhausgas',
-      'emission',
-      'erneuerbar',
-      'erneuerbare energie',
-      'dekarbonisier',
-      'energiewende',
-    ],
-    weight: 1,
-  },
-  zuerich: {
-    keywords: ['zürich', 'zürch', 'winterthur'],
-    weight: 1,
-  },
-};
 
 /**
- * Classify themes from purpose text + foundation name using keyword matching.
- * Includes compound rules for multi-signal detection.
+ * Which words assigned a theme. A compound hit is reported as its matched words
+ * joined with " + ", so every assignment can be checked by eye.
  */
-export function classifyThemes(purposeLower: string, nameLower: string): ThemeId[] {
-  const themes: string[] = [];
-  const fullText = `${nameLower} ${purposeLower}`;
-
-  for (const [theme, rule] of Object.entries(THEME_RULES)) {
-    if (rule.keywords.some((kw) => fullText.includes(kw))) {
-      themes.push(theme);
-    }
+export function themeHits(theme: Theme, textLower: string): string[] {
+  const hits = theme.keywords.filter((kw) => textLower.includes(kw.toLowerCase()));
+  for (const groups of theme.compounds) {
+    const matched = groups.map((g) => g.find((kw) => textLower.includes(kw.toLowerCase())));
+    if (matched.every((m): m is string => m !== undefined)) hits.push(matched.join(' + '));
   }
+  return hits;
+}
 
-  // Compound: education + digital → digitale-bildung (STRICT: must be IT/tech education)
-  if (!themes.includes('digitale-bildung')) {
-    const hasEdu = ['bildung', 'ausbildung', 'weiterbildung', 'berufsbildung', 'schulung'].some(
-      (kw) => fullText.includes(kw),
-    );
-    const hasDig = ['informatik', 'computer', 'it-', 'software', 'programmier', 'coding'].some(
-      (kw) => fullText.includes(kw),
-    );
-    if (hasEdu && hasDig) themes.push('digitale-bildung');
+/** Theme id → the words that assigned it, in the vocabulary's order. */
+export function matchThemes(textLower: string, themes: ThemeVocabulary): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const theme of themes.themes) {
+    const hits = themeHits(theme, textLower);
+    if (hits.length > 0) out[theme.id] = hits;
   }
+  return out;
+}
 
-  // Compound: work + integration → arbeitsintegration (STRICT: must mention integration/reintegration)
-  if (!themes.includes('arbeitsintegration')) {
-    const hasWork = ['beruf', 'arbeit', 'erwerbstätig', 'beschäftig'].some((kw) =>
-      fullText.includes(kw),
-    );
-    const hasInt = [
-      'arbeitsintegration',
-      'berufliche integration',
-      'eingliederung',
-      'wiedereingliederung',
-    ].some((kw) => fullText.includes(kw));
-    if (hasWork && hasInt) themes.push('arbeitsintegration');
-  }
-
-  // Compound: beschäftigung + integration → arbeitsintegration (STRICT)
-  if (!themes.includes('arbeitsintegration')) {
-    const hasBeschaeftigung = fullText.includes('beschäftigung');
-    const hasInt = ['integration', 'eingliederung', 'massnahme'].some((kw) =>
-      fullText.includes(kw),
-    );
-    if (hasBeschaeftigung && hasInt) themes.push('arbeitsintegration');
-  }
-
-  // Compound: nachhaltigkeit + consumption/resource signal → kreislaufwirtschaft
-  if (!themes.includes('kreislaufwirtschaft')) {
-    const hasNachhaltigkeit = fullText.includes('nachhaltigkeit');
-    const hasResourceSignal = ['konsum', 'ressource', 'produkt', 'kreislauf'].some((kw) =>
-      fullText.includes(kw),
-    );
-    if (hasNachhaltigkeit && hasResourceSignal) themes.push('kreislaufwirtschaft');
-  }
-
-  // Removed overly broad "innovation + sozial → soziale-integration" rule
-  // This was causing false positives on foundations that mention "social innovation"
-  // but have nothing to do with RevampIT's mission (e.g., medical research, sports)
-
-  return themes as ThemeId[];
+/** The organisation's themes a foundation's name and purpose mention. */
+export function classifyThemes(
+  purposeLower: string,
+  nameLower: string,
+  themes: ThemeVocabulary,
+): string[] {
+  return Object.keys(matchThemes(`${nameLower} ${purposeLower}`, themes));
 }
 
 // ============================================================================
@@ -354,17 +203,3 @@ export function classifyType(
   if (operatorScore >= 3) return 'network';
   return purpose.length > 200 && funderScore >= 2 ? 'B' : 'C';
 }
-
-// ============================================================================
-// THEME LABELS (for display in research notes)
-// ============================================================================
-
-export const THEME_LABELS: Record<string, string> = {
-  arbeitsintegration: 'berufliche Integration',
-  kreislaufwirtschaft: 'Kreislaufwirtschaft',
-  'soziale-integration': 'soziale Integration',
-  'digitale-bildung': 'digitale Bildung',
-  'digitale-souveraenitaet': 'digitale Souveränität',
-  klima: 'Klimaschutz',
-  zuerich: 'Region Zürich',
-};

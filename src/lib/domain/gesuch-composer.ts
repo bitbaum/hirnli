@@ -15,11 +15,9 @@
 
 import type { Foundation } from '@/lib/schemas/foundation';
 import type { ThemeMetadata } from '@/lib/schemas/theme';
-import type { ThemeId } from '@/lib/schemas/foundation';
 import { isResearched, isActionablePriority } from './foundation-helpers';
 import type { ComposedCompetency, TenantStory } from '@/lib/content/story-engine';
 import type { ThemeKey } from '@/lib/content/story-themes';
-import { THEME_ID_TO_STORY_KEY, THEME_PRIORITY } from '@/lib/content/story-themes';
 import type { Tenant } from '@/lib/tenant/profile';
 import { workspacePath } from '@/lib/tenant/workspace-path';
 import { formatDateDE } from '@/lib/utils/format';
@@ -34,7 +32,8 @@ import type {
   Anecdote,
   PhotoSlot,
 } from '@/lib/schemas/story';
-import { TYPE_LABELS, THEMES, PRIORITY_CONFIG } from '@/lib/config/foundations';
+import { TYPE_LABELS, PRIORITY_CONFIG } from '@/lib/config/foundations';
+import type { ThemeVocabulary } from '@/lib/schemas/theme';
 import { SCHWERPUNKTE, type SchwerpunktId } from '@/lib/config/schwerpunkte';
 import type { BudgetLineItem, BudgetScenario } from '@/lib/schemas/budget';
 
@@ -169,12 +168,20 @@ export interface ComposedGesuchDokument extends ComposedGesuch {
 // Theme mapping helpers
 // ============================================================================
 
-function mapFoundationThemes(foundation: Foundation) {
-  const mappedThemes = [...new Set(foundation.themes.map((id) => THEME_ID_TO_STORY_KEY[id]))];
-
-  const sorted = [...mappedThemes].sort(
-    (a, b) => THEME_PRIORITY.indexOf(b) - THEME_PRIORITY.indexOf(a),
-  );
+/**
+ * Which story sections a foundation's themes draw on, the organisation's
+ * preferred one first. The order is the organisation's own: the order of its
+ * vocabulary (`ThemeVocabulary.storyPriority`). A section only a theme it has
+ * not defined points at sorts last.
+ */
+function mapFoundationThemes(foundation: Foundation, themes: ThemeVocabulary) {
+  const mappedThemes = [...new Set(foundation.themes.map((id) => themes.storyKey(id)))];
+  const priority = themes.storyPriority();
+  const rank = (key: string) => {
+    const i = priority.indexOf(key);
+    return i === -1 ? priority.length : i;
+  };
+  const sorted = [...mappedThemes].sort((a, b) => rank(a) - rank(b));
 
   return { primary: sorted[0], secondary: sorted.slice(1), all: mappedThemes };
 }
@@ -188,6 +195,7 @@ function mapSchwerpunktThemes(schwerpunktId: SchwerpunktId) {
 
 function collectThemeMetadata(
   foundation: Foundation,
+  themes: ThemeVocabulary,
   schwerpunktId?: SchwerpunktId,
 ): ThemeMetadata[] {
   // When a Schwerpunkt is selected, prefer themes matching the Schwerpunkt's focus.
@@ -197,30 +205,23 @@ function collectThemeMetadata(
     const orderedIds = schwerpunkt.themeIds.filter((id) => foundation.themes.includes(id));
     // If foundation has any matching themes, use those. Otherwise use Schwerpunkt themes directly.
     const ids = orderedIds.length > 0 ? orderedIds : schwerpunkt.themeIds;
-    return ids.map((id) => {
-      const t = THEMES[id];
-      return { id: t.id, label: t.label, icon: t.icon, color: t.color };
-    });
+    return ids.map((id) => themes.metadata(id));
   }
 
-  // Default: deduplicate by story key so geographic aliases (e.g. 'zuerich' → 'klima')
-  // don't show alongside a proper klima theme. But keep 'zuerich' as a fallback
-  // badge when it is the foundation's only tag — otherwise the hero shows
-  // zero theme chips.
-  const hasContentTheme = foundation.themes.some((id) => id !== 'zuerich');
+  // Default: deduplicate by story section, so a region that shares a section
+  // with a topic does not show beside it. A region is still shown when it is
+  // the foundation's only theme, so the hero never has zero chips.
+  const hasTopic = foundation.themes.some((id) => !themes.isRegion(id));
   const seenStoryKeys = new Set<string>();
   return foundation.themes
     .filter((id) => {
-      if (id === 'zuerich' && hasContentTheme) return false;
-      const storyKey = THEME_ID_TO_STORY_KEY[id];
+      if (themes.isRegion(id) && hasTopic) return false;
+      const storyKey = themes.storyKey(id);
       if (seenStoryKeys.has(storyKey)) return false;
       seenStoryKeys.add(storyKey);
       return true;
     })
-    .map((id) => {
-      const t = THEMES[id];
-      return { id: t.id, label: t.label, icon: t.icon, color: t.color };
-    });
+    .map((id) => themes.metadata(id));
 }
 
 function buildFoundationInfo(foundation: Foundation) {
@@ -258,7 +259,7 @@ export function composeGesuch(
   const typeLabel = TYPE_LABELS[foundation.type];
   const mapped = schwerpunktId
     ? mapSchwerpunktThemes(schwerpunktId)
-    : mapFoundationThemes(foundation);
+    : mapFoundationThemes(foundation, story.themes);
 
   // Quality gate: tier (data completeness), priority (fit × readiness), themes
   const lowPriority = !isActionablePriority(foundation);
@@ -287,7 +288,7 @@ export function composeGesuch(
       reason = `Priorität ${pc.label}: ${pc.description}`;
     } else if (themeUnwritten) {
       reason =
-        `Für das Themenfeld „${mapped.primary}" ist noch keine Erzählung erfasst. ` +
+        `Für das Themenfeld „${story.themes.storyLabel(mapped.primary)}" ist noch keine Erzählung erfasst. ` +
         'Ohne sie hätte das Gesuch eine leere „Warum"-Seite — bitte den Abschnitt unter Inhalte ergänzen.';
     } else {
       reason = 'Keine passenden Themen für die Gesuch-Generierung gefunden.';
@@ -298,7 +299,7 @@ export function composeGesuch(
       readyReason: reason,
       foundation: buildFoundationInfo(foundation),
       foundationBridge: '',
-      themes: { primary: 'klima', secondary: [], all: [] },
+      themes: { primary: mapped.primary ?? '', secondary: [], all: [] },
       secondaryThemeRelevance: [],
       story: {
         why: undefined,
@@ -318,10 +319,7 @@ export function composeGesuch(
   const composed = story.compose(mapped.primary, mapped.secondary);
 
   // Primary theme label for bridge text
-  const primaryThemeId = (Object.keys(THEME_ID_TO_STORY_KEY) as ThemeId[]).find(
-    (id) => THEME_ID_TO_STORY_KEY[id] === mapped.primary,
-  );
-  const primaryThemeLabel = primaryThemeId ? THEMES[primaryThemeId].label : mapped.primary;
+  const primaryThemeLabel = story.themes.storyLabel(mapped.primary);
 
   const whyAnecdotes = story.anecdotes(mapped.primary, 'why').slice(0, 2);
   const howAnecdotes = story.anecdotes(mapped.primary, 'how').slice(0, 1);
@@ -334,7 +332,7 @@ export function composeGesuch(
     themes: {
       primary: mapped.primary,
       secondary: mapped.secondary,
-      all: collectThemeMetadata(foundation, schwerpunktId),
+      all: collectThemeMetadata(foundation, story.themes, schwerpunktId),
     },
     secondaryThemeRelevance: buildSecondaryRelevance(story, mapped.secondary),
     story: composed,
@@ -393,7 +391,7 @@ export function composeAnschreibenText(
   schwerpunktId?: SchwerpunktId,
 ): AnschreibenText {
   const { tenant } = story;
-  const themeMetadata = collectThemeMetadata(foundation, schwerpunktId);
+  const themeMetadata = collectThemeMetadata(foundation, story.themes, schwerpunktId);
   const label = subjectLabel(tenant, themeMetadata);
   return story.fill({
     subject: anschreibenSubject(tenant, label),
@@ -459,7 +457,7 @@ export function composeGesuchDokument(
 ): ComposedGesuchDokument {
   const { tenant } = story;
   const gesuch = composeGesuch(story, foundation, schwerpunktId);
-  const themeMetadata = collectThemeMetadata(foundation, schwerpunktId);
+  const themeMetadata = collectThemeMetadata(foundation, story.themes, schwerpunktId);
   const label = subjectLabel(tenant, themeMetadata);
 
   const today = new Date();

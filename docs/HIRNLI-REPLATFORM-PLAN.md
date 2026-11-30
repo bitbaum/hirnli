@@ -105,7 +105,7 @@ org_scoring       (org_id, scoring engine config JSONB — the engine is already
 
 - Zod schemas stay the SSOT for shape validation (they already exist per config file).
 - Seed script converts today's TS configs into revamp-it rows — content is preserved 1:1.
-- The compile-time `ThemeId` enum becomes org taxonomy data (the scoring engine config
+- The compile-time `ThemeId` enum becomes org taxonomy data (DONE 2026-11-30: `org_content['themes']`, `src/lib/schemas/theme.ts`) (the scoring engine config
   in `fit-scoring.ts` is already declarative; it just needs to load per-org).
 - Editing UI comes later; until then content is edited via seed files + re-seed (same
   developer workflow as today, no regression).

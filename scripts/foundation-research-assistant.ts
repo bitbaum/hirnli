@@ -24,7 +24,13 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as https from 'https';
-import { THEMES } from '../src/lib/config/foundations/metadata';
+import { requireOrgId } from './lib/require-org';
+import {
+  availableThemesList,
+  bullets,
+  requireOrgForTriage,
+  type OrgForTriage,
+} from './lib/org-themes';
 
 interface ESAFoundation {
   uid: string;
@@ -146,23 +152,17 @@ function fetchWebsite(url: string): Promise<string> {
 // ============================================================================
 
 function buildAnalysisPrompt(
+  org: OrgForTriage,
   input: ResearchInput,
   esa: ESAFoundation | null,
   websiteContent?: string,
 ): string {
-  const availableThemes = Object.values(THEMES)
-    .map((t) => `${t.id}: ${t.label} - ${t.description}`)
-    .join('\n');
+  const availableThemes = availableThemesList(org.themes, ' - ');
 
   return `# Foundation Research Analysis Task
 
-You are analyzing a Swiss foundation to determine if it's a potential funder for Revamp-IT, a social enterprise in Zürich that:
-- Refurbishes donated computers and laptops
-- Installs Linux (digital sovereignty, open source)
-- Provides them to people in need (social integration, second chance)
-- Offers IT workshops (digital education, skills training)
-- Employs people from disadvantaged backgrounds (work integration)
-- Promotes circular economy and e-waste reduction (environmental impact)
+You are analyzing a Swiss foundation to determine if it's a potential funder for ${org.name}. What ${org.name} is, in its own brief:
+${bullets(org.brief.about)}
 
 ## Foundation Data
 
@@ -200,7 +200,7 @@ Please provide a structured analysis answering these questions:
 
 ### 1. Is this a grant-maker or operator?
 - **Grant-maker/Förderstiftung**: Provides funding to external projects/organizations
-- **Operator**: Runs its own programs directly (like Revamp-IT itself)
+- **Operator**: Runs its own programs directly (as the applicant itself may)
 - Keywords to look for:
   - Funder: "fördert", "unterstützt Projekte", "vergibt Beiträge", "Gesuchsverfahren", "Antragsformular"
   - Operator: "betreibt", "führt durch", "bietet an", "Dienstleister", "eigene Programme"
@@ -209,7 +209,7 @@ Please provide a structured analysis answering these questions:
 **Confidence**: [High | Medium | Low]
 **Reasoning**: [Explain your assessment based on the evidence]
 
-### 2. If it's a funder, what themes match Revamp-IT?
+### 2. If it's a funder, what themes match ${org.name}?
 Select from the available themes above. Consider:
 - Explicit mentions in purpose or website
 - Implicit alignment (e.g., "Chancengleichheit" → soziale-integration)
@@ -249,7 +249,7 @@ This will be displayed on the foundation detail page.
 **Purpose Summary**: [Your draft text here]
 
 ### 7. Draft Research Notes (250+ characters)
-Explain why this foundation is a good/bad fit for Revamp-IT.
+Explain why this foundation is a good/bad fit for ${org.name}.
 Include:
 - Specific alignment points
 - Application process insights if available
@@ -287,7 +287,7 @@ async function analyzeFundation(
   esa: ESAFoundation | null,
   websiteContent?: string,
 ): Promise<ResearchOutput['analysis']> {
-  const prompt = buildAnalysisPrompt(input, esa, websiteContent);
+  const prompt = buildAnalysisPrompt(ORG!, input, esa, websiteContent);
 
   console.log('📝 Analysis prompt generated');
   console.log('   Copy the prompt below and analyze with an LLM:\n');
@@ -360,7 +360,12 @@ async function researchFoundation(input: ResearchInput): Promise<ResearchOutput>
 // CLI
 // ============================================================================
 
+// Whose brief and themes the prompt is written for.
+const ORG_ID = requireOrgId();
+let ORG: OrgForTriage | null = null;
+
 async function main() {
+  ORG = await requireOrgForTriage(ORG_ID);
   const args = process.argv.slice(2);
 
   // Parse args

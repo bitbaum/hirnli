@@ -6,12 +6,10 @@
  * - buildSecondaryRelevance(): Per-theme connection sentences for non-primary themes
  */
 
-import type { Foundation, ThemeId } from '@/lib/schemas/foundation';
+import type { Foundation } from '@/lib/schemas/foundation';
 import type { TenantStory } from '@/lib/content/story-engine';
 import type { ThemeKey } from '@/lib/content/story-themes';
 import type { Tenant } from '@/lib/tenant/profile';
-import { THEME_ID_TO_STORY_KEY } from '@/lib/content/story-themes';
-import { THEMES } from '@/lib/config/foundations';
 
 // NOTE: TYPE_VERBS removed (was unused). If needed for future bridge text variants,
 // rebuild from foundation type A/B/C/D → verb mapping.
@@ -102,10 +100,7 @@ export function buildSecondaryRelevance(
       const whySection = story.why(theme);
       if (!whySection) return null;
       const firstSentence = whySection.solution.split('.')[0].trim() + '.';
-      const themeId = (Object.keys(THEME_ID_TO_STORY_KEY) as ThemeId[]).find(
-        (id) => THEME_ID_TO_STORY_KEY[id] === theme,
-      );
-      const label = themeId ? THEMES[themeId].label : theme;
+      const label = story.themes.storyLabel(theme);
       return { theme, label, connection: firstSentence };
     })
     .filter((r): r is { theme: ThemeKey; label: string; connection: string } => r !== null);

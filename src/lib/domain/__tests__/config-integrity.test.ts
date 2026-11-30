@@ -14,15 +14,13 @@ import {
   APPLICATION_METHOD_LABELS,
   SOURCES,
   FIT_CONFIG,
-  THEMES,
 } from '@/lib/config/foundations';
 // Not @/lib/db/foundations-repo — that one wraps reads in unstable_cache,
 // which requires a live Next.js server context and throws under vitest.
 import { getRegistryFoundations } from '../../../../scripts/lib/foundations';
 import type { Foundation, FoundationStatus } from '@/lib/schemas/foundation';
-import { FoundationType, ApplicationMethod, SourceId, ThemeId } from '@/lib/schemas/foundation';
+import { FoundationType, ApplicationMethod, SourceId } from '@/lib/schemas/foundation';
 import { TRUST_CONFIG } from '@/lib/config/trust-levels';
-import { THEME_ID_TO_STORY_KEY } from '@/lib/content/story-themes';
 import { storiesBlockSchema } from '@/lib/content/stories-source';
 import { BUDGET_SCENARIOS } from '@/lib/config/budget-scenarios';
 import {
@@ -410,34 +408,8 @@ describe('FIT_CONFIG integrity', () => {
   });
 });
 
-describe('THEMES config integrity', () => {
-  it('covers every ThemeId enum value', () => {
-    for (const id of ThemeId.options) {
-      expect(THEMES[id]).toBeDefined();
-      expect(THEMES[id].label.length).toBeGreaterThan(0);
-    }
-  });
-
-  it('has no extra keys beyond ThemeId', () => {
-    const themeKeys = Object.keys(THEMES).sort();
-    const schemaKeys = [...ThemeId.options].sort();
-    expect(themeKeys).toEqual(schemaKeys);
-  });
-});
-
-describe('THEME_ID_TO_STORY_KEY integrity', () => {
-  it('covers every ThemeId enum value', () => {
-    for (const id of ThemeId.options) {
-      expect(THEME_ID_TO_STORY_KEY[id]).toBeTruthy();
-    }
-  });
-
-  it('has no extra keys beyond ThemeId', () => {
-    const mapKeys = Object.keys(THEME_ID_TO_STORY_KEY).sort();
-    const schemaKeys = [...ThemeId.options].sort();
-    expect(mapKeys).toEqual(schemaKeys);
-  });
-});
+// Theme vocabularies are each organisation's data now; their integrity is
+// tested in src/lib/schemas/__tests__/theme.test.ts.
 
 /**
  * These asserted the shape of ONE organisation's content, because that content
@@ -493,21 +465,21 @@ describe('the stored story block is held to the composer’s requirements', () =
     }
   });
 
-  it('requires every competency slot a theme can map to', () => {
-    for (const slot of [
-      'track_record',
-      'technical',
-      'social',
-      'environmental',
-      'digital',
-      'bildung',
-    ]) {
-      const missing = {
-        ...VALID,
-        HOW: Object.fromEntries(Object.entries(VALID.HOW).filter(([k]) => k !== slot)),
-      };
-      expect(storiesBlockSchema.safeParse(missing).success, slot).toBe(false);
-    }
+  it('requires the track record, and leaves the competency slots to the organisation', () => {
+    // Which competency slots exist is the organisation's own: its themes name
+    // the slot each draws on. A slot nobody's theme points at is not required,
+    // and a slot that is missing is left out of the Gesuch, not invented.
+    const noTrackRecord = {
+      ...VALID,
+      HOW: Object.fromEntries(Object.entries(VALID.HOW).filter(([k]) => k !== 'track_record')),
+    };
+    expect(storiesBlockSchema.safeParse(noTrackRecord).success).toBe(false);
+
+    const onlyTrackRecord = { ...VALID, HOW: { track_record: VALID.HOW.track_record } };
+    expect(storiesBlockSchema.safeParse(onlyTrackRecord).success).toBe(true);
+
+    const ownSlot = { ...VALID, HOW: { ...VALID.HOW, medien: VALID.HOW.digital } };
+    expect(storiesBlockSchema.safeParse(ownSlot).success).toBe(true);
   });
 
   it('lets an organisation write about only the themes it works in', () => {

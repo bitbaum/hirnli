@@ -123,14 +123,16 @@ export type PhotoSlot = z.infer<typeof photoSlotSchema>;
 // invitation to produce something the composers cannot read.
 
 /** One theme's competency slot, plus the track record every Gesuch opens with. */
-export const howSectionSchema = z.object({
-  track_record: trackRecordSchema,
-  technical: competencySectionSchema,
-  social: competencySectionSchema,
-  environmental: competencySectionSchema,
-  digital: competencySectionSchema,
-  bildung: competencySectionSchema,
-});
+/**
+ * The track record, and one competency section per slot the organisation has
+ * written. Which slots exist is the organisation's own: its themes name the slot
+ * each draws on (`competency` in src/lib/schemas/theme.ts). The first tenant's
+ * five slots (technical, social, environmental, digital, bildung) are its data,
+ * not a requirement.
+ */
+export const howSectionSchema = z
+  .object({ track_record: trackRecordSchema })
+  .catchall(competencySectionSchema);
 export type HowSection = z.infer<typeof howSectionSchema>;
 
 /** A named partner and what the relationship actually is. */

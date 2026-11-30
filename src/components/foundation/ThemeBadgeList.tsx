@@ -1,6 +1,8 @@
+'use client';
+
 import type { ThemeId } from '@/lib/schemas/foundation';
-import { THEMES } from '@/lib/config/foundations';
 import { themeStyle } from '@/lib/utils/theme';
+import { useThemeVocabulary } from '@/lib/tenant/TenantProvider';
 
 interface ThemeBadgeListProps {
   themeIds: ThemeId[];
@@ -14,23 +16,28 @@ export default function ThemeBadgeList({
   size = 'md',
   variant = 'inline',
 }: ThemeBadgeListProps) {
+  // The reading organisation's themes. An id its vocabulary does not define is
+  // still shown, under its own id: it is stored data, and hiding it hides a fact.
+  const themes = useThemeVocabulary();
   if (variant === 'detailed') {
     return (
       <>
         {themeIds.map((themeId) => {
-          const theme = THEMES[themeId];
-          if (!theme) return null;
+          const color = themes.color(themeId);
+          const description = themes.get(themeId)?.description;
           return (
             <div key={themeId} className="flex items-center gap-2">
               <span
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full text-sm"
-                style={{ backgroundColor: themeStyle(theme.color).backgroundColor }}
+                style={{ backgroundColor: themeStyle(color).backgroundColor }}
               >
-                {theme.icon}
+                {themes.icon(themeId)}
               </span>
               <div>
-                <span className="heading-detail">{theme.label}</span>
-                <span className="block text-sm text-text-muted">{theme.description}</span>
+                <span className="heading-detail">{themes.label(themeId)}</span>
+                {description && (
+                  <span className="block text-sm text-text-muted">{description}</span>
+                )}
               </div>
             </div>
           );
@@ -44,15 +51,13 @@ export default function ThemeBadgeList({
   return (
     <>
       {themeIds.map((themeId) => {
-        const theme = THEMES[themeId];
-        if (!theme) return null;
         return (
           <span
             key={themeId}
             className={`inline-flex items-center gap-1 rounded-full ${sizeClasses}`}
-            style={themeStyle(theme.color)}
+            style={themeStyle(themes.color(themeId))}
           >
-            {theme.icon} {theme.label}
+            {themes.icon(themeId)} {themes.label(themeId)}
           </span>
         );
       })}

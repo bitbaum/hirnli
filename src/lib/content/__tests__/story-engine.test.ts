@@ -170,7 +170,8 @@ describe('a Gesuch is not "ready" with an unwritten argument', () => {
     const result = composeGesuch(oneField, makeFoundation({ themes: ['soziale-integration'] }));
 
     expect(result.ready).toBe(false);
-    expect(result.readyReason).toContain('sozial');
+    // Named by the organisation's own label for it, not by an internal key.
+    expect(result.readyReason).toContain('Soziale Integration');
     expect(result.readyReason).toContain('Inhalte');
   });
 
