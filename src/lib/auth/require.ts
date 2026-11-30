@@ -24,7 +24,8 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db/client';
 import { user } from '@/lib/db/auth-schema';
 import { getOrgAccess, getSession, type OrgAccess } from './access';
-import { OPERATOR_ROLE, roleAtLeast, type OrgRole } from './roles';
+import { roleAtLeast, type OrgRole } from './roles';
+import { isPlatformAdmin } from './platform-owner';
 import { currentRequestPath, workspaceSlug } from '@/lib/tenant/resolve';
 
 /**
@@ -121,7 +122,9 @@ export const limitModel = (caller: OrgCaller) => limited(modelLimiter, caller, '
  * operator. Before there were customers, anyone with the shared password could
  * edit or delete a register row every organisation reads.
  *
- * Stored in `users.role`; set with `scripts/set-operator.ts`.
+ * The operator is the fleet's `admin` role (`@bitbaum/accountkit/auth/roles`),
+ * stored in `users.role`. The first one gets it through the owner link on the
+ * account page (src/lib/auth/platform-owner.ts), or `scripts/set-operator.ts`.
  */
 export async function isOperator(caller: OrgCaller): Promise<boolean> {
   const rows = await db
@@ -129,7 +132,7 @@ export async function isOperator(caller: OrgCaller): Promise<boolean> {
     .from(user)
     .where(eq(user.id, caller.userId))
     .limit(1);
-  return rows[0]?.role === OPERATOR_ROLE;
+  return isPlatformAdmin(rows[0]?.role);
 }
 
 /** For a handler that changes the shared register. Returns a 403 or null. */

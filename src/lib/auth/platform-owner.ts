@@ -1,75 +1,121 @@
 /**
- * The platform owner is never locked out.
+ * How the person who runs the platform gets in. Nobody is locked out, and
+ * nobody is promoted by an address.
  *
  * When the shared password in front of the tools was removed, the way in
- * became an account that is a member of the organisation. Organisations that
- * were created by a migration, before accounts existed, have no member at all,
- * so nobody could enter them, and nobody held the operator role that changes
- * the shared register. Fixing that used to mean running two scripts on the
- * server by hand.
+ * became an account. Two things were then missing: organisations created by a
+ * migration, before accounts existed, have no member at all, so nobody could
+ * enter them; and nobody held the role that changes the shared register.
  *
- * Now the server names its owner once, in its environment
- * (`HIRNLI_OWNER_EMAIL`; never in the repository). When that person is signed
- * in with a VERIFIED address:
+ * The fleet's rule (bitbaum/fleet AGENTS.md, "The back office"):
  *
- *   - they become the operator, and
- *   - they become owner of every organisation that has no member at all.
+ *   1. Access is a ROLE on the account, in this app's `users` table, from
+ *      `@bitbaum/accountkit/auth/roles` (`admin` runs the product). Never an
+ *      address in code or in an env file.
+ *   2. The first admin is named when the product is deployed. Until the
+ *      deploy does that, a product may offer one button that mails a signed,
+ *      one-hour link to the configured owner address.
  *
- * It does NOT make them a member of an organisation that has members. The
- * operator runs the register; a customer's workspace is entered by invitation
- * like anybody else's (docs/PRODUCT.md, "Roles").
+ * This file is that button, the same shape as Heidi's
+ * (`bitbaum/heidi` `lib/domain/owner/link.ts`). A signed-in account asks; the
+ * link goes to the owner mailbox (`OWNER_EMAILS`, in the server's environment,
+ * the same name Heidi uses); whoever opens it there, signed in as the account
+ * that asked, makes THAT account an admin. Holding the owner mailbox is the
+ * proof. The account's own address proves nothing and is never compared: a
+ * sign-in through OrangeCat carries an address OrangeCat made up, and an
+ * unverified address is whatever somebody typed.
  *
- * Idempotent, and nothing happens when the variable is unset. The address must
- * be verified because an unverified account proves nothing about who typed it:
- * without that, registering with the owner's address before the owner does
- * would hand over the platform.
+ * An admin runs the register. They are NOT thereby a member of every
+ * organisation: the grant adds them only to organisations that have no member
+ * at all (docs/PRODUCT.md, "Roles").
  */
 
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { eq, isNull } from 'drizzle-orm';
+import { isRole, type Role } from '@bitbaum/accountkit/auth';
 import { db } from '@/lib/db/client';
 import { member, organization, user } from '@/lib/db/auth-schema';
-import { OPERATOR_ROLE } from './roles';
 
-type SessionUser = { id: string; email?: string | null; emailVerified?: boolean | null };
+/** The role that runs the platform: the fleet's `admin`. */
+export const PLATFORM_ADMIN_ROLE: Role = 'admin';
 
-/** The configured owner address, normalised, or null when none is set. */
-export function ownerEmail(env: Record<string, string | undefined> = process.env): string | null {
-  const raw = env.HIRNLI_OWNER_EMAIL?.trim().toLowerCase();
-  return raw && raw.includes('@') ? raw : null;
+export function isPlatformAdmin(role: unknown): boolean {
+  return isRole(role) && role === PLATFORM_ADMIN_ROLE;
 }
 
-/** Pure: is this signed-in person the platform owner? */
-export function isPlatformOwner(
-  u: SessionUser,
-  env: Record<string, string | undefined> = process.env,
-): boolean {
-  const owner = ownerEmail(env);
-  if (!owner || !u.email) return false;
-  return u.emailVerified === true && u.email.trim().toLowerCase() === owner;
+const LABEL = 'owner-link';
+export const LINK_TTL_MS = 60 * 60 * 1000;
+
+type Env = Record<string, string | undefined>;
+
+/** The owner mailboxes the server names, normalised. Empty when none is set. */
+export function ownerMailboxes(env: Env = process.env): string[] {
+  return (env.OWNER_EMAILS ?? '')
+    .split(',')
+    .map((a) => a.trim().toLowerCase())
+    .filter((a) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a));
 }
 
-/** Once per server process is enough to say it; the work itself is idempotent. */
-const done = new Set<string>();
+function sign(payload: string, secret: string): string {
+  return createHmac('sha256', `${secret}:${LABEL}`).update(payload).digest('base64url');
+}
+
+/** A link for one account, good for an hour. Signed under its own label. */
+export function ownerLinkToken(userId: string, now: Date, secret: string): string {
+  const payload = Buffer.from(
+    JSON.stringify({ a: userId, e: now.getTime() + LINK_TTL_MS }),
+  ).toString('base64url');
+  return `${payload}.${sign(payload, secret)}`;
+}
+
+/** The account a genuine, unexpired link names; null for anything else. */
+export function readOwnerLinkToken(
+  token: string | null | undefined,
+  now: Date,
+  secret: string,
+): string | null {
+  if (!token || !secret) return null;
+  const [payload, mac] = token.split('.');
+  if (!payload || !mac) return null;
+  const want = Buffer.from(sign(payload, secret));
+  const got = Buffer.from(mac);
+  if (want.length !== got.length || !timingSafeEqual(want, got)) return null;
+  try {
+    const { a, e } = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      a?: unknown;
+      e?: unknown;
+    };
+    if (typeof a !== 'string' || !a || typeof e !== 'number' || now.getTime() > e) return null;
+    return a;
+  } catch {
+    return null;
+  }
+}
+
+/** «c•••@example.org»: enough to know which mailbox to open, not to read it off the page. */
+export function maskAddress(address: string): string {
+  const [name, domain] = address.split('@');
+  return `${name.slice(0, 1)}•••@${domain}`;
+}
+
+export type OwnerGrant = { becameAdmin: boolean; entered: string[] };
 
 /**
- * Give the platform owner what they need to get in. Safe to call on every
- * request: after the first successful run for an account it costs nothing
- * until an ownerless organisation could exist again (a restart).
+ * Make this account the platform's admin, and the owner of every organisation
+ * nobody can enter. Idempotent. Called only after a link from the owner
+ * mailbox was opened by the account it names, or by the operator's script.
  */
-export async function ensurePlatformOwner(u: SessionUser): Promise<void> {
-  if (!isPlatformOwner(u) || done.has(u.id)) return;
-
+export async function grantPlatformOwner(userId: string): Promise<OwnerGrant | null> {
   const [account] = await db
     .select({ role: user.role })
     .from(user)
-    .where(eq(user.id, u.id))
+    .where(eq(user.id, userId))
     .limit(1);
-  if (!account) return;
+  if (!account) return null;
 
-  let becameOperator = false;
-  if (account.role !== OPERATOR_ROLE) {
-    await db.update(user).set({ role: OPERATOR_ROLE }).where(eq(user.id, u.id));
-    becameOperator = true;
+  const becameAdmin = !isPlatformAdmin(account.role);
+  if (becameAdmin) {
+    await db.update(user).set({ role: PLATFORM_ADMIN_ROLE }).where(eq(user.id, userId));
   }
 
   // Organisations nobody can enter: no member row at all.
@@ -83,18 +129,17 @@ export async function ensurePlatformOwner(u: SessionUser): Promise<void> {
     await db.insert(member).values({
       id: `mem_${crypto.randomUUID()}`,
       organizationId: org.id,
-      userId: u.id,
+      userId,
       role: 'owner',
       createdAt: new Date(),
     });
   }
 
-  done.add(u.id);
-  if (becameOperator || ownerless.length > 0) {
-    // The slugs, never the address.
-    console.warn(
-      `[platform-owner] operator: ${becameOperator ? 'granted' : 'already'}; ` +
-        `owner of ownerless organisations: ${ownerless.map((o) => o.slug).join(', ') || 'none'}`,
-    );
-  }
+  const entered = ownerless.map((o) => o.slug);
+  // The slugs, never an address.
+  console.warn(
+    `[platform-owner] admin: ${becameAdmin ? 'granted' : 'already'}; ` +
+      `owner of ownerless organisations: ${entered.join(', ') || 'none'}`,
+  );
+  return { becameAdmin, entered };
 }

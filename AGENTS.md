@@ -197,7 +197,9 @@ the one named in the URL, and the caller must be a signed-in member of it: the
 workspace layout checks every page, and every data handler starts with
 `requireOrgApi` (`src/lib/auth/require.ts`). Writes and model calls are rate-limited
 per person (`@bitbaum/limitkit`). The shared register of funders is changed only by
-the platform operator (`requireOperator`, set with `scripts/set-operator.ts`); a
+the platform's admin (`requireOperator`; the fleet's `admin` role from
+`@bitbaum/accountkit/auth/roles`, first granted through the owner link on the account
+page, `src/lib/auth/platform-owner.ts`); a
 member writes only its own organisation's assessment. A test
 (`src/lib/auth/__tests__/every-data-route-is-gated.test.ts`) refuses a data route
 without the gate, and a data route outside the workspace. An organisation's own host

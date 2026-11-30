@@ -99,7 +99,7 @@ describe('requireOperator', () => {
   it('refuses an ordinary member, even an owner, and admits the operator', async () => {
     const caller = { ...member, role: 'owner', tenantOrgId: 'beispiel' } as never;
     expect((await requireOperator(caller))?.status).toBe(403);
-    state.userRole = 'operator';
+    state.userRole = 'admin';
     expect(await requireOperator(caller)).toBeNull();
   });
 });

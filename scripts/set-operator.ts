@@ -17,7 +17,7 @@
 import { eq } from 'drizzle-orm';
 import { db } from '../src/lib/db/client';
 import { user } from '../src/lib/db/auth-schema';
-import { OPERATOR_ROLE } from '../src/lib/auth/roles';
+import { PLATFORM_ADMIN_ROLE as OPERATOR_ROLE } from '../src/lib/auth/platform-owner';
 
 async function main() {
   const args = process.argv.slice(2);
