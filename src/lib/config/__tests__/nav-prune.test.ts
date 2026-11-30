@@ -8,7 +8,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { buildNavStructure } from '../nav';
+import { buildNavStructure, navGroupsFor, sitePath, type NavItem } from '../nav';
 
 const allHrefs = (structure: ReturnType<typeof buildNavStructure>): string[] => [
   ...structure.items.flatMap((i) => [
@@ -64,5 +64,55 @@ describe('navigation is built from what the tenant has', () => {
   it('never hides the platform entry, which belongs to no tenant', () => {
     const pruned = buildNavStructure(10, ['/finanzen', '/team', '/wirkung']);
     expect(allHrefs(pruned)).toContain('/plattform');
+  });
+});
+
+describe('the menu as SiteKit draws it', () => {
+  const items: NavItem[] = [
+    {
+      text: 'Über uns',
+      children: [
+        { text: 'Team', href: '/team', desc: 'Wer wir sind' },
+        { text: 'Finanzen', href: '/finanzen' },
+      ],
+    },
+    {
+      text: 'Fundraising',
+      href: '/fundraising',
+      mega: true,
+      sections: [
+        { title: 'Plan', items: [{ text: 'Plan', href: '/fundraising' }] },
+        {
+          title: 'Stiftungen',
+          items: [
+            { text: 'Stiftungen', href: '/fundraising/stiftungen' },
+            { text: 'Plan', href: '/fundraising' },
+          ],
+        },
+      ],
+    },
+    { text: 'Dokumente', href: '/dokumente' },
+  ];
+
+  it('gives each top-level entry a group, and gathers plain links last', () => {
+    const groups = navGroupsFor(items, 'Mehr');
+    expect(groups.map((g) => g.label)).toEqual(['Über uns', 'Fundraising', 'Mehr']);
+    expect(groups[0].items[0]).toEqual({
+      path: 'team',
+      label: 'Team',
+      description: 'Wer wir sind',
+    });
+  });
+
+  it('lists a destination once per group, in the order its sections had it', () => {
+    const fundraising = navGroupsFor(items, 'Mehr')[1];
+    expect(fundraising.items.map((i) => ('path' in i ? i.path : i.href))).toEqual([
+      'fundraising',
+      'fundraising/stiftungen',
+    ]);
+  });
+
+  it('every in-site destination is a path without its leading slash', () => {
+    expect(sitePath('/fundraising/stiftungen')).toBe('fundraising/stiftungen');
   });
 });

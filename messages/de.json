@@ -10,7 +10,12 @@
     "contentNotice": "Die Inhalte dieser Seite sind derzeit auf Deutsch verfügbar. Übersetzungen folgen.",
     "account": "Konto",
     "signOut": "Abmelden",
-    "signingOut": "Wird abgemeldet …"
+    "signingOut": "Wird abgemeldet …",
+    "signIn": "Anmelden",
+    "signOutFailed": "Abmelden hat nicht geklappt. Bitte nochmals versuchen.",
+    "accountMenuTrigger": "Konto von {name}",
+    "footerNote": "Finanzierung finden, Passung zeigen, Gesuche schreiben.",
+    "more": "Mehr"
   },
   "footer": {
     "tagline": "Transparenz-Hub von {org}"

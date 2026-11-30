@@ -10,7 +10,12 @@
     "contentNotice": "Le contenu de cette page est actuellement disponible en allemand. Les traductions arrivent.",
     "account": "Compte",
     "signOut": "Se déconnecter",
-    "signingOut": "Déconnexion…"
+    "signingOut": "Déconnexion…",
+    "signIn": "Se connecter",
+    "signOutFailed": "La déconnexion a échoué. Veuillez réessayer.",
+    "accountMenuTrigger": "Compte de {name}",
+    "footerNote": "Trouver des financements, montrer l’adéquation, rédiger les demandes.",
+    "more": "Plus"
   },
   "footer": {
     "tagline": "Hub de transparence de {org}"

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { SiteNavLinkGroup } from '@bitbaum/sitekit/react';
 import { BRANDING } from './branding';
 import { TEMPLATE_TYPES } from './gesuch-templates';
 import { HUB_SPACE_DISPLAY, SWISS_FOUNDATIONS_DISPLAY } from './projections';
@@ -215,4 +216,41 @@ export function buildNavStructure(
     );
 
   return { ...structure, items };
+}
+
+// ---------------------------------------------------------------------------
+// The menu as @bitbaum/sitekit draws it
+// ---------------------------------------------------------------------------
+
+/** An in-site href as SiteKit wants it: a path without the leading slash. */
+export const sitePath = (href: string) => href.replace(/^\//, '');
+
+/**
+ * One group per top-level entry. An entry with sections (a mega menu before)
+ * lists its sections' destinations in order; an entry with children lists
+ * those; the entries that are plain links are gathered into one last group.
+ */
+export function navGroupsFor(items: NavItem[], moreLabel: string): SiteNavLinkGroup[] {
+  const groups: SiteNavLinkGroup[] = [];
+  const plain: SiteNavLinkGroup['items'] = [];
+  for (const item of items) {
+    const links = item.sections?.flatMap((s) => s.items) ?? item.children ?? [];
+    if (links.length === 0) {
+      if (item.href) plain.push({ path: sitePath(item.href), label: item.text });
+      continue;
+    }
+    const seen = new Set<string>();
+    groups.push({
+      label: item.text,
+      items: links
+        .filter((l) => !seen.has(l.href) && seen.add(l.href))
+        .map((l) =>
+          l.external
+            ? { href: l.href, label: l.text, description: l.desc }
+            : { path: sitePath(l.href), label: l.text, description: l.desc },
+        ),
+    });
+  }
+  if (plain.length > 0) groups.push({ label: moreLabel, items: plain });
+  return groups;
 }

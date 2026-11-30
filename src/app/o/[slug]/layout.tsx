@@ -12,7 +12,9 @@ import { redirect } from 'next/navigation';
 import { getOrgAccess, getMyOrganizations, getSession } from '@/lib/auth/access';
 import { currentRequestPath } from '@/lib/tenant/resolve';
 import { OrgSwitcher } from '@/components/org/OrgSwitcher';
-import { SignOutButton } from '@/components/auth/SignOutButton';
+import { AppMasthead } from '@/components/layout/AppMasthead';
+import { AccountControl } from '@/components/layout/AccountControl';
+import { PLATFORM_BRAND } from '@/lib/config/platform-brand';
 
 export default async function OrgLayout({
   children,
@@ -38,21 +40,36 @@ export default async function OrgLayout({
 
   const orgs = await getMyOrganizations();
 
+  const base = `o/${access.orgSlug}`;
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-border-default bg-surface-base">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
-          <OrgSwitcher
-            current={{ slug: access.orgSlug, name: access.orgName }}
-            organizations={orgs}
-          />
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="min-w-0 truncate text-sm text-text-muted">{session.user.email}</span>
-            <SignOutButton />
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">{children}</main>
+      <AppMasthead
+        name={PLATFORM_BRAND.name}
+        tagline={access.orgName}
+        navItems={[
+          { path: base, label: 'Übersicht' },
+          { path: `${base}/inhalte`, label: 'Inhalte' },
+          { path: `${base}/mitglieder`, label: 'Mitglieder' },
+        ]}
+        actions={
+          <>
+            <OrgSwitcher
+              current={{ slug: access.orgSlug, name: access.orgName }}
+              organizations={orgs}
+            />
+            <AccountControl
+              user={{
+                name: session.user.name,
+                email: session.user.email,
+                image: session.user.image,
+              }}
+            />
+          </>
+        }
+      />
+      <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
+        {children}
+      </main>
     </div>
   );
 }

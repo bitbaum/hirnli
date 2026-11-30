@@ -10,7 +10,12 @@
     "contentNotice": "This page's content is currently available in German. Translations are coming.",
     "account": "Account",
     "signOut": "Sign out",
-    "signingOut": "Signing out…"
+    "signingOut": "Signing out…",
+    "signIn": "Sign in",
+    "signOutFailed": "Signing out did not work. Please try again.",
+    "accountMenuTrigger": "Account of {name}",
+    "footerNote": "Find funding, show fit, write applications.",
+    "more": "More"
   },
   "footer": {
     "tagline": "Transparency hub of {org}"

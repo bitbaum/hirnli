@@ -37,6 +37,9 @@ importers:
       '@bitbaum/mail-kit':
         specifier: ^0.4.0
         version: 0.4.0
+      '@bitbaum/sitekit':
+        specifier: ^0.8.0
+        version: 0.8.0(react@19.3.1)
       '@bitbaum/whenkit':
         specifier: ^0.3.3
         version: 0.3.3(react@19.3.1)
@@ -366,6 +369,12 @@ packages:
     peerDependenciesMeta:
       nodemailer:
         optional: true
+
+  '@bitbaum/sitekit@0.8.0':
+    resolution: {integrity: sha512-P+8pTlcuMORcFwIKQZPJb+bMZckFYFkundM9VOauhgU4OF+A33Pciwu2bMMMx3ieoOTtxVdwjKi1tFsT519xhA==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      react: '>=18'
 
   '@bitbaum/threadkit@0.1.2':
     resolution: {integrity: sha512-DzM0A/xlOfJStLpoiqleJUEbLSatxAUpUXihvgz5U+ZABLnQ7nCdMT32dz0C6nyKXEXfrnnEakbsChluTFXwSA==}
@@ -4211,6 +4220,11 @@ snapshots:
   '@bitbaum/listkit@0.2.2': {}
 
   '@bitbaum/mail-kit@0.4.0': {}
+
+  '@bitbaum/sitekit@0.8.0(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+      zod: 4.6.7
 
   '@bitbaum/threadkit@0.1.2': {}
 

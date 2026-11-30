@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import '@bitbaum/chartkit/styles.css';
 @import '@bitbaum/chatkit/styles.css';
+@import '@bitbaum/sitekit/styles.css';
+@import '@bitbaum/accountkit/styles.css';
 
 /* ─── Dark-mode variant ────────────────────────────────────────────────────── */
 @custom-variant dark (&:is(.dark *));
@@ -511,4 +513,21 @@ body {
     margin: 1.5cm;
     size: A4;
   }
+}
+
+/* ─── Shell (@bitbaum/sitekit) ──────────────────────────────────────────────
+   SiteKit's application header and footer read --sk-*; mapped once onto the
+   tokens above, on .dark too so the mapping re-resolves when the theme flips. */
+:root,
+.dark {
+  --sk-bg: var(--surface-base);
+  --sk-fg: var(--text-primary);
+  --sk-muted: var(--text-tertiary);
+  --sk-raised: var(--surface-raised);
+  --sk-line: var(--border-default);
+  --sk-focus: var(--color-primary);
+  --sk-font: var(--font-sans);
+  --sk-display: var(--font-sans);
+  --sk-width: 80rem;
+  --sk-gutter: 1rem;
 }
