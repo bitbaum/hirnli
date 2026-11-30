@@ -13,8 +13,9 @@ import { sql } from './lib/db';
 import { loadThemePriorities } from './lib/scoring';
 import type { ThemeCategory } from '../src/lib/config/fit-scoring';
 import { computeFitScore } from '../src/lib/domain/fit-scoring.js';
-import { ThemeId } from '../src/lib/schemas/foundation.js';
 import { requireOrgId } from './lib/require-org';
+import { requireThemeVocabulary } from './lib/org-themes';
+import { EMPTY_THEME_VOCABULARY, type ThemeVocabulary } from '../src/lib/schemas/theme';
 import { upsertAssessment } from './lib/assessment-write';
 import { splitFoundationPatch } from '../src/lib/db/assessment-write';
 
@@ -37,9 +38,13 @@ const DRY_RUN = process.argv.includes('--dry-run');
 // an owner by construction, so the question can no longer go unanswered.
 const ORG_ID = requireOrgId();
 
-const INPUT_FILE = process.argv.find((a) => !a.startsWith('-') && a.endsWith('.json'));
+/**
+ * The organisation's own themes, loaded once in `main()`. Every theme
+ * this script assigns comes from this vocabulary, never another organisation's.
+ */
+let THEMES: ThemeVocabulary = EMPTY_THEME_VOCABULARY;
 
-const VALID_THEME_IDS: Set<string> = new Set(ThemeId.options);
+const INPUT_FILE = process.argv.find((a) => !a.startsWith('-') && a.endsWith('.json'));
 
 interface TriageEntry {
   slug: string;
@@ -54,6 +59,7 @@ interface TriageEntry {
 
 async function main() {
   THEME_PRIORITIES = await loadThemePriorities(ORG_ID);
+  THEMES = await requireThemeVocabulary(ORG_ID);
   if (!INPUT_FILE) {
     console.error('Usage: npx tsx scripts/ingest-triage.ts <results.json> [--dry-run]');
     process.exit(1);
@@ -80,7 +86,7 @@ async function main() {
 
   for (const entry of entries) {
     // Validate themes
-    const validThemes = entry.themes.filter((t) => VALID_THEME_IDS.has(t));
+    const validThemes = entry.themes.filter((t) => THEMES.has(t));
 
     // Skip entries without useful data
     if (!entry.purposeSummary || entry.purposeSummary.length < 30) {
@@ -182,7 +188,7 @@ async function main() {
         name: e.name,
         fitScore: computeFitScore(
           {
-            themes: e.themes.filter((t) => VALID_THEME_IDS.has(t)),
+            themes: e.themes.filter((t) => THEMES.has(t)),
             canton: '',
             city: '',
             applicationMethod: e.applicationMethod || 'unknown',
@@ -190,7 +196,7 @@ async function main() {
           },
           THEME_PRIORITIES,
         ).fitScore,
-        themes: e.themes.filter((t) => VALID_THEME_IDS.has(t)),
+        themes: e.themes.filter((t) => THEMES.has(t)),
         purposeSummary: e.purposeSummary,
         researchNotes: e.researchNotes || '',
         isFunder: e.isFunder,

@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/Button';
 import type { Foundation } from '@/lib/schemas/foundation';
 import { escapeCSV } from '@/lib/utils/csv';
 import { getTodayISO } from '@/lib/utils/format';
-import { COLUMN_GROUPS, ALL_COLUMNS, DEFAULT_IDS } from './csv-export-columns';
+import { columnGroups, allColumns, defaultIds } from './csv-export-columns';
+import { useThemeVocabulary } from '@/lib/tenant/TenantProvider';
 
 // ---------------------------------------------------------------------------
 // Coverage indicator
@@ -45,18 +46,22 @@ interface CsvExportModalProps {
 }
 
 export default function CsvExportModal({ isOpen, onClose, foundations }: CsvExportModalProps) {
-  const [selected, setSelected] = useState<Set<string>>(() => new Set(DEFAULT_IDS));
+  const themes = useThemeVocabulary();
+  const groups = useMemo(() => columnGroups(themes), [themes]);
+  const columns = useMemo(() => allColumns(groups), [groups]);
+  const defaults = useMemo(() => defaultIds(groups), [groups]);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(defaults));
 
   // Coverage per column — only computed when modal is open
   const coverage = useMemo(() => {
     if (!isOpen || foundations.length === 0) return new Map<string, number>();
     const map = new Map<string, number>();
-    for (const col of ALL_COLUMNS) {
+    for (const col of columns) {
       const filled = foundations.filter((f) => col.getValue(f).trim() !== '').length;
       map.set(col.id, Math.round((filled / foundations.length) * 100));
     }
     return map;
-  }, [isOpen, foundations]);
+  }, [isOpen, foundations, columns]);
 
   const toggle = useCallback((id: string) => {
     setSelected((prev) => {
@@ -68,19 +73,19 @@ export default function CsvExportModal({ isOpen, onClose, foundations }: CsvExpo
   }, []);
 
   const selectAll = useCallback(() => {
-    setSelected(new Set(ALL_COLUMNS.map((c) => c.id)));
-  }, []);
+    setSelected(new Set(columns.map((c) => c.id)));
+  }, [columns]);
 
   const selectNone = useCallback(() => {
     setSelected(new Set());
   }, []);
 
   const selectDefaults = useCallback(() => {
-    setSelected(new Set(DEFAULT_IDS));
-  }, []);
+    setSelected(new Set(defaults));
+  }, [defaults]);
 
   const handleExport = useCallback(() => {
-    const activeCols = ALL_COLUMNS.filter((c) => selected.has(c.id));
+    const activeCols = columns.filter((c) => selected.has(c.id));
     if (activeCols.length === 0) return;
 
     const header = activeCols.map((c) => escapeCSV(c.label));
@@ -95,7 +100,7 @@ export default function CsvExportModal({ isOpen, onClose, foundations }: CsvExpo
     a.click();
     URL.revokeObjectURL(url);
     onClose();
-  }, [foundations, selected, onClose]);
+  }, [columns, foundations, selected, onClose]);
 
   const selectedCount = selected.size;
 
@@ -122,7 +127,7 @@ export default function CsvExportModal({ isOpen, onClose, foundations }: CsvExpo
 
       {/* Column groups */}
       <div className="space-y-4">
-        {COLUMN_GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group.label}>
             <h4 className="mb-1.5 heading-xs-label">{group.label}</h4>
             <div className="space-y-0.5">

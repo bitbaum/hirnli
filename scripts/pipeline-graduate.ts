@@ -46,12 +46,16 @@ import {
   classifyThemes,
   scoreFunderOperator,
   detectApplicationMethod,
-  THEME_LABELS,
 } from './lib/theme-classifier';
+import {
+  availableThemesList,
+  bullets,
+  requireOrgForTriage,
+  themeValidationLines,
+  type OrgForTriage,
+} from './lib/org-themes';
 import { callGroqJSON, GROQ_MODELS } from './lib/groq-client';
 import { sleep } from './lib/utilities';
-import { THEMES } from '../src/lib/config/foundations/metadata';
-import { ThemeId } from '../src/lib/schemas/foundation';
 import { requireOrgId } from './lib/require-org';
 import { upsertAssessment } from './lib/assessment-write';
 import { splitFoundationPatch } from '../src/lib/db/assessment-write';
@@ -64,6 +68,9 @@ import { splitFoundationPatch } from '../src/lib/db/assessment-write';
  * borrowing another organisation's.
  */
 let THEME_PRIORITIES: ThemeCategory[] | null = null;
+
+/** The organisation's name, themes and triage brief. Loaded once in `main()`. */
+let ORG: OrgForTriage | null = null;
 // ============================================================================
 // CLI ARGS
 // ============================================================================
@@ -137,7 +144,10 @@ interface TriageResult {
 async function phase1KeywordScreen(sql: SqlClient): Promise<ScreenCandidate[]> {
   console.log('\n━━━ Phase 1: Keyword Screen (0 tokens) ━━━━━━━━━━━━━━━━━━━━━━━');
 
-  // Read rapid foundations that have officialPurpose
+  // Foundations this organisation has not researched beyond a rapid pass:
+  // assessed as 'rapid', or not assessed at all. research_depth moved from the
+  // foundations table to the per-organisation assessment in migration 0015;
+  // this query still read the dropped column until 2026-11-30.
   const rows = (await sql`
     SELECT
       f.id,
@@ -148,7 +158,9 @@ async function phase1KeywordScreen(sql: SqlClient): Promise<ScreenCandidate[]> {
         f.config_data->>'purposeSummary'
       ) as official_purpose
     FROM fundraising_foundations f
-    WHERE f.research_depth = 'rapid'
+    LEFT JOIN fundraising_foundation_assessments a
+      ON a.foundation_id = f.id AND a.org_id = ${ORG_ID}
+    WHERE (a.research_depth IS NULL OR a.research_depth = 'rapid')
       AND f.archived = false
     ORDER BY f.id
   `) as RapidFoundation[];
@@ -170,7 +182,7 @@ async function phase1KeywordScreen(sql: SqlClient): Promise<ScreenCandidate[]> {
     const nameLower = row.name.toLowerCase();
 
     // Classify themes
-    const themes = classifyThemes(purposeLower, nameLower);
+    const themes = classifyThemes(purposeLower, nameLower, ORG!.themes);
 
     // Funder vs operator
     const { funder, operator } = scoreFunderOperator(purpose);
@@ -287,8 +299,6 @@ async function phase1KeywordScreen(sql: SqlClient): Promise<ScreenCandidate[]> {
 // PHASE 2: LLM TRIAGE (cheap, ~500 tokens each)
 // ============================================================================
 
-const VALID_THEME_IDS: Set<string> = new Set(ThemeId.options);
-
 /** Save triage results to disk, merging with any existing file for today. */
 function saveResults(outDir: string, today: string, results: TriageResult[]): void {
   const resultsFile = path.join(outDir, `phase2-results-${today}.json`);
@@ -313,40 +323,30 @@ function saveResults(outDir: string, today: string, results: TriageResult[]): vo
   );
 }
 
-const AVAILABLE_THEMES = Object.values(THEMES)
-  .map((t) => `  "${t.id}": ${t.label} — ${t.description}`)
-  .join('\n');
+/**
+ * The triage prompt, built from the organisation's own brief and themes
+ * (`org_content['triage-brief']`, `org_content['themes']`). It used to be one
+ * organisation's text, so every run judged foundations by that one's work.
+ */
+function triageSystemPrompt(org: OrgForTriage): string {
+  const notAFit =
+    org.brief.notAFit.length > 0
+      ? `\n## WICHTIG: Was IST KEINE Passung\n\n${org.brief.notAFit.join('\n')}\n`
+      : '';
+  return `Du bist ein Schweizer Stiftungsexperte. Bewerte STRENG, ob diese Stiftung für ${org.name} relevant ist.
 
-const TRIAGE_SYSTEM_PROMPT = `Du bist ein Schweizer Stiftungsexperte. Bewerte STRENG, ob diese Stiftung für Revamp-IT relevant ist.
-
-## Über Revamp-IT (Kurzprofil)
-- **Kerngeschäft**: IT-Geräte refurbishing (Hardware aufbereiten, nicht Forschung)
-- **Soziale Mission**: Arbeitsintegration (8-10 Praktikumsplätze für Sozialhilfe/RAV/IV-Bezüger)
-- **Bildung**: Linux-Kurse, Reparatur-Workshops (IT-fokussiert, keine allgemeine Bildung)
-- **Standort**: Zürich (gemeinnütziger Verein seit 2009)
-- **Kreislaufwirtschaft**: E-Waste, Ressourcenschonung, Secondhand-IT
-
-## WICHTIG: Was IST KEINE Passung
-
-**MEDIZIN/GESUNDHEIT**: Krebsforschung, Herz-Kreislauf, Kliniken, Spitäler, Pflege → **KEINE PASSUNG**
-**SPORT**: Fussball, Leichtathletik, Sportförderung → **KEINE PASSUNG**
-**KULTUR/KUNST**: Musik, Theater, Film, Denkmalpflege, Literatur → **KEINE PASSUNG**
-**LANDWIRTSCHAFT**: Bauernhöfe, ökologischer Anbau → **KEINE PASSUNG**
-**ALLGEMEINE BILDUNG**: Schulen, Universitäten, Stipendien (ohne IT/Digital-Fokus) → **KEINE PASSUNG**
-**INTERNATIONALE ENTWICKLUNG**: Afrika, Asien, Südamerika (ohne CH-Fokus) → **KEINE PASSUNG**
-
+## Über ${org.name} (Kurzprofil)
+${bullets(org.brief.about)}
+${notAFit}
 ## WICHTIG: Themen-Validierung
 
 Weise NUR Themen zu, die **EXPLIZIT** im Stiftungszweck stehen:
-- "arbeitsintegration": NUR wenn "berufliche Integration", "Arbeitsmarkt", "Beschäftigungsmassnahmen" WÖRTLICH vorkommen
-- "digitale-bildung": NUR wenn "IT", "Informatik", "digitale Kompetenz", "Medienkompetenz" WÖRTLICH vorkommen
-- "kreislaufwirtschaft": NUR wenn "Recycling", "Ressourcen", "Kreislauf", "Wiederverwendung" WÖRTLICH vorkommen
-- "soziale-integration": NUR wenn "Benachteiligte", "Migration", "Randgruppen", "soziale Teilhabe" WÖRTLICH vorkommen
+${themeValidationLines(org)}
 
-**Keine Halluzinationen**: Wenn der Stiftungszweck "Krebsforschung" sagt, hat er NICHTS mit IT, Arbeitsintegration oder Kreislaufwirtschaft zu tun.
+**Keine Halluzinationen**: Weise kein Thema zu, das der Stiftungszweck nicht nennt.
 
 ## Verfügbare Themen
-${AVAILABLE_THEMES}
+${availableThemesList(org.themes)}
 
 ## JSON-Format (STRENG validieren)
 {
@@ -365,12 +365,13 @@ ${AVAILABLE_THEMES}
 WICHTIG: 
 - Schweizer Schriftdeutsch (ss statt ß)
 - Nur valides JSON
-- Bei KEINER Passung: themes=[], suggestedFit=0, researchNotes="Keine Passung zu Revamp-IT"`;
+- Bei KEINER Passung: themes=[], suggestedFit=0, researchNotes="Keine Passung zu ${org.name}"`;
+}
 
 function buildTriagePrompt(candidate: ScreenCandidate): string {
   const lines = [
     `# ${candidate.name}`,
-    `Bisherige Themen (Keyword): ${candidate.themes.map((t) => THEME_LABELS[t] || t).join(', ') || 'keine'}`,
+    `Bisherige Themen (Keyword): ${candidate.themes.map((t) => ORG!.themes.label(t)).join(', ') || 'keine'}`,
     `Keyword-FitScore: ${candidate.fitScore}/10`,
     `Funder-Signal: ${candidate.funderScore} (Operator: ${candidate.operatorScore})`,
     '',
@@ -440,12 +441,16 @@ async function phase2LlmTriage(
     const prompt = buildTriagePrompt(candidate);
 
     console.log(`  ${progress} ${candidate.name}...`);
-    const groqResult = await callGroqJSON<Record<string, unknown>>(TRIAGE_SYSTEM_PROMPT, prompt, {
-      maxTokens: 512,
-      temperature: 0.2,
-      timeoutMs: 30_000,
-      model: GROQ_MODEL_OVERRIDE,
-    });
+    const groqResult = await callGroqJSON<Record<string, unknown>>(
+      triageSystemPrompt(ORG!),
+      prompt,
+      {
+        maxTokens: 512,
+        temperature: 0.2,
+        timeoutMs: 30_000,
+        model: GROQ_MODEL_OVERRIDE,
+      },
+    );
 
     if (!groqResult.ok) {
       console.error(`    ERROR: ${groqResult.error}`);
@@ -482,7 +487,7 @@ async function phase2LlmTriage(
     // Extract and validate themes
     const rawThemes = Array.isArray(raw.themes) ? raw.themes : candidate.themes;
     const validThemes = rawThemes.filter(
-      (t: unknown) => typeof t === 'string' && VALID_THEME_IDS.has(t),
+      (t: unknown) => typeof t === 'string' && ORG!.themes.has(t),
     ) as string[];
 
     // Compute real fitScore from LLM themes (algorithmic)
@@ -695,6 +700,7 @@ function findPendingAutoResearch(): string[] {
 
 async function main() {
   THEME_PRIORITIES = await loadThemePriorities(ORG_ID);
+  ORG = await requireOrgForTriage(ORG_ID);
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
   console.log('  Pipeline Graduate — Cheap funnel for rapid foundations');
   console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');

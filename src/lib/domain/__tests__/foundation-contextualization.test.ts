@@ -6,13 +6,13 @@ import {
   generateThemeAlignments,
 } from '../foundation-contextualization';
 import type { Foundation } from '@/lib/schemas/foundation';
-import { makeTenant, makeStory } from './fixtures';
+import { makeTenant, makeStory, FIXTURE_THEMES } from './fixtures';
 
 /** One tenant for every composer call here — the identity is not what these
  *  tests are about, but it must be passed rather than imported. */
 const TENANT = makeTenant();
 
-// Minimal fixture. Themes used here all map to story keys in THEME_ID_TO_STORY_KEY.
+// Minimal fixture. Themes used here are all in FIXTURE_THEMES.
 function makeFoundation(overrides: Partial<Foundation> = {}): Foundation {
   return {
     slug: 'test',
@@ -43,7 +43,7 @@ describe('generateFitNarrative', () => {
       fitScore: 8,
       themes: ['kreislaufwirtschaft'] as Foundation['themes'],
     });
-    const narrative = generateFitNarrative(TENANT, f);
+    const narrative = generateFitNarrative(TENANT, f, FIXTURE_THEMES);
     expect(narrative.strengthLevel).toBe('strong');
   });
 
@@ -52,7 +52,7 @@ describe('generateFitNarrative', () => {
       fitScore: 5,
       themes: ['kreislaufwirtschaft'] as Foundation['themes'],
     });
-    const narrative = generateFitNarrative(TENANT, f);
+    const narrative = generateFitNarrative(TENANT, f, FIXTURE_THEMES);
     expect(narrative.strengthLevel).toBe('moderate');
   });
 
@@ -61,7 +61,7 @@ describe('generateFitNarrative', () => {
       fitScore: 2,
       themes: ['kreislaufwirtschaft'] as Foundation['themes'],
     });
-    const narrative = generateFitNarrative(TENANT, f);
+    const narrative = generateFitNarrative(TENANT, f, FIXTURE_THEMES);
     expect(narrative.strengthLevel).toBe('limited');
   });
 
@@ -70,13 +70,13 @@ describe('generateFitNarrative', () => {
       fitScore: 8,
       themes: ['kreislaufwirtschaft', 'klima', 'arbeitsintegration'] as Foundation['themes'],
     });
-    const narrative = generateFitNarrative(TENANT, f);
+    const narrative = generateFitNarrative(TENANT, f, FIXTURE_THEMES);
     expect(narrative.themeOverlaps).toBe(3);
   });
 
   it('returns 0 themeOverlaps for empty themes', () => {
     const f = makeFoundation({ fitScore: 8, themes: [] });
-    expect(generateFitNarrative(TENANT, f).themeOverlaps).toBe(0);
+    expect(generateFitNarrative(TENANT, f, FIXTURE_THEMES).themeOverlaps).toBe(0);
   });
 
   it('returns a non-empty text string', () => {
@@ -84,7 +84,7 @@ describe('generateFitNarrative', () => {
       fitScore: 7,
       themes: ['kreislaufwirtschaft'] as Foundation['themes'],
     });
-    expect(generateFitNarrative(TENANT, f).text.length).toBeGreaterThan(10);
+    expect(generateFitNarrative(TENANT, f, FIXTURE_THEMES).text.length).toBeGreaterThan(10);
   });
 
   it('strong narrative includes foundation name', () => {
@@ -93,7 +93,7 @@ describe('generateFitNarrative', () => {
       name: 'Örsted Stiftung',
       themes: ['kreislaufwirtschaft'] as Foundation['themes'],
     });
-    const narrative = generateFitNarrative(TENANT, f);
+    const narrative = generateFitNarrative(TENANT, f, FIXTURE_THEMES);
     expect(narrative.text).toContain('Örsted Stiftung');
   });
 });
@@ -315,19 +315,21 @@ describe('getApplicationReadiness', () => {
 
 describe('generateThemeAlignments', () => {
   it('returns empty array for foundation with no themes', () => {
-    expect(generateThemeAlignments(makeFoundation({ themes: [] }), makeStory())).toHaveLength(0);
+    expect(
+      generateThemeAlignments(makeFoundation({ themes: [] }), FIXTURE_THEMES, makeStory()),
+    ).toHaveLength(0);
   });
 
   it('returns one alignment per theme', () => {
     const f = makeFoundation({
       themes: ['kreislaufwirtschaft', 'klima'] as Foundation['themes'],
     });
-    expect(generateThemeAlignments(f, makeStory())).toHaveLength(2);
+    expect(generateThemeAlignments(f, FIXTURE_THEMES, makeStory())).toHaveLength(2);
   });
 
   it('each alignment has required fields', () => {
     const f = makeFoundation({ themes: ['kreislaufwirtschaft'] as Foundation['themes'] });
-    const alignments = generateThemeAlignments(f, makeStory());
+    const alignments = generateThemeAlignments(f, FIXTURE_THEMES, makeStory());
     const a = alignments[0];
     expect(a.themeId).toBe('kreislaufwirtschaft');
     expect(typeof a.themeLabel).toBe('string');
@@ -348,7 +350,7 @@ describe('generateThemeAlignments', () => {
       'arbeitsintegration',
     ] as Foundation['themes'];
     const f = makeFoundation({ themes: allThemes });
-    const alignments = generateThemeAlignments(f, makeStory());
+    const alignments = generateThemeAlignments(f, FIXTURE_THEMES, makeStory());
     expect(alignments).toHaveLength(7);
   });
 });

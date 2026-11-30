@@ -70,6 +70,7 @@ export type MatchExpression = MatchCondition | { type: 'or'; conditions: MatchCo
  */
 export interface ThemeCategory {
   name: string;
+  /** Theme ids of the organisation's own vocabulary; '*' matches any theme. */
   members: readonly string[];
   weight: number;
   cap: number;

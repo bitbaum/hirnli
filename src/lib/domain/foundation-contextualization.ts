@@ -13,9 +13,9 @@
 
 import type { Foundation, ThemeId } from '@/lib/schemas/foundation';
 import { isResearched } from './foundation-helpers';
-import { THEME_ID_TO_STORY_KEY } from '@/lib/content/story-themes';
 import type { TenantStory } from '@/lib/content/story-engine';
-import { THEMES, APPLICATION_METHOD_LABELS } from '@/lib/config/foundations';
+import { APPLICATION_METHOD_LABELS } from '@/lib/config/foundations';
+import type { ThemeVocabulary } from '@/lib/schemas/theme';
 import type { Tenant } from '@/lib/tenant/profile';
 import { fitScoreToDisplay } from './fit-scoring';
 
@@ -86,11 +86,15 @@ function fitToStrength(fitScore: number): 'strong' | 'moderate' | 'limited' {
 // 1. generateFitNarrative
 // ============================================================================
 
-export function generateFitNarrative(tenant: Tenant, foundation: Foundation): FitNarrative {
+export function generateFitNarrative(
+  tenant: Tenant,
+  foundation: Foundation,
+  themes: ThemeVocabulary,
+): FitNarrative {
   const overlaps = foundation.themes.length;
   const strengthLevel = fitToStrength(foundation.fitScore);
   const purposeFirst = firstSentence(foundation.purposeSummary) || 'Ihr Stiftungszweck';
-  const overlappingLabels = foundation.themes.map((id) => THEMES[id].label);
+  const overlappingLabels = foundation.themes.map((id) => themes.label(id));
 
   let text: string;
 
@@ -302,15 +306,15 @@ export function getApplicationReadiness(foundation: Foundation): ReadinessItem[]
 
 export function generateThemeAlignments(
   foundation: Foundation,
+  themes: ThemeVocabulary,
   story: TenantStory | null,
 ): ThemeAlignment[] {
   return foundation.themes.map((themeId) => {
-    const theme = THEMES[themeId];
-    const solution = story?.why(THEME_ID_TO_STORY_KEY[themeId])?.solution;
+    const solution = story?.why(themes.storyKey(themeId))?.solution;
     return {
       themeId,
-      themeLabel: theme.label,
-      icon: theme.icon,
+      themeLabel: themes.label(themeId),
+      icon: themes.icon(themeId),
       ownConnection: solution ? firstSentence(solution) : undefined,
     };
   });

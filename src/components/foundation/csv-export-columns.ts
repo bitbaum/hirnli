@@ -1,4 +1,4 @@
-import { THEMES } from '@/lib/config/foundations';
+import type { ThemeVocabulary } from '@/lib/schemas/theme';
 import { getQualityTier } from '@/lib/domain/foundation-helpers';
 import type { Foundation } from '@/lib/schemas/foundation';
 import { isRegistryUrl } from '@/lib/config/registry-domains';
@@ -95,14 +95,16 @@ interface ColumnGroup {
 // Column definitions
 // ---------------------------------------------------------------------------
 
-const THEME_COLUMNS: CsvColumn[] = Object.values(THEMES).map((t) => ({
-  id: `theme_${t.id}`,
-  label: t.label,
-  defaultOn: true,
-  getValue: (f: Foundation) => ((f.themes ?? []).includes(t.id) ? 'X' : ''),
-}));
+/** One column per theme of the exporting organisation's own vocabulary. */
+const themeColumns = (themes: ThemeVocabulary): CsvColumn[] =>
+  themes.themes.map((t) => ({
+    id: `theme_${t.id}`,
+    label: t.label,
+    defaultOn: true,
+    getValue: (f: Foundation) => ((f.themes ?? []).includes(t.id) ? 'X' : ''),
+  }));
 
-export const COLUMN_GROUPS: ColumnGroup[] = [
+export const columnGroups = (themes: ThemeVocabulary): ColumnGroup[] => [
   {
     label: 'Basisdaten',
     columns: [
@@ -154,7 +156,7 @@ export const COLUMN_GROUPS: ColumnGroup[] = [
   },
   {
     label: 'Schwerpunkte',
-    columns: THEME_COLUMNS,
+    columns: themeColumns(themes),
   },
   {
     label: 'Bewertung',
@@ -230,5 +232,10 @@ export const COLUMN_GROUPS: ColumnGroup[] = [
   },
 ];
 
-export const ALL_COLUMNS = COLUMN_GROUPS.flatMap((g) => g.columns);
-export const DEFAULT_IDS = new Set(ALL_COLUMNS.filter((c) => c.defaultOn).map((c) => c.id));
+export const allColumns = (groups: ColumnGroup[]) => groups.flatMap((g) => g.columns);
+export const defaultIds = (groups: ColumnGroup[]) =>
+  new Set(
+    allColumns(groups)
+      .filter((c) => c.defaultOn)
+      .map((c) => c.id),
+  );

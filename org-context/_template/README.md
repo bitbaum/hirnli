@@ -18,11 +18,19 @@ Each step maps to one of the 19 ORG-SPECIFIC files.
 
 ### Phase 2: Themes & Schema (from mission + strategy)
 
-- [ ] **foundation.ts (ThemeId enum)** — Define 5-8 theme categories that
-  describe this org's focus areas. Examples:
+- [ ] **themes.json** (`org-context/<org>/themes.json`) — 5-8 themes that
+  describe this org's work, in the order it leads with them. Each has an id,
+  a label, a description, `core` for its core work, and the keywords that
+  assign it in register text. Shape: `src/lib/schemas/theme.ts`. Examples:
   - Social org: 'soziale-integration', 'arbeitsintegration', 'jugend'
   - Environmental org: 'klima', 'biodiversitaet', 'kreislaufwirtschaft'
   - Education org: 'digitale-bildung', 'fruehfoerderung', 'berufsbildung'
+
+- [ ] **triage-brief.json** — what a triage model is told about the org: what
+  is true and built, and what kinds of foundation are no fit.
+
+- [ ] Store both: `pnpm run org-content:put -- --org <org> --key themes --write`
+  (and `--key triage-brief`).
 
 - [ ] **metadata.ts** — Theme definitions with labels, icons, descriptions.
   Initialize empty NOT_RECOMMENDED list.

@@ -34,11 +34,13 @@ import type {
 import type { Tenant } from '@/lib/tenant/profile';
 import { fillContentWith, templateValues } from '@/lib/content/interpolate';
 import { getStoriesBlock, type StoriesBlock } from './stories-source';
-import { THEME_COMPETENCY, type ThemeKey } from './story-themes';
+import type { ThemeKey } from './story-themes';
+import { EMPTY_THEME_VOCABULARY, type ThemeVocabulary } from '@/lib/schemas/theme';
+import { getThemeVocabulary } from './themes-source';
 
 // Re-exported so a caller that already has the engine does not need a second
-// import for the vocabulary it is written in.
-export { THEME_ID_TO_STORY_KEY, THEME_PRIORITY, type ThemeKey } from './story-themes';
+// import for the type it is written in.
+export type { ThemeKey } from './story-themes';
 
 /**
  * A competency with its citations already resolved.
@@ -70,6 +72,11 @@ export interface ComposedStory {
 export interface TenantStory {
   readonly tenant: Tenant;
   readonly raw: StoriesBlock;
+  /**
+   * The same organisation's themes. Bound here so that a composer holding a
+   * story cannot describe its foundation in another organisation's themes.
+   */
+  readonly themes: ThemeVocabulary;
   /** Prose blocks rendered verbatim into the Gesuch. */
   gesuchText(): StoriesBlock['GESUCH_TEXT'];
   /** Identity from the tenant, programme facts from the story. */
@@ -96,7 +103,11 @@ export interface TenantStory {
   fill<T>(value: T): T;
 }
 
-export function tenantStory(tenant: Tenant, block: StoriesBlock): TenantStory {
+export function tenantStory(
+  tenant: Tenant,
+  block: StoriesBlock,
+  themes: ThemeVocabulary = EMPTY_THEME_VOCABULARY,
+): TenantStory {
   // `teamSize` and the metrics are filled from the story rather than the tenant
   // vocabulary because they are facts about the organisation's programme, not
   // its identity — the same reason they are stored in the block and not the
@@ -133,6 +144,7 @@ export function tenantStory(tenant: Tenant, block: StoriesBlock): TenantStory {
   return {
     tenant,
     raw: block,
+    themes,
     fill,
     gesuchText: () => fill(block.GESUCH_TEXT),
     coreFacts: () => {
@@ -172,7 +184,12 @@ export function tenantStory(tenant: Tenant, block: StoriesBlock): TenantStory {
         how: {
           track_record: block.HOW.track_record,
           competencies: allThemes
-            .map((t) => block.HOW[THEME_COMPETENCY[t]] as CompetencySection)
+            .map((t) => themes.competency(t))
+            .map((slot) =>
+              slot === 'track_record'
+                ? undefined
+                : (block.HOW[slot] as CompetencySection | undefined),
+            )
             .filter((c, i, arr): c is CompetencySection => Boolean(c) && arr.indexOf(c) === i)
             .map((c) => ({
               ...c,
@@ -200,11 +217,14 @@ export function tenantStory(tenant: Tenant, block: StoriesBlock): TenantStory {
  * story happened to be in scope.
  */
 export async function loadTenantStory(tenant: Tenant): Promise<TenantStory | null> {
-  const block = await getStoriesBlock(tenant);
-  return block ? tenantStory(tenant, block) : null;
+  const [block, themes] = await Promise.all([
+    getStoriesBlock(tenant),
+    getThemeVocabulary(tenant.orgId),
+  ]);
+  return block ? tenantStory(tenant, block, themes) : null;
 }
 
-/** Themes this tenant has actually written a WHY section for. */
+/** Story sections this tenant has actually written a WHY for. */
 export function authoredThemes(story: TenantStory): ThemeKey[] {
-  return (Object.keys(THEME_COMPETENCY) as ThemeKey[]).filter((t) => story.why(t) !== undefined);
+  return Object.keys(story.raw.WHY).filter((t) => story.why(t) !== undefined);
 }

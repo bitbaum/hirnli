@@ -1,43 +1,19 @@
 /**
- * Keyword screen of the public register for ONE organisation, from a file.
+ * Keyword screen of the public register for ONE organisation, from its own
+ * theme vocabulary (`org-context/<org>/themes.json`, the same file that becomes
+ * `org_content['themes']`).
  *
- * `pipeline-graduate.ts` phase 1 does the same job against the database with
- * `THEME_RULES`, which are the first organisation's fields of work. Run for a
- * second organisation it would answer "which foundations suit the first one".
- * This module takes the rules as an argument instead, so an organisation's
- * screen is decided by its own file (`org-context/<org>/screen.json`).
+ * `pipeline-graduate.ts` phase 1 does the same job against the database. This
+ * one needs no database: it reads a register snapshot, so an organisation can
+ * see what the register holds for it before anything is stored.
  *
  * Pure: no database, no network, no model. It reads register text and counts.
  * What it produces is a list of CANDIDATES. A keyword in a registered purpose
  * says the foundation is worth reading about, not that it would fund anyone.
  */
 
-import { z } from 'zod';
-import { detectApplicationMethod, scoreFunderOperator } from './theme-classifier';
-
-export const screenRulesSchema = z
-  .object({
-    orgId: z.string().min(1),
-    /** When and from what these rules were written, so a reader can judge them. */
-    basis: z.string().min(1),
-    themes: z
-      .array(
-        z
-          .object({
-            id: z.string().min(1),
-            label: z.string().min(1),
-            /** A core theme is what the organisation does; the others are adjacent. */
-            core: z.boolean(),
-            /** Lower-case substrings looked for in the name and the purpose. */
-            keywords: z.array(z.string().min(3)).min(1),
-          })
-          .strict(),
-      )
-      .min(1),
-  })
-  .strict();
-
-export type ScreenRules = z.infer<typeof screenRulesSchema>;
+import { detectApplicationMethod, matchThemes, scoreFunderOperator } from './theme-classifier';
+import type { ThemeVocabulary } from '../../src/lib/schemas/theme';
 
 export interface RegisterEntry {
   name: string;
@@ -75,7 +51,11 @@ export interface ScreenReport {
 /** Purposes shorter than this say nothing a keyword could be matched in. */
 const MIN_PURPOSE_LENGTH = 30;
 
-export function screenRegister(entries: RegisterEntry[], rules: ScreenRules): ScreenReport {
+export function screenRegister(
+  entries: RegisterEntry[],
+  orgId: string,
+  themes: ThemeVocabulary,
+): ScreenReport {
   const candidates: ScreenCandidate[] = [];
   let withPurpose = 0;
   let noThemeMatch = 0;
@@ -87,14 +67,8 @@ export function screenRegister(entries: RegisterEntry[], rules: ScreenRules): Sc
     withPurpose++;
 
     const text = `${entry.name} ${purpose}`.toLowerCase();
-    const matches: Record<string, string[]> = {};
-    let core = false;
-    for (const theme of rules.themes) {
-      const hits = theme.keywords.filter((kw) => text.includes(kw.toLowerCase()));
-      if (hits.length === 0) continue;
-      matches[theme.id] = hits;
-      if (theme.core) core = true;
-    }
+    const matches = matchThemes(text, themes);
+    const core = Object.keys(matches).some((id) => themes.get(id)?.core);
     if (Object.keys(matches).length === 0) {
       noThemeMatch++;
       continue;
@@ -139,7 +113,7 @@ export function screenRegister(entries: RegisterEntry[], rules: ScreenRules): Sc
   }
 
   return {
-    orgId: rules.orgId,
+    orgId,
     total: entries.length,
     withPurpose,
     noThemeMatch,

@@ -85,7 +85,7 @@ journalism. See `docs/FUNDERS.md`, "What is still foundation-shaped".
 
 ## Foundation screen
 
-`screen.json` holds BiasLens's own keywords: two core themes (media literacy;
+`themes.json` holds BiasLens's own themes and keywords: two core themes (media literacy;
 journalism and media quality) and three adjacent ones (democracy and civic
 education; digital education and critical thinking; open software and data).
 They were written from the description above and have not been reviewed by the
@@ -128,7 +128,7 @@ filled, the fit of every investor is mostly "offen" (unknown), which is the
 true answer.
 
 ```bash
-pnpm run raise-profile:put -- --org biaslens          # dry run
+pnpm run org-content:put -- --org biaslens --key raise-profile   # dry run
 pnpm run investors:import -- data/investors/seed-2026-11-29.json   # dry run
 ```
 

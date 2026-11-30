@@ -33,7 +33,6 @@ import { SCORING_ENGINE, READINESS_ENGINE } from '../src/lib/config/fit-scoring'
 import { NUMBERS_REGISTRY } from '../src/lib/config/numbers';
 import { SCHWERPUNKTE } from '../src/lib/config/schwerpunkte';
 import { TEMPLATE_FOUNDATIONS } from '../src/lib/config/gesuch-templates';
-import { THEMES } from '../src/lib/config/foundations/metadata';
 
 // Whose content this is, stated rather than inherited from a constant — the
 // same rule as every other script here, and what lets this seed a second tenant.
@@ -41,6 +40,10 @@ const ORG_ID = requireOrgId();
 
 /** Content blocks keyed exactly like their future readers will ask for them */
 const CONTENT_BLOCKS: Record<string, unknown> = {
+  // `themes` left the same way on 2026-11-30: each organisation's vocabulary is
+  // authored in org-context/<org>/themes.json and written with
+  // `pnpm run org-content:put`; the first tenant's by migration 0020.
+  //
   // `stories` is not here any more, and its absence is the point: that block
   // has no code copy left to seed FROM. A tenant writes its story in the
   // editor, and the row is the only version. The blocks below still have code
@@ -48,7 +51,6 @@ const CONTENT_BLOCKS: Record<string, unknown> = {
   numbers: NUMBERS_REGISTRY,
   schwerpunkte: SCHWERPUNKTE,
   'gesuch-templates': TEMPLATE_FOUNDATIONS,
-  themes: THEMES,
 };
 
 async function main() {

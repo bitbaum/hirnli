@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getTenant } from '@/lib/tenant/resolve';
 import { DEFAULT_THEME_COLOR } from '@/lib/config/chart-colors';
-import { THEMES, resolveTypeLabel } from '@/lib/config/foundations';
+import { resolveTypeLabel } from '@/lib/config/foundations';
 import {
   TEMPLATE_TYPES,
   resolveTemplateLabels,
@@ -76,7 +76,7 @@ export default async function GesuchVorlagePage({ params }: Props) {
   const typeLabel = resolveTypeLabel(type);
   const tplLabel = resolveTemplateLabels(tenant)[type];
   const primaryThemeId = foundation.themes[0];
-  const primaryColor = primaryThemeId ? THEMES[primaryThemeId].color : DEFAULT_THEME_COLOR;
+  const primaryColor = primaryThemeId ? story.themes.color(primaryThemeId) : DEFAULT_THEME_COLOR;
 
   const bannerTitle = typeLabel
     ? `VORLAGE — Typ ${typeLabel.short}: ${typeLabel.long}`

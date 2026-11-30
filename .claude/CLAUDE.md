@@ -7,11 +7,11 @@ See `/CLAUDE.md` in project root for full product vision and engineering guide.
 
 ## Quick Reference
 
-**What:** Fundraising intelligence platform (multi-tenant; Revamp-IT is tenant #1)
+**What:** Fundraising intelligence platform. One sign-in, many organisations ([docs/PRODUCT.md](../docs/PRODUCT.md)); organisations are private unless published
 **Core:** Ingest project data → Present beautifully → Find funders → Profile fit → Generate documents
 **Stack:** Next.js 16 + TypeScript + Tailwind CSS v4 + @bitbaum/chartkit + Zod 4 + Drizzle + Better Auth
 **Deploy:** push to `main` → `.github/workflows/deploy.yml` (fleet selfhost-deploy; manual fallback: `~/dev/loki/scripts/hetzner/deploy.sh revamp-info` — see docs/DEPLOYMENT.md)
-**URLs:** https://revamp-info.orangecat.ch (tenant) · https://hirnli.orangecat.ch (platform)
+**URLs:** https://hirnli.orangecat.ch (platform and every workspace, `/o/<slug>/…`) · `<slug>.hirnli.orangecat.ch` (a public organisation's own pages)
 
 ## First Principles
 
@@ -40,8 +40,12 @@ src/
 │   ├── globals.css                # Design tokens + Tailwind v4
 │   ├── (platform)/                # Product chrome: /plattform, /start, /registrieren, /anmelden
 │   ├── (share)/gesuch/share/[token]/  # Chrome-less public share pages (HMAC-protected)
-│   ├── o/[slug]/                  # Org-scoped app routing (Better Auth membership)
-│   └── (tenant)/                  # Org chrome — tenant showcase + internal tools
+│   ├── o/[slug]/                  # THE WORKSPACE: one organisation's tools and data, members only
+│   │   ├── fundraising/           # Hub, stiftungen/[foundation] (+ gesuch), investoren/[investor],
+│   │   │                          #   applications, hub, bildung, scoring-methodik, gesuch-vorlagen
+│   │   ├── inhalte/, mitglieder/  # What the organisation says about itself; who is in it
+│   │   └── api/                   # Its data routes (every handler starts with requireOrgApi)
+│   └── (tenant)/                  # An organisation's PUBLIC pages, on its own host, only if it is public
 │       ├── page.tsx               # Dashboard
 │       ├── finanzen/              # Financial deep dive (8-year P&L)
 │       ├── wirkung/               # Impact metrics
@@ -52,15 +56,7 @@ src/
 │       ├── operations/            # SOPs & processes
 │       ├── dokumente/             # Document library
 │       ├── wie-wir-arbeiten/      # How we work (impact methodology)
-│       ├── revamp-2030/           # Vision 2030 strategy
-│       └── fundraising/
-│           ├── page.tsx           # Fundraising hub
-│           ├── stiftungen/        # Foundation list + [slug] detail + [slug]/gesuch
-│           ├── applications/      # Pipeline management + [id] detail
-│           ├── hub/               # Hub/space planning
-│           ├── bildung/           # Education program funding
-│           ├── scoring-methodik/  # Scoring methodology
-│           └── gesuch-vorlagen/   # Template list + [type] detail
+│       └── revamp-2030/           # Vision 2030 strategy
 ├── components/
 │   ├── layout/                    # Nav, Footer, PageHeader, StoryBridge, WhyThisMatters
 │   ├── ui/                        # Badge, Button, Card, CTABanner, Tabs, Modal, Table, etc.

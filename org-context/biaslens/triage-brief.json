@@ -1,0 +1,19 @@
+{
+  "basis": "Drafted 2026-11-30 from org-context/biaslens/README.md (what is true and built, read from the BiasLens README on 2026-11-29). The no-fit list is a first judgement, not reviewed by the owner.",
+  "about": [
+    "**Was**: BiasLens, ein quelloffenes Werkzeug (MIT-Lizenz), das zeigt, wie ein Nachrichtenartikel argumentiert: wer zu Wort kommt, worauf jede Behauptung beruht, welche Zahlen das Argument tragen, was fehlt",
+    "**Methode**: öffentlich und versioniert; öffentliche Nutzungszahlen pro Tag",
+    "**Einsatz**: im Medienkompetenz-Unterricht nutzbar; eine eigene Oberfläche für Lehrpersonen ist geplant, nicht gebaut",
+    "**Kein Faktencheck**: BiasLens prüft nicht, ob Aussagen wahr sind",
+    "**Rechtsform**: kein Rechtsträger (noch kein Verein, keine Stiftung, keine Gesellschaft)"
+  ],
+  "notAFit": [
+    "**MEDIZIN/GESUNDHEIT**: Forschung, Kliniken, Pflege → **KEINE PASSUNG**",
+    "**SPORT** → **KEINE PASSUNG**",
+    "**KULTUR/KUNST ohne Medienbezug**: Musik, Theater, Denkmalpflege → **KEINE PASSUNG**",
+    "**SOZIALHILFE/FÜRSORGE** für bestimmte Personengruppen ohne Bildungs- oder Medienbezug → **KEINE PASSUNG**",
+    "**PREISE UND STIPENDIEN** an einzelne Personen → **KEINE PASSUNG**",
+    "**PARTEIPOLITIK**: Förderung einer Partei oder politischen Richtung → **KEINE PASSUNG**"
+  ],
+  "validation": {}
+}

@@ -4,11 +4,10 @@
  * All imports from '@/lib/config/foundations' resolve here.
  * Foundation data itself is a runtime DB read (src/lib/db/foundations-repo.ts,
  * getAllFoundations()/getFoundationBySlug()) — this file only holds metadata
- * constants (themes, labels, config) that don't depend on the dataset.
+ * constants (labels, config) that don't depend on the dataset.
  */
 
 export {
-  THEMES,
   SOURCES,
   TYPE_LABELS,
   resolveTypeLabel,

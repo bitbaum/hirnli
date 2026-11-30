@@ -44,7 +44,7 @@ Claude reads all documents and rewrites these 19 ORG-SPECIFIC files:
 5. `src/lib/config/schwerpunkte.ts` — Strategic focus areas and priorities
 
 ### Foundation Research
-6. `src/lib/schemas/foundation.ts` — ThemeId enum (org's focus area categories)
+6. `org-context/<org>/themes.json` → `org_content['themes']` — the org's themes (labels, story sections, keywords); and `triage-brief.json` → `org_content['triage-brief']`, what a triage model is told about it. Stored with `pnpm run org-content:put`.
 7. `src/lib/config/foundations/metadata.ts` — Theme definitions, NOT_RECOMMENDED list
 8. `src/lib/config/gesuch-templates.ts` — Gesuch document templates
 9. `src/lib/config/fit-scoring.ts` — Priority formula and scoring weights

@@ -19,23 +19,31 @@
  * make impossible.
  */
 
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useMemo } from 'react';
+import { themeVocabulary, type Theme, type ThemeVocabulary } from '@/lib/schemas/theme';
 import type { Tenant } from './profile';
 import type { TenantBranding } from './profile';
 
-type TenantContextValue = { tenant: Tenant; branding: TenantBranding };
+/**
+ * `themes` is the plain list from the server (a vocabulary's lookups are
+ * functions and cannot cross the server/client boundary); the hook rebuilds them.
+ */
+type TenantContextValue = { tenant: Tenant; branding: TenantBranding; themes: readonly Theme[] };
 
 const TenantContext = createContext<TenantContextValue | null>(null);
 
 export function TenantProvider({
   tenant,
   branding,
+  themes,
   children,
 }: TenantContextValue & { children: React.ReactNode }) {
   // The value is stable for the lifetime of a request-rendered tree, so it is
   // constructed inline rather than memoised: a new object per render of a
   // server-rendered layout is not a re-render hazard here.
-  return <TenantContext.Provider value={{ tenant, branding }}>{children}</TenantContext.Provider>;
+  return (
+    <TenantContext.Provider value={{ tenant, branding, themes }}>{children}</TenantContext.Provider>
+  );
 }
 
 /** The tenant this page belongs to. Throws outside a TenantProvider. */
@@ -58,4 +66,17 @@ export function useTenantBranding(): TenantBranding {
     throw new Error('useTenantBranding() outside a TenantProvider.');
   }
   return ctx.branding;
+}
+
+/**
+ * The tenant's own theme vocabulary. Empty when it has described none, never
+ * another organisation's.
+ */
+export function useThemeVocabulary(): ThemeVocabulary {
+  const ctx = useContext(TenantContext);
+  if (!ctx) {
+    throw new Error('useThemeVocabulary() outside a TenantProvider.');
+  }
+  const { themes } = ctx;
+  return useMemo(() => themeVocabulary(themes), [themes]);
 }

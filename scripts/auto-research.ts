@@ -23,18 +23,27 @@ config({ path: '.env.local' });
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { z } from 'zod';
 import { callGroqJSON } from './lib/groq-client';
 import { extractWebContent } from './lib/web-extract';
 import { ResearchAnalysisSchema } from './lib/research-types';
 import type { ResearchAnalysis, ResearchDraft } from './lib/research-types';
-import { THEMES } from '../src/lib/config/foundations/metadata';
-import { ThemeId } from '../src/lib/schemas/foundation';
+import { requireOrgId } from './lib/require-org';
+import {
+  availableThemesList,
+  bullets,
+  requireOrgForTriage,
+  type OrgForTriage,
+} from './lib/org-themes';
 
-type ThemeIdType = z.infer<typeof ThemeId>;
-const VALID_THEME_IDS: Set<string> = new Set(ThemeId.options);
-function filterValidThemes(ids: string[]): ThemeIdType[] {
-  return ids.filter((t) => VALID_THEME_IDS.has(t)) as ThemeIdType[];
+// Whose themes and brief the research is written for. Resolved before any work.
+const ORG_ID = requireOrgId();
+
+/** Loaded once in `main()`. */
+let ORG: OrgForTriage | null = null;
+
+/** Keep only themes of this organisation's own vocabulary. */
+function filterValidThemes(ids: string[]): string[] {
+  return ids.filter((t) => ORG!.themes.has(t));
 }
 
 // ============================================================================
@@ -85,23 +94,15 @@ interface TriageOutput {
 // Research prompt — adapted from foundation-research-assistant.ts
 // ============================================================================
 
-const AVAILABLE_THEMES = Object.values(THEMES)
-  .map((t) => `  "${t.id}": ${t.label} — ${t.description}`)
-  .join('\n');
+/** Built from the organisation's own brief and themes, see scripts/lib/org-themes.ts. */
+function systemPrompt(org: OrgForTriage): string {
+  return `Du bist ein Schweizer Stiftungsexperte. Du analysierst Stiftungen und bewertest deren Passung für ${org.name}.
 
-const SYSTEM_PROMPT = `Du bist ein Schweizer Stiftungsexperte. Du analysierst Stiftungen und bewertest deren Passung für Revamp-IT, ein Sozialunternehmen in Zürich.
-
-## Über Revamp-IT
-- Repariert und refurbisht IT-Geräte (Kreislaufwirtschaft, ~150 Geräte/Jahr, ~285 kg CO₂ gespart pro Gerät)
-- Installiert Linux (digitale Souveränität, Open Source)
-- Gibt Geräte an Bedürftige weiter (soziale Integration)
-- Bietet 8-10 Praktikumsplätze für Benachteiligte (Arbeitsintegration, Sozialhilfe/RAV/IV)
-- IT-Workshops und digitale Bildung (Linux-Kurse, Reparatur-Workshops)
-- Standort: Zürich (Badenerstrasse 816 + Birmensdorferstrasse 379)
-- Gemeinnütziger Verein seit 2009, 100+ Praktikant:innen seit Beginn
+## Über ${org.name}
+${bullets(org.brief.about)}
 
 ## Verfügbare Themen
-${AVAILABLE_THEMES}
+${availableThemesList(org.themes)}
 
 ## Aufgabe
 Analysiere die gegebene Stiftung und gib eine strukturierte JSON-Antwort zurück.
@@ -116,7 +117,7 @@ Analysiere die gegebene Stiftung und gib eine strukturierte JSON-Antwort zurück
   "suggestedFit": 0-3,          // 0=unbewertet, 1=gering, 2=gut, 3=exzellent
   "suggestedPriority": 1-4,     // 1=sofort, 2=hoch, 3=mittel, 4=niedrig
   "purposeSummary": "string",   // 150+ Zeichen: Was fördert diese Stiftung? Spezifische Schwerpunkte.
-  "researchNotes": "string",    // 250+ Zeichen: Warum passt sie zu Revamp-IT? Alignment-Punkte, Empfehlungen.
+  "researchNotes": "string",    // 250+ Zeichen: Warum passt sie zu ${org.name}? Alignment-Punkte, Empfehlungen.
   "applicationMethod": "online"|"email"|"contact"|"post"|"invitation"|"unknown",
   "contactInfo": { "email": "...", "phone": "...", "address": "..." },
   "grantRange": { "min": number|null, "max": number|null, "typical": number|null },
@@ -125,9 +126,10 @@ Analysiere die gegebene Stiftung und gib eine strukturierte JSON-Antwort zurück
 
 WICHTIG:
 - purposeSummary MUSS mindestens 150 Zeichen lang sein und spezifische Förderbereiche nennen
-- researchNotes MUSS mindestens 250 Zeichen lang sein mit konkreter Analyse der Passung zu Revamp-IT
+- researchNotes MUSS mindestens 250 Zeichen lang sein mit konkreter Analyse der Passung zu ${org.name}
 - Schweizer Schriftdeutsch (ss statt ß, echte Umlaute ä ö ü)
 - Gib NUR valides JSON zurück, kein Markdown, keine Erklärung`;
+}
 
 function buildUserPrompt(item: TriageItem, websiteContent: string | null): string {
   const lines: string[] = [];
@@ -206,6 +208,7 @@ function buildDraft(
 // ============================================================================
 
 async function main() {
+  ORG = await requireOrgForTriage(ORG_ID);
   // Load triage file
   const fullPath = path.resolve(inputFile!);
   if (!fs.existsSync(fullPath)) {
@@ -274,7 +277,7 @@ async function main() {
 
     // Call Groq
     console.log(`  ${progress} ${item.name} — calling Groq...`);
-    const groqResult = await callGroqJSON<Record<string, unknown>>(SYSTEM_PROMPT, userPrompt, {
+    const groqResult = await callGroqJSON<Record<string, unknown>>(systemPrompt(ORG!), userPrompt, {
       maxTokens: 2048,
       temperature: 0.3,
       timeoutMs: 60_000,
