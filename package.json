@@ -41,6 +41,7 @@
     "@better-auth/passkey": "^1.7.20",
     "@bitbaum/accountkit": "^0.32.1",
     "@bitbaum/ai-kit": "^1.31.0",
+    "@bitbaum/bip-kit": "^0.10.0",
     "@bitbaum/chartkit": "^0.8.0",
     "@bitbaum/chatkit": "^0.45.0",
     "@bitbaum/design-tokens": "^1.7.1",

@@ -3,6 +3,7 @@
 @import '@bitbaum/chatkit/styles.css';
 @import '@bitbaum/sitekit/styles.css';
 @import '@bitbaum/accountkit/styles.css';
+@import '@bitbaum/bip-kit/styles.css';
 
 /* ─── Dark-mode variant ────────────────────────────────────────────────────── */
 @custom-variant dark (&:is(.dark *));
@@ -530,4 +531,17 @@ body {
   --sk-display: var(--font-sans);
   --sk-width: 80rem;
   --sk-gutter: 1rem;
+}
+
+/* ─── Building in public (@bitbaum/bip-kit) ─────────────────────────────────
+   Roadmap, changelog and journal read --bp-*; mapped once onto the tokens. */
+:root,
+.dark {
+  --bp-bg: var(--surface-base);
+  --bp-fg: var(--text-primary);
+  --bp-fg-muted: var(--text-secondary);
+  --bp-fg-faint: var(--text-tertiary);
+  --bp-border: var(--border-default);
+  --bp-accent: var(--color-primary);
+  --bp-font-sans: var(--font-sans);
 }

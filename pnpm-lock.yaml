@@ -25,6 +25,9 @@ importers:
       '@bitbaum/ai-kit':
         specifier: ^1.31.0
         version: 1.31.0(react@19.3.1)
+      '@bitbaum/bip-kit':
+        specifier: ^0.10.0
+        version: 0.10.0(react@19.3.1)
       '@bitbaum/chartkit':
         specifier: ^0.8.0
         version: 0.8.0(react@19.3.1)
@@ -337,6 +340,22 @@ packages:
       react: '>=18'
     peerDependenciesMeta:
       react:
+        optional: true
+
+  '@bitbaum/bip-kit@0.10.0':
+    resolution: {integrity: sha512-FpU0+kC5byboj/KOga/JxaBTj8+OzIyADlAVZBlBENUEmdjL2XILdOeEMDW41BRcH5JkJq4yIg/JfkTSpqLLHA==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      katex: '>=0.16'
+      mermaid: '>=10'
+      react: '>=18'
+      shiki: '>=1'
+    peerDependenciesMeta:
+      katex:
+        optional: true
+      mermaid:
+        optional: true
+      shiki:
         optional: true
 
   '@bitbaum/chartkit@0.8.0':
@@ -4204,6 +4223,10 @@ snapshots:
       react: 19.3.1
     transitivePeerDependencies:
       - canvas
+
+  '@bitbaum/bip-kit@0.10.0(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
 
   '@bitbaum/chartkit@0.8.0(react@19.3.1)':
     dependencies:

@@ -33,6 +33,17 @@ export const PLATFORM_BRAND = {
    * contact addresses live in each organisation's profile.
    */
   contactEmail: 'cato@orangecat.ch',
+
+  /**
+   * Building in public (fleet AGENTS.md, "The identity contract"). The roadmap
+   * and changelog are authored in this repository's ROADMAP.md and
+   * CHANGELOG.md, ingested by Loki, and rendered from Loki's public map; the
+   * site never authors them a second time. `developmentSlug` is this product's
+   * slug on that map (still the deploy key of the first tenant's host).
+   */
+  developmentMapUrl: 'https://loki.orangecat.ch/api/fleet/map',
+  developmentSlug: 'revamp-info',
+  developmentProfileUrl: 'https://loki.orangecat.ch/projects/revamp-info',
 } as const;
 
 export type PlatformBrand = typeof PLATFORM_BRAND;

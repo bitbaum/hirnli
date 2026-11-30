@@ -1,0 +1,119 @@
+# Changelog
+
+What changed on Hirnli, newest first. Each entry is dated by the day it reached
+`main`. Loki reads this file for the product's public profile, and the site's
+changelog page renders that profile.
+
+## 2026-11-30
+
+### Added
+
+- Roadmap, changelog and journal pages, rendered by the fleet's
+  building-in-public package from this file, `ROADMAP.md` and `content/blog`.
+- An account menu in the platform and organisation headers: who is signed in,
+  the way to the account page, and sign-out.
+
+### Changed
+
+- The header, menu and footer of all three chromes (an organisation's site, the
+  product pages, the organisation area) are the fleet's shared shell. Hirnli's
+  own mega menu, dropdowns and mobile accordion are gone.
+- `package-plan.json` names every shared package Hirnli uses and where.
+
+## 2026-11-15
+
+### Changed
+
+- Every longer text field has a microphone: dictation from the fleet's chat
+  package.
+
+## 2026-11-01
+
+### Added
+
+- Every way to sign in on Hirnli's own sign-in page, account mail (sign-in link,
+  password recovery), and a sign-out control.
+
+## 2026-10-30
+
+### Added
+
+- A web manifest and the platform icon.
+- The shared bitbaum sign-in, where it is configured.
+
+## 2026-10-29
+
+### Changed
+
+- Sign-in runs on the fleet's account package, with organisations and
+  memberships beside it.
+- Every chart is drawn by the fleet's chart package.
+
+## 2026-10-08
+
+### Changed
+
+- Date fields in the fundraising forms read dates in words.
+
+## 2026-09-07
+
+### Added
+
+- An organisation can write its own story and state its own budget, and people
+  can be members of an organisation.
+
+### Fixed
+
+- Three routes served one organisation's data to every organisation.
+
+## 2026-09-06
+
+### Changed
+
+- A Gesuch is composed from the applicant's own story and its figures from the
+  applicant's own budget, not from whichever organisation's were in the code.
+
+## 2026-09-05
+
+### Added
+
+- A second organisation can exist. Foundations became parties in their own
+  right, with their own account of themselves, separate from what an
+  organisation thinks of them.
+
+### Changed
+
+- Pages an organisation did not write no longer show another organisation's
+  content.
+
+## 2026-09-03
+
+### Added
+
+- Accounts, organisations, memberships and organisation-scoped pages.
+
+### Changed
+
+- What a foundation is and what one organisation thinks of it are stored
+  separately; an organisation's identity is a row in the database, not a
+  constant in the code.
+
+## 2026-09-02
+
+### Changed
+
+- The platform has its own host and its own database, apart from any
+  organisation's.
+
+## 2026-07-17
+
+### Added
+
+- German, French and English, with a language switch.
+- Three separate chromes: an organisation's site, the product pages, and
+  chrome-less share pages.
+
+### Changed
+
+- Foundations are read from the database at request time; the build no longer
+  carries a copy.
