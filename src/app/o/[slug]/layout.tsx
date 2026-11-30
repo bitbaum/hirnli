@@ -8,6 +8,7 @@
  * organisation exists would leak the customer list to anyone guessing slugs.
  */
 
+import { getThemeVocabulary } from '@/lib/content/themes-source';
 import { redirect } from 'next/navigation';
 import { getOrgAccess, getMyOrganizations, getSession } from '@/lib/auth/access';
 import { currentRequestPath, getTenantBranding, getTenantById } from '@/lib/tenant/resolve';
@@ -41,12 +42,14 @@ export default async function OrgLayout({
 
   // The tools read the organisation's identity with `useTenant()`. It is the
   // organisation in the URL, which the caller has just been shown to belong to.
-  const [orgs, tenant, branding] = await Promise.all([
+  const [orgs, tenant, branding, themes] = await Promise.all([
     getMyOrganizations(),
     getTenantById(access.orgSlug),
     // On a workspace path this reads the branding of the organisation in the
     // URL (src/lib/tenant/resolve.ts), the same one as `access.orgSlug`.
     getTenantBranding(),
+    // Its own themes, for the same reason: resolved from the URL.
+    getThemeVocabulary(),
   ]);
 
   const base = `o/${access.orgSlug}`;
@@ -82,7 +85,7 @@ export default async function OrgLayout({
         }
       />
       <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
-        <TenantProvider tenant={tenant} branding={branding}>
+        <TenantProvider tenant={tenant} branding={branding} themes={themes.themes}>
           {children}
         </TenantProvider>
       </main>
