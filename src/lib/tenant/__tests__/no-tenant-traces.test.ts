@@ -38,7 +38,7 @@ const BUDGET: Record<string, number> = {
   revampit: 8,
   // +1 on 2026-11-30: the product's own slug on Loki's public map
   // (platform-brand.ts `developmentSlug`). It goes when the profile is renamed.
-  'revamp-info': 3,
+  'revamp-info': 2,
   Kivitendo: 82,
   'revamp-Einnahmen': 11,
 };

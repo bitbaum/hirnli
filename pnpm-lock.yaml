@@ -37,6 +37,9 @@ importers:
       '@bitbaum/design-tokens':
         specifier: ^1.7.1
         version: 1.7.1
+      '@bitbaum/limitkit':
+        specifier: ^0.2.2
+        version: 0.2.2
       '@bitbaum/mail-kit':
         specifier: ^0.4.0
         version: 0.4.0
@@ -375,6 +378,10 @@ packages:
     resolution: {integrity: sha512-ejJOZyaN043LTTXkokpCR8kwU6wBt4SNxepUY0cnFX/1ilZRdZwkxnB+vlSlz75DtrMc1pF3KjyOt8C3o5rIqA==}
     engines: {node: '>=20'}
     hasBin: true
+
+  '@bitbaum/limitkit@0.2.2':
+    resolution: {integrity: sha512-kCi+pIK0q3rRRb3c48pM0vBzy3atovJmuRaSPXk1DgUGNwz3Y52poW6SjQUmT2U/k9vCVlbupBrf1tayaOCwCg==}
+    engines: {node: '>=20'}
 
   '@bitbaum/listkit@0.2.2':
     resolution: {integrity: sha512-MS7SpPodTaxXYccXW565M3sIYaDCHSpWFlJB77FdkE/fM7uktxn0u25p0BSWC97i4U6uCqPedYVt1xV34sGXnQ==}
@@ -4239,6 +4246,8 @@ snapshots:
       react: 19.3.1
 
   '@bitbaum/design-tokens@1.7.1': {}
+
+  '@bitbaum/limitkit@0.2.2': {}
 
   '@bitbaum/listkit@0.2.2': {}
 

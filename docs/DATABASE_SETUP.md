@@ -20,7 +20,6 @@ Create `.env.local` in the project root:
 
 ```env
 DATABASE_URL=postgres://user:pass@host:5432/dbname
-INTERNAL_PASSWORD=...    # optional; HTTP Basic auth for /fundraising/*
 SHARE_SECRET=...         # required for /gesuch/share/[token] HMAC tokens
 ```
 
@@ -109,5 +108,6 @@ unexpected DROP statements.
 - `.env.local` is gitignored
 - `DATABASE_URL` includes credentials — keep secret
 - `SHARE_SECRET` controls who can generate /gesuch/share/[token] URLs
-- Internal routes are gated by HTTP Basic Auth (see `src/middleware.ts`);
-  set `INTERNAL_PASSWORD` in the server environment to enforce it in production
+- Internal routes are for signed-in members of the organisation (see
+  `src/lib/auth/require.ts`); grant yourself membership with
+  `scripts/grant-org-membership.ts`

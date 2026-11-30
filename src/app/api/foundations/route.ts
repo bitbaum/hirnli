@@ -28,26 +28,28 @@ import {
   API_ERR_CONFLICT,
 } from '@/lib/utils/errors';
 import { apiError } from '@/lib/api/route-helpers';
-import { getCurrentOrgId } from '@/lib/tenant/resolve';
 import {
   splitFoundationPatch,
   insertAssessments,
   type AnalysisPatch,
 } from '@/lib/db/assessment-write';
 import { UNASSESSED_ANALYSIS } from '@/lib/db/foundation-compose';
+import { requireOrgApi, limitWrite, requireOperator } from '@/lib/auth/require';
 
 /**
  * GET /api/foundations
  * List foundations with optional filters
  */
 export async function GET(request: NextRequest) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
   try {
     // fitMin and priority filter on values that belong to the asking
     // organisation, not to the foundation. They used to filter flat columns on
     // the shared registry table, which meant one customer's scores decided what
     // every caller saw; those columns are gone and the filter joins this
     // organisation's assessments instead.
-    const orgId = await getCurrentOrgId();
+    const orgId = caller.tenantOrgId;
     const { searchParams } = new URL(request.url);
 
     // Parse query parameters
@@ -140,6 +142,13 @@ export async function GET(request: NextRequest) {
  * Create a new foundation
  */
 export async function POST(request: NextRequest) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
+  const tooMany = limitWrite(caller);
+  if (tooMany) return tooMany;
+  // Changes the shared register every organisation reads: operator only.
+  const notOperator = await requireOperator(caller);
+  if (notOperator) return notOperator;
   try {
     const body = await request.json();
 
@@ -175,7 +184,7 @@ export async function POST(request: NextRequest) {
     // omitting it now writes a row belonging to nobody — invisible to every
     // tenant and unable to hold an assessment, since
     // fundraising_foundation_assessments requires a real org.
-    const orgId = await getCurrentOrgId();
+    const orgId = caller.tenantOrgId;
 
     // A creation names both a foundation and what this organisation thinks of
     // it, and those go to different tables. Anything analysis-shaped left in

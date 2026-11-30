@@ -174,7 +174,7 @@ Adding a new foundation requires: **1 DB upsert** (`scripts/foundation-upsert.ts
 **The boundary:** Internal tools are separated from external-facing content.
 
 ```
-PUBLIC (anyone)                          INTERNAL (org team, password)
+PUBLIC (anyone)                          INTERNAL (members of the organisation)
 ───────────────────────────────────      ──────────────────────────────────────
 / (dashboard)                            /fundraising/**
 /finanzen, /wirkung, /methodik, etc.     /api/pdf/**
@@ -189,10 +189,20 @@ PUBLIC (anyone)                          INTERNAL (org team, password)
                                          /api/activity-log/**
 ```
 
-**How auth works:** `src/middleware.ts` checks HTTP Basic Auth on protected routes.
-Set `INTERNAL_PASSWORD` in the server environment. If unset, internal routes are open
-in dev and fail closed (503) in production. The browser handles the prompt.
-Separately, the platform has real accounts on **`@bitbaum/accountkit`** (the fleet's
+**How auth works:** an organisation's tools and data are for its members. One
+layout (`src/app/(tenant)/fundraising/layout.tsx`, `requireOrgPage`) covers every
+tool page, and every data handler starts with `requireOrgApi`
+(`src/lib/auth/require.ts`): the organisation is the one whose site the request is
+on, and the caller must be a signed-in member of it. Writes and model calls are
+rate-limited per person (`@bitbaum/limitkit`). The shared register of funders is
+changed only by the platform operator (`requireOperator`, set with
+`scripts/set-operator.ts`); a member writes only its own organisation's assessment.
+A test (`src/lib/auth/__tests__/every-data-route-is-gated.test.ts`) refuses a data
+route without the gate. The shared password (`INTERNAL_PASSWORD`) and the public
+mode (`INTERNAL_AUTH=off`) were removed on 2026-11-30; the middleware only routes
+hosts. Sign-in happens on the organisation's own host (the session cookie is
+host-only).
+The accounts are on **`@bitbaum/accountkit`** (the fleet's
 account runtime, Better Auth underneath: email+password, passkeys, second factor, a
 sign-in link and password recovery by email, "Weiter mit OrangeCat" with
 `ORANGECAT_OAUTH_*`, the shared sign-in with `SIGNIN_*`) with the organisation plugin
@@ -215,9 +225,8 @@ shared templates. The `GesuchShareView` component enforces this — no toolbar, 
 controls, no internal badges.
 
 **Multi-tenancy implication:** Per-org auth is AccountKit plus Better Auth's organisation plugin (shipped: accounts,
-organisations, memberships — see `src/lib/auth/`). The Basic-Auth gate still covers
-the legacy internal routes until they move behind org membership; the
-internal/external boundary stays the same.
+organisations, memberships — see `src/lib/auth/`), and the tools and data routes are
+behind it. The internal/external boundary stays the same.
 
 ---
 
@@ -920,9 +929,8 @@ platform host `hirnli.orangecat.ch` + host-routing middleware; Better Auth ident
 `/o/<slug>/`; per-org assessments table; `org_profiles` as tenant-identity SSOT;
 Hirnli's own Postgres database (moved out of the shared revampit DB 2026-09-02).
 
-**Auth in Phase 3:** Better Auth (shipped). The Basic-Auth middleware password still
-gates the legacy internal routes until they move behind org membership — the
-internal/external page boundary stays the same.
+**Auth in Phase 3:** Better Auth (shipped), and the tools and data routes are behind
+organisation membership. The internal/external page boundary stays the same.
 
 ---
 

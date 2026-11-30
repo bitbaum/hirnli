@@ -6,8 +6,11 @@ import { toFilePrefix } from '@/lib/utils/slug';
 import { FINANCIAL_YEAR_RANGE } from '@/lib/config/financial-constants';
 import { API_ERR_EXPORT, API_ERR_EXPORT_NOT_AUTHORED } from '@/lib/utils/errors';
 import { apiError } from '@/lib/api/route-helpers';
+import { requireOrgApi } from '@/lib/auth/require';
 
 export async function GET() {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
   // This export is one organisation's accounting, read from code. Without this
   // check the route served it to every tenant, on every host, with the
   // REQUESTING tenant's name in the filename — so the file was labelled as the

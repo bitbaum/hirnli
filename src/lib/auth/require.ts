@@ -1,0 +1,144 @@
+/**
+ * The one gate in front of an organisation's tools and data.
+ *
+ * Until 2026-11-30 the tools under `/fundraising` and every data route under
+ * `/api` sat behind one shared HTTP Basic password checked in the middleware,
+ * and no handler asked who was calling. The organisation came from the Host
+ * header, so the password opened every organisation's data.
+ *
+ * Now a request acts for the organisation whose site it is on (the Host, via
+ * `org_domains`) only if a signed-in person is a member of that organisation.
+ * A page sends everyone else to sign in; a data route answers 401 or 403.
+ *
+ * Signing in happens on the organisation's own host: the session cookie is
+ * host-only, and AccountKit already trusts every host in `org_domains`.
+ *
+ * Writes and model calls are also rate-limited per person through
+ * @bitbaum/limitkit, so one account cannot flood an organisation's data or
+ * spend its model budget.
+ */
+
+import { redirect } from 'next/navigation';
+import { NextResponse } from 'next/server';
+import { slidingWindow, toHeaders } from '@bitbaum/limitkit';
+import { eq } from 'drizzle-orm';
+import { db } from '@/lib/db/client';
+import { user } from '@/lib/db/auth-schema';
+import { getOrgAccess, getSession, type OrgAccess } from './access';
+import { OPERATOR_ROLE, roleAtLeast, type OrgRole } from './roles';
+import { currentRequestPath, getTenantOrNull } from '@/lib/tenant/resolve';
+
+/**
+ * What a guarded handler knows about its caller.
+ *
+ * `tenantOrgId` is the id every data table is scoped by (`org_profiles.org_id`,
+ * equal to `organizations.slug`). It is NOT `orgId`, which is the account
+ * system's row id for the organisation; scoping a query by that one would match
+ * nothing, or worse, the wrong thing.
+ */
+export type OrgCaller = OrgAccess & { tenantOrgId: string };
+
+type Denied = { status: 401 | 403 | 404; message: string };
+
+async function resolveCaller(minRole: OrgRole): Promise<OrgCaller | Denied> {
+  // Which organisation's site is this? Unknown host: there is nothing here.
+  const tenant = await getTenantOrNull();
+  if (!tenant) return { status: 404, message: 'Nicht gefunden' };
+
+  const session = await getSession();
+  if (!session) return { status: 401, message: 'Nicht angemeldet' };
+
+  // `organizations.slug` equals the org id used across the data tables.
+  const access = await getOrgAccess(tenant.orgId);
+  if (!access || !roleAtLeast(access.role, minRole)) {
+    return { status: 403, message: 'Kein Zugriff auf diese Organisation' };
+  }
+  return { ...access, tenantOrgId: tenant.orgId };
+}
+
+/**
+ * For a route handler. Returns the caller, or the response to send instead:
+ *
+ *   const caller = await requireOrgApi();
+ *   if (caller instanceof NextResponse) return caller;
+ *   const orgId = caller.tenantOrgId;
+ */
+export async function requireOrgApi(
+  minRole: OrgRole = 'member',
+): Promise<OrgCaller | NextResponse> {
+  const caller = await resolveCaller(minRole);
+  if ('status' in caller) {
+    return NextResponse.json({ success: false, error: caller.message }, { status: caller.status });
+  }
+  return caller;
+}
+
+/**
+ * For a page or layout. Sends a visitor who is not signed in to sign in and
+ * back; shows a member of another organisation where their own are.
+ */
+export async function requireOrgPage(minRole: OrgRole = 'member'): Promise<OrgCaller> {
+  const caller = await resolveCaller(minRole);
+  if (!('status' in caller)) return caller;
+  if (caller.status === 401) {
+    const next = await currentRequestPath('/fundraising');
+    redirect(`/anmelden?next=${encodeURIComponent(next)}`);
+  }
+  redirect('/start');
+}
+
+/** 120 writes a minute per person and organisation: far above any real use. */
+const writeLimiter = slidingWindow({ limit: 120, windowMs: 60_000 });
+/** Model calls cost money: 30 an hour per person and organisation. */
+const modelLimiter = slidingWindow({ limit: 30, windowMs: 60 * 60_000 });
+
+function limited(
+  limiter: ReturnType<typeof slidingWindow>,
+  caller: OrgCaller,
+  kind: string,
+): NextResponse | null {
+  const result = limiter.check(`${kind}:${caller.tenantOrgId}:${caller.userId}`);
+  if (result.allowed) return null;
+  return NextResponse.json(
+    { success: false, error: 'Zu viele Anfragen. Bitte später nochmals versuchen.' },
+    { status: 429, headers: toHeaders(result) },
+  );
+}
+
+/** Call after `requireOrgApi` in a handler that writes. Returns a 429 or null. */
+export const limitWrite = (caller: OrgCaller) => limited(writeLimiter, caller, 'write');
+/** Call after `requireOrgApi` in a handler that calls a model. */
+export const limitModel = (caller: OrgCaller) => limited(modelLimiter, caller, 'model');
+
+/**
+ * The account role that may change the shared register.
+ *
+ * The register of funders is read by every organisation and owned by none
+ * (docs/PARTIES.md). A member may write what their own organisation thinks of
+ * a funder; what a funder IS, for everybody, is changed only by the platform's
+ * operator. Before there were customers, anyone with the shared password could
+ * edit or delete a register row every organisation reads.
+ *
+ * Stored in `users.role`; set with `scripts/set-operator.ts`.
+ */
+export async function isOperator(caller: OrgCaller): Promise<boolean> {
+  const rows = await db
+    .select({ role: user.role })
+    .from(user)
+    .where(eq(user.id, caller.userId))
+    .limit(1);
+  return rows[0]?.role === OPERATOR_ROLE;
+}
+
+/** For a handler that changes the shared register. Returns a 403 or null. */
+export async function requireOperator(caller: OrgCaller): Promise<NextResponse | null> {
+  if (await isOperator(caller)) return null;
+  return NextResponse.json(
+    {
+      success: false,
+      error:
+        'Angaben im gemeinsamen Register kann nur die Plattform ändern. Die eigene Bewertung einer Stiftung können Sie speichern.',
+    },
+    { status: 403 },
+  );
+}

@@ -15,7 +15,6 @@ import { z } from 'zod';
 import { toSlug } from '@/lib/utils/slug';
 import { getTodayISO } from '@/lib/utils/format';
 import { apiError } from '@/lib/api/route-helpers';
-import { getCurrentOrgId } from '@/lib/tenant/resolve';
 import { insertAssessments, type AnalysisPatch } from '@/lib/db/assessment-write';
 import {
   API_ERR_SAVE,
@@ -25,6 +24,7 @@ import {
   API_ERR_IMPORT_JSON_INVALID,
   API_ERR_IMPORT_EMPTY,
 } from '@/lib/utils/errors';
+import { requireOrgApi, limitWrite, requireOperator } from '@/lib/auth/require';
 
 // Validation schema for imported foundations
 const importedFoundationSchema = z.object({
@@ -89,6 +89,13 @@ function parseGrantRange(text?: string): { min: number | null; max: number | nul
  * Bulk import foundations from JSON file
  */
 export async function POST(request: NextRequest) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
+  const tooMany = limitWrite(caller);
+  if (tooMany) return tooMany;
+  // Changes the shared register every organisation reads: operator only.
+  const notOperator = await requireOperator(caller);
+  if (notOperator) return notOperator;
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File;
@@ -166,7 +173,7 @@ export async function POST(request: NextRequest) {
     // Whose foundations these are. Resolved once for the batch rather than per
     // row: an import is one tenant's act, and reading it inside the map would
     // suggest a batch could span organisations.
-    const orgId = await getCurrentOrgId();
+    const orgId = caller.tenantOrgId;
 
     if (newFoundations.length === 0) {
       return NextResponse.json({

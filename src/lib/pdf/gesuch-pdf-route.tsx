@@ -27,6 +27,7 @@ import {
   API_ERR_STORY_MISSING,
 } from '@/lib/utils/errors';
 import { getTodayISO } from '@/lib/utils/format';
+import { requireOrgApi } from '@/lib/auth/require';
 import { streamToBuffer, sanitizeFoundationFilename } from '@/lib/pdf/utils';
 import { apiError } from '@/lib/api/route-helpers';
 import { getTenant } from '@/lib/tenant/resolve';
@@ -44,6 +45,9 @@ interface GesuchPdfRouteSpec {
 
 export function createGesuchPdfRoute({ Document, filenamePrefix, errorLabel }: GesuchPdfRouteSpec) {
   return async function GET(request: NextRequest, { params }: RouteContext) {
+    // A Gesuch is one organisation's document: only its members may build it.
+    const caller = await requireOrgApi();
+    if (caller instanceof NextResponse) return caller;
     try {
       const { slug } = await params;
 

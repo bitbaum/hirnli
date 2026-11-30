@@ -1,8 +1,7 @@
 /**
- * The only AI route here sits behind the shared internal Basic Auth, and the
+ * The only AI route here is for signed-in members of an organisation, and the
  * rest of the AI surface is scripts with no HTTP entry point at all. So
- * "does the chain work?" could only be answered by knowing the internal
- * password, or by running a research script by hand.
+ * "does the chain work?" could only be answered by signing in as a member, or by running a research script by hand.
  *
  * ai-kit owns the gating, the caching and the never-cache-a-failure rule and
  * tests them there. What is app-specific, and what these hold, is the WIRING:
@@ -67,7 +66,7 @@ describe('GET /api/health/ai', () => {
     ).toBe(401);
 
     // The point of the gate is the SPEND, not the status code. This route sits
-    // OUTSIDE the Basic Auth wall, so its own gate is the only one there is.
+    // OUTSIDE the membership gate, so its own gate is the only one there is.
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

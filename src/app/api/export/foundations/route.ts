@@ -5,8 +5,11 @@ import { getTenant } from '@/lib/tenant/resolve';
 import { toFilePrefix } from '@/lib/utils/slug';
 import { API_ERR_EXPORT } from '@/lib/utils/errors';
 import { apiError } from '@/lib/api/route-helpers';
+import { requireOrgApi } from '@/lib/auth/require';
 
 export async function GET() {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
   try {
     // Per request, not per build: the filename names whichever organisation
     // asked for the export.

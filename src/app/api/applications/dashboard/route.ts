@@ -25,13 +25,15 @@ import { MS_PER_DAY, DEADLINE_UPCOMING_DAYS } from '@/lib/utils/time';
 import { getTodayISO, toISODateStr } from '@/lib/utils/format';
 import { API_ERR_LOAD } from '@/lib/utils/errors';
 import { apiError } from '@/lib/api/route-helpers';
-import { getCurrentOrgId } from '@/lib/tenant/resolve';
+import { requireOrgApi } from '@/lib/auth/require';
 
 /**
  * GET /api/applications/dashboard
  * Calculate KPI statistics for fundraising dashboard
  */
 export async function GET(_request: NextRequest) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
   // Whose dashboard this is.
   //
   // Every query below ran over the whole table. The KPI tiles therefore showed
@@ -39,7 +41,7 @@ export async function GET(_request: NextRequest) {
   // success rate diluted by other people's rejections, and a deadline list of
   // applications it had never made. An aggregate is the easiest place for this
   // to hide: a number that is simply too large looks like a number.
-  const orgId = await getCurrentOrgId();
+  const orgId = caller.tenantOrgId;
   const mine = eq(applications.orgId, orgId);
 
   try {

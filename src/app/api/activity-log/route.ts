@@ -12,9 +12,11 @@ import { activityLog } from '@/lib/db/schema';
 import { eq, and, desc } from 'drizzle-orm';
 import { API_ERR_VALIDATION, API_ERR_DB } from '@/lib/utils/errors';
 import { apiError } from '@/lib/api/route-helpers';
-import { getCurrentOrgId } from '@/lib/tenant/resolve';
+import { requireOrgApi } from '@/lib/auth/require';
 
 export async function GET(request: NextRequest) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
   const { searchParams } = request.nextUrl;
   const entityId = searchParams.get('entityId');
   const entityType = searchParams.get('entityType');
@@ -33,7 +35,7 @@ export async function GET(request: NextRequest) {
       .from(activityLog)
       .where(
         and(
-          eq(activityLog.orgId, await getCurrentOrgId()),
+          eq(activityLog.orgId, caller.tenantOrgId),
           eq(activityLog.entityId, entityId),
           eq(activityLog.entityType, entityType),
         ),

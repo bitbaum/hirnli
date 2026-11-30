@@ -22,9 +22,9 @@ import {
   API_ERR_DELETE,
 } from '@/lib/utils/errors';
 import { apiError } from '@/lib/api/route-helpers';
-import { getCurrentOrgId } from '@/lib/tenant/resolve';
 import { composeFoundation, type AssessmentValues } from '@/lib/db/foundation-compose';
 import type { FoundationAssessmentRow } from '@/lib/db/schema';
+import { requireOrgApi, limitWrite } from '@/lib/auth/require';
 
 /**
  * The rich Foundation shape for the joined row, as this organisation sees it.
@@ -77,9 +77,11 @@ const updateApplicationSchema = z.object({
  * Retrieve a single application by ID (with foundation details)
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
   // Every write says whose data it is. The columns no longer carry a
   // default, so an unattributed row cannot be created at all.
-  const ORG_ID = await getCurrentOrgId();
+  const ORG_ID = caller.tenantOrgId;
   const { id } = await params;
   try {
     const result = await db
@@ -130,9 +132,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
  * Update an application (partial updates)
  */
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
+  const tooMany = limitWrite(caller);
+  if (tooMany) return tooMany;
   // Every write says whose data it is. The columns no longer carry a
   // default, so an unattributed row cannot be created at all.
-  const ORG_ID = await getCurrentOrgId();
+  const ORG_ID = caller.tenantOrgId;
   const { id } = await params;
   try {
     const body = await request.json();
@@ -275,9 +281,13 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
+  const tooMany = limitWrite(caller);
+  if (tooMany) return tooMany;
   // Every write says whose data it is. The columns no longer carry a
   // default, so an unattributed row cannot be created at all.
-  const ORG_ID = await getCurrentOrgId();
+  const ORG_ID = caller.tenantOrgId;
   const { id } = await params;
   try {
     // Scoped, so a tenant can only delete its own. This is a hard delete with

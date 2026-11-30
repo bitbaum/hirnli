@@ -16,9 +16,9 @@ import { gesuchOverrides, activityLog } from '@/lib/db/schema';
 import { gesuchOverridesSchema, type GesuchOverridesData } from '@/lib/schemas/gesuch-overrides';
 import { eq, and } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
-import { getCurrentOrgId } from '@/lib/tenant/resolve';
 import { API_ERR_DB, API_ERR_VALIDATION, API_ERR_BAD_REQUEST } from '@/lib/utils/errors';
 import { apiError } from '@/lib/api/route-helpers';
+import { requireOrgApi, limitWrite } from '@/lib/auth/require';
 
 /** Extract variant key from query string (default: 'auto') */
 function getVariant(request: NextRequest): string {
@@ -56,10 +56,12 @@ async function logOverrideSave(
  * Returns { success, data: { overrides } } or { success, data: null } if none
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
   // Scoped per request, never at module scope: a baked-in org id makes every
   // tenant read and write the FIRST tenant's rows. These are saved edits to
   // grant applications, so that is one customer editing another's Gesuch.
-  const ORG_ID = await getCurrentOrgId();
+  const ORG_ID = caller.tenantOrgId;
   const { slug } = await params;
   const variant = getVariant(request);
   try {
@@ -90,10 +92,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
  * Replace all overrides. Body: GesuchOverridesData
  */
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
+  const tooMany = limitWrite(caller);
+  if (tooMany) return tooMany;
   // Scoped per request, never at module scope: a baked-in org id makes every
   // tenant read and write the FIRST tenant's rows. These are saved edits to
   // grant applications, so that is one customer editing another's Gesuch.
-  const ORG_ID = await getCurrentOrgId();
+  const ORG_ID = caller.tenantOrgId;
   const { slug } = await params;
   const variant = getVariant(request);
   let body: unknown;
@@ -145,10 +151,14 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> },
 ) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
+  const tooMany = limitWrite(caller);
+  if (tooMany) return tooMany;
   // Scoped per request, never at module scope: a baked-in org id makes every
   // tenant read and write the FIRST tenant's rows. These are saved edits to
   // grant applications, so that is one customer editing another's Gesuch.
-  const ORG_ID = await getCurrentOrgId();
+  const ORG_ID = caller.tenantOrgId;
   const { slug } = await params;
   const variant = getVariant(request);
   try {

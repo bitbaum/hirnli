@@ -21,22 +21,24 @@ import {
   API_ERR_NOT_FOUND,
 } from '@/lib/utils/errors';
 import { apiError } from '@/lib/api/route-helpers';
-import { getCurrentOrgId } from '@/lib/tenant/resolve';
 import {
   splitFoundationPatch,
   upsertAssessment,
   type AnalysisPatch,
 } from '@/lib/db/assessment-write';
 import { UNASSESSED_ANALYSIS } from '@/lib/db/foundation-compose';
+import { requireOrgApi, limitWrite, requireOperator } from '@/lib/auth/require';
 
 /**
  * GET /api/foundations/[id]
  * Retrieve a single foundation by ID
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
   // Every write says whose data it is. The columns no longer carry a
   // default, so an unattributed row cannot be created at all.
-  const ORG_ID = await getCurrentOrgId();
+  const ORG_ID = caller.tenantOrgId;
   const { id } = await params;
   try {
     // The registry row alone is only half the answer: fit, priority, themes and
@@ -81,9 +83,16 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
  * Also syncs relevant flat columns for backward compatibility.
  */
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
+  const tooMany = limitWrite(caller);
+  if (tooMany) return tooMany;
+  // Changes the shared register every organisation reads: operator only.
+  const notOperator = await requireOperator(caller);
+  if (notOperator) return notOperator;
   // Every write says whose data it is. The columns no longer carry a
   // default, so an unattributed row cannot be created at all.
-  const ORG_ID = await getCurrentOrgId();
+  const ORG_ID = caller.tenantOrgId;
   const { id } = await params;
   try {
     const body = await request.json();
@@ -146,7 +155,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         source: 'api-put',
         fields: Object.keys(data),
       }),
-      performedBy: 'api',
+      performedBy: caller.userId,
     });
 
     // Fetch updated row
@@ -166,9 +175,13 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
  * Update a foundation (partial updates)
  */
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
+  const tooMany = limitWrite(caller);
+  if (tooMany) return tooMany;
   // Every write says whose data it is. The columns no longer carry a
   // default, so an unattributed row cannot be created at all.
-  const ORG_ID = await getCurrentOrgId();
+  const ORG_ID = caller.tenantOrgId;
   const { id } = await params;
   try {
     const body = await request.json();
@@ -232,15 +245,32 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     const analysis: AnalysisPatch = { ...analysisPatch, ...topLevelAnalysis };
 
-    const updates: Record<string, unknown> = {
-      configData: mergedConfig,
-      ...(data.name !== undefined && { name: data.name }),
-      updatedAt: new Date(),
-    };
+    // Which register facts would this actually change? The edit panel sends
+    // the whole form, so an unchanged contact address arrives with every
+    // research note; only a real difference is a register edit.
+    const registryChanged =
+      Object.entries(registryPatch).some(
+        ([key, value]) => JSON.stringify(existingConfig[key]) !== JSON.stringify(value),
+      ) ||
+      (data.name !== undefined && data.name !== existing[0].name);
 
-    // Update foundation
-    await db.update(foundations).set(updates).where(eq(foundations.id, id));
+    if (registryChanged) {
+      // The register is shared by every organisation: operator only. Nothing
+      // is saved, so a member is never left with half an edit.
+      const notOperator = await requireOperator(caller);
+      if (notOperator) return notOperator;
 
+      await db
+        .update(foundations)
+        .set({
+          configData: mergedConfig,
+          ...(data.name !== undefined && { name: data.name }),
+          updatedAt: new Date(),
+        })
+        .where(eq(foundations.id, id));
+    }
+
+    // What this organisation thinks of the foundation is its own to write.
     await upsertAssessment(ORG_ID, id, analysis);
 
     // Log activity
@@ -254,7 +284,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         fields: Object.keys(data),
         timestamp: new Date().toISOString(),
       }),
-      performedBy: 'api',
+      performedBy: caller.userId,
     });
 
     // Fetch updated foundation
@@ -277,9 +307,16 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
+  const tooMany = limitWrite(caller);
+  if (tooMany) return tooMany;
+  // Changes the shared register every organisation reads: operator only.
+  const notOperator = await requireOperator(caller);
+  if (notOperator) return notOperator;
   // Every write says whose data it is. The columns no longer carry a
   // default, so an unattributed row cannot be created at all.
-  const ORG_ID = await getCurrentOrgId();
+  const ORG_ID = caller.tenantOrgId;
   const { id } = await params;
   try {
     // Check if foundation exists
@@ -308,7 +345,7 @@ export async function DELETE(
       actionDetails: JSON.stringify({
         timestamp: new Date().toISOString(),
       }),
-      performedBy: 'api',
+      performedBy: caller.userId,
     });
 
     return NextResponse.json({

@@ -37,7 +37,6 @@ jobs:
       BETTER_AUTH_URL: http://localhost:3000
       BETTER_AUTH_SECRET: synthetic-hirnli-journey-secret-at-least-32-chars
       PLATFORM_HOST: localhost
-      INTERNAL_PASSWORD: synthetic-internal-password
       NEXT_TELEMETRY_DISABLED: '1'
       # Synthetic, unreachable OIDC clients: they switch "Weiter mit OrangeCat"
       # and the shared sign-in on, so the journey asserts both buttons.

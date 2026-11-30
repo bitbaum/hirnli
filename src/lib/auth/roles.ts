@@ -49,3 +49,9 @@ export function mayGrantRole(actor: OrgRole, target: OrgRole): boolean {
 export function isLastOwner(roles: readonly OrgRole[], removing: OrgRole): boolean {
   return removing === 'owner' && roles.filter((r) => r === 'owner').length <= 1;
 }
+
+/**
+ * The account role (`users.role`) that may change the shared register of
+ * funders. Not an organisation role: see `requireOperator` in require.ts.
+ */
+export const OPERATOR_ROLE = 'operator';

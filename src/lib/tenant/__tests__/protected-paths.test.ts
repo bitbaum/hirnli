@@ -1,12 +1,12 @@
 /**
- * The middleware matcher used to BE the protected list: one regex decided both
- * "does middleware run" and "is this behind the password". Host routing forced
- * those apart — middleware must now run on `/`, which is public.
+ * The middleware routes hosts; it does not authorise.
  *
- * That split is exactly the kind of change that quietly un-protects a route, so
- * this pins the protected set against the paths the middleware's own docs
- * claim are internal. It duplicates the list on purpose: a test that imports
- * the value it is checking proves only that a constant equals itself.
+ * It used to hold the one shared password in front of the tools. That gate is
+ * gone on purpose: authorisation happens where the person and the organisation
+ * are both known (src/lib/auth/require.ts), and
+ * src/lib/auth/__tests__/every-data-route-is-gated.test.ts holds every data
+ * route to it. These tests pin that the old gate cannot quietly come back as a
+ * second, weaker way in, and that host routing still behaves.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -14,32 +14,18 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const middlewareSource = readFileSync(join(process.cwd(), 'src/middleware.ts'), 'utf-8');
+/** The code without its comments, which describe the gate that was removed. */
+const middlewareCode = middlewareSource.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 
-/** Paths the header comment in middleware.ts documents as internal-only. */
-const MUST_BE_PROTECTED = [
-  '/fundraising',
-  '/api/pdf',
-  '/api/applications',
-  '/api/gesuch-overrides',
-  '/api/ai',
-  '/api/export',
-  '/api/foundations',
-  '/api/customizations',
-  '/api/documents',
-  '/api/activity-log',
-];
-
-describe('protected paths', () => {
-  it('every documented internal path is still in PROTECTED_PREFIXES', () => {
-    for (const p of MUST_BE_PROTECTED) {
-      expect(middlewareSource).toContain(`'${p}'`);
-    }
+describe('the middleware', () => {
+  it('reads no shared password and no public-mode switch', () => {
+    expect(middlewareCode).not.toMatch(/INTERNAL_PASSWORD|INTERNAL_AUTH/);
+    expect(middlewareCode).not.toMatch(/authorization|WWW-Authenticate|Basic /i);
   });
 
-  it('the auth gate is keyed on PROTECTED_PREFIXES, not on the matcher', () => {
-    // If this disappears, middleware is protecting "everything it runs on"
-    // again — which, with the widened matcher, would mean the public site.
-    expect(middlewareSource).toMatch(/if \(!isProtected\(pathname\)\)/);
+  it('forwards the host and path on every request it passes', () => {
+    expect(middlewareCode).toMatch(/TENANT_HOST_HEADER/);
+    expect(middlewareCode).toMatch(/TENANT_PATH_HEADER/);
   });
 
   it('cron routes stay out of the matcher (they carry their own Bearer auth)', () => {

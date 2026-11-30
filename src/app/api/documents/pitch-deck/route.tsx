@@ -17,8 +17,11 @@ import { streamToBuffer } from '@/lib/pdf/utils';
 import { apiError } from '@/lib/api/route-helpers';
 import { getAllFoundations } from '@/lib/db/foundations-repo';
 import { isActionablePriority } from '@/lib/domain/foundation-helpers';
+import { requireOrgApi } from '@/lib/auth/require';
 
 export async function GET() {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
   try {
     const tenant = await getTenant();
 

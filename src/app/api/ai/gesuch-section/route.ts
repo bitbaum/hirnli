@@ -25,6 +25,7 @@ import {
 } from '@/lib/utils/errors';
 import { callGroq } from '../../../../../scripts/lib/groq-client';
 import { recordLLMFailure, recordLLMSuccess } from '@/lib/llm-health';
+import { requireOrgApi, limitModel } from '@/lib/auth/require';
 
 // This route used to hand-roll its own Groq fetch — a SECOND copy of the
 // same request `scripts/lib/groq-client.ts` already made, with its own
@@ -210,6 +211,10 @@ function buildUserMessage(body: RequestBody): string {
 }
 
 export async function POST(request: NextRequest) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
+  const tooMany = limitModel(caller);
+  if (tooMany) return tooMany;
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     return NextResponse.json({ success: false, error: API_ERR_AI_NOT_CONFIGURED }, { status: 503 });

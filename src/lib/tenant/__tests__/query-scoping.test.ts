@@ -47,8 +47,10 @@ describe('tenant query scoping', () => {
     ];
     for (const r of routes) {
       const src = readFileSync(r, 'utf-8');
+      // The organisation comes from the gate, which has checked that the
+      // caller is a member of it (src/lib/auth/require.ts).
       expect(src, `${r} should resolve the org per request`).toMatch(
-        /const ORG_ID = await getCurrentOrgId\(\)/,
+        /const ORG_ID = caller\.tenantOrgId/,
       );
       // Module scope is the trap: evaluated once at import, shared by every
       // request, and therefore by every tenant.

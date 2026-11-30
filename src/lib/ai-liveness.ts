@@ -6,20 +6,20 @@
  * "unknown", and unknown is what it stays until real traffic arrives — so the
  * question a deploy needs answered is the one it cannot answer.
  *
- * The only AI route here (`/api/ai/gesuch-section`) sits behind the shared
- * internal Basic Auth, and the rest of the AI surface is scripts with no HTTP
- * entry point at all. Checking the chain therefore meant either knowing the
- * internal password or running a research script by hand.
+ * The only AI route here (`/api/ai/gesuch-section`) is for signed-in
+ * members of an organisation, and the rest of the AI surface is scripts with no HTTP
+ * entry point at all. Checking the chain therefore meant either signing in as a
+ * member or running a research script by hand.
  *
  * ── It probes THIS app's chain ───────────────────────────────────────────────
  * `ask` calls `callGroq` — the same function the gesuch-section route and every
  * research script use, including its cross-vendor walk. A probe assembled from
  * its own provider list would test a path nothing else takes.
  *
- * ── Why it is not behind the Basic Auth wall ─────────────────────────────────
- * `/api/health/ai` deliberately sits outside PROTECTED_PREFIXES, alongside
+ * ── Why it is not behind the membership gate ─────────────────────────────────
+ * `/api/health/ai` is deliberately a public route, alongside
  * `/api/health`. Its callers are uptime monitors and deploy scripts, which have
- * no password to present — and it carries its own gate: AI_PROBE_SECRET, a
+ * no account to sign in with — and it carries its own gate: AI_PROBE_SECRET, a
  * constant-time compare inside ai-kit. Without it the probe is 401; with no
  * secret configured at all it is 501, so a deployment that forgets to set one
  * cannot be made to spend money by a stranger.

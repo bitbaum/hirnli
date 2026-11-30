@@ -13,7 +13,7 @@ import { nanoid } from 'nanoid';
 import { z } from 'zod';
 import { API_ERR_LOAD, API_ERR_VALIDATION, API_ERR_SAVE } from '@/lib/utils/errors';
 import { apiError } from '@/lib/api/route-helpers';
-import { getCurrentOrgId } from '@/lib/tenant/resolve';
+import { requireOrgApi, limitWrite } from '@/lib/auth/require';
 
 // Validation schema for creating rules
 const createRuleSchema = z.object({
@@ -43,9 +43,11 @@ const createRuleSchema = z.object({
  * List all customization rules
  */
 export async function GET(request: NextRequest) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
   // Reads are scoped by the same identifier writes are attributed to. It was
   // only being used for the latter, so the list returned every tenant's rules.
-  const ORG_ID = await getCurrentOrgId();
+  const ORG_ID = caller.tenantOrgId;
   try {
     const { searchParams } = new URL(request.url);
     const foundationId = searchParams.get('foundationId');
@@ -82,9 +84,13 @@ export async function GET(request: NextRequest) {
  * Create a new customization rule
  */
 export async function POST(request: NextRequest) {
+  const caller = await requireOrgApi();
+  if (caller instanceof NextResponse) return caller;
+  const tooMany = limitWrite(caller);
+  if (tooMany) return tooMany;
   // Every write says whose data it is. The columns no longer carry a
   // default, so an unattributed row cannot be created at all.
-  const ORG_ID = await getCurrentOrgId();
+  const ORG_ID = caller.tenantOrgId;
   try {
     const body = await request.json();
 

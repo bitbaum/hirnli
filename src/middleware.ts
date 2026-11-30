@@ -1,30 +1,23 @@
 /**
- * Auth Middleware — Protect internal fundraising tools
+ * Host routing. Not authorisation.
  *
- * Public (intentional):
- *   - Everything at the root level (dashboard, impact, finanzen, team, etc.)
- *   - /gesuch/share/[token]  — designed to be sent to foundation officers, HMAC-protected
+ * This file used to be the gate in front of the tools: one shared HTTP Basic
+ * password for `/fundraising/**` and nine `/api` prefixes, or no gate at all
+ * with INTERNAL_AUTH=off. It could not know who was calling or which
+ * organisation they belonged to (the Edge runtime cannot read the database),
+ * so the one password opened every organisation's data.
  *
- * Protected (internal — the tenant's own team only):
- *   - /fundraising/**          — pipeline, foundation research, gesuch workflow
- *   - /api/pdf/**              — PDF generation (contains internal research context)
- *   - /api/applications/**     — pipeline management
- *   - /api/gesuch-overrides/** — saved edits
- *   - /api/ai/**               — AI rewrite (reveals foundation context)
- *   - /api/export/**           — financial & pipeline data exports
- *   - /api/foundations/**       — foundation CRUD (fit scores, research notes)
- *   - /api/customizations/**    — gesuch personalization rules
- *   - /api/cron/**              — own Bearer token auth (CRON_SECRET), not in middleware
- *   - /api/documents/**         — document generation (Gesuch PDFs with internal context)
+ * Authorisation now happens where the organisation and the person are both
+ * known: `requireOrgPage()` in the tools' layout and `requireOrgApi()` at the
+ * top of every data handler (src/lib/auth/require.ts). A test holds every data
+ * route to that. INTERNAL_PASSWORD and INTERNAL_AUTH are no longer read.
  *
- * Auth method: HTTP Basic Auth — browser handles the prompt.
- * Set INTERNAL_PASSWORD in the server environment (/opt/revamp-info/app/.env).
+ * What remains here:
+ *   - the platform host's `/` goes to the product page;
+ *   - every request carries the host and path it was made to, for the code
+ *     that resolves the organisation from them.
  *
- * Modes:
- *   INTERNAL_PASSWORD set   → internal routes require Basic Auth
- *   INTERNAL_AUTH=off       → everything public (explicit choice, e.g. demo phase)
- *   neither (development)   → open (local convenience)
- *   neither (production)    → 503 — misconfiguration must never silently expose data
+ * `/api/cron/**` stays outside the matcher and carries its own bearer secret.
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -35,62 +28,6 @@ import {
   TENANT_HOST_HEADER,
   TENANT_PATH_HEADER,
 } from '@/lib/tenant/registry';
-
-/**
- * Paths the Basic-Auth gate applies to. Previously this list lived only in
- * `config.matcher`, so "which paths run middleware" and "which paths are
- * protected" were the same statement. They are not the same question any more:
- * middleware now also does host routing, which must run on `/` — a public page.
- * Keeping the protected set explicit here means widening the matcher can never
- * silently widen what is behind the password.
- */
-const PROTECTED_PREFIXES = [
-  '/fundraising',
-  '/api/pdf',
-  '/api/applications',
-  '/api/gesuch-overrides',
-  '/api/ai',
-  '/api/export',
-  '/api/foundations',
-  '/api/customizations',
-  '/api/documents',
-  '/api/activity-log',
-] as const;
-
-function isProtected(pathname: string): boolean {
-  return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-}
-
-/** Constant-time string comparison (Edge Runtime compatible) */
-function safeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let result = 0;
-  for (let i = 0; i < a.length; i++) {
-    result |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return result === 0;
-}
-
-/**
- * The Basic-Auth realm, and why it names the platform rather than the tenant.
- *
- * Middleware runs on the Edge runtime, where the tenant reader — Drizzle over
- * node-postgres — cannot go, so this genuinely cannot be resolved per request.
- * It was the first tenant's name, which meant every other tenant's browser
- * prompted for a password under an unrelated organisation's name.
- *
- * The platform's own name is the honest answer: it is the platform asking.
- */
-const REALM = `${PLATFORM_BRAND.name} Intern`;
-
-function unauthorized() {
-  return new NextResponse('Zugang verweigert', {
-    status: 401,
-    headers: {
-      'WWW-Authenticate': `Basic realm="${REALM}"`,
-    },
-  });
-}
 
 /**
  * Carry the resolved tenant on the request.
@@ -146,47 +83,14 @@ export function middleware(request: NextRequest) {
   // `org_domains`, and this runtime cannot read the database.
   const tenantHost = normalizeHost(host);
 
-  // ── Internal-area auth ───────────────────────────────────────────────────
-  // Only the protected paths are gated; everything else (the public showcase,
-  // the platform surface) passes through with the tenant header attached.
-  if (!isProtected(pathname)) return withTenantHeader(request, tenantHost);
-
-  // Explicitly public (demo phase) — the org's deliberate choice, not a default.
-  if (process.env.INTERNAL_AUTH === 'off') return withTenantHeader(request, tenantHost);
-
-  const password = process.env.INTERNAL_PASSWORD;
-
-  // No password set → open in dev only; production fails closed.
-  if (!password) {
-    if (process.env.NODE_ENV === 'production') {
-      return new NextResponse('Interner Bereich nicht konfiguriert (INTERNAL_PASSWORD fehlt)', {
-        status: 503,
-      });
-    }
-    return withTenantHeader(request, tenantHost);
-  }
-
-  // Share pages are always public — this is the controlled external interface
-  if (pathname.startsWith('/gesuch/share')) return withTenantHeader(request, tenantHost);
-
-  // Check credentials
-  const auth = request.headers.get('authorization');
-  if (auth?.startsWith('Basic ')) {
-    const decoded = Buffer.from(auth.slice(6), 'base64').toString('utf-8');
-    // Format is "username:password" — we only care about the password
-    const pwd = decoded.includes(':') ? decoded.split(':').slice(1).join(':') : decoded;
-    if (safeEqual(pwd, password)) return withTenantHeader(request, tenantHost);
-  }
-
-  return unauthorized();
+  return withTenantHeader(request, tenantHost);
 }
 
 export const config = {
   // Runs on everything except Next internals, static assets and /api/cron
   // (cron routes carry their own Bearer auth via CRON_SECRET and must not be
-  // touched here). Host routing has to see `/`, so the matcher can no longer be
-  // "the protected paths" — that set now lives in PROTECTED_PREFIXES above,
-  // which is what actually decides who gets challenged.
+  // touched here). It runs on every other path because every request needs
+  // its host and path forwarded; who may do what is decided in the handlers.
   matcher: [
     '/((?!_next/static|_next/image|api/cron|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|ico|webp|woff2?)$).*)',
   ],
