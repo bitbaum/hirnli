@@ -7,7 +7,7 @@
 
 import { loadDevelopmentProfile } from '@bitbaum/bip-kit';
 import { DevelopmentPage } from '@bitbaum/bip-kit/react';
-import { PLATFORM_BRAND } from '@/lib/config/platform-brand';
+import { PLATFORM_BRAND, developmentProfileUrl } from '@/lib/config/platform-brand';
 
 export async function DevelopmentRecords({ section }: { section: 'roadmap' | 'changelog' }) {
   const profile = await loadDevelopmentProfile(
@@ -19,7 +19,7 @@ export async function DevelopmentRecords({ section }: { section: 'roadmap' | 'ch
       profile={profile}
       section={section}
       homeHref={PLATFORM_BRAND.marketingPath}
-      profileHref={PLATFORM_BRAND.developmentProfileUrl}
+      profileHref={developmentProfileUrl}
     />
   );
 }

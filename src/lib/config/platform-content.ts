@@ -27,16 +27,6 @@ interface TitledText {
   description: string;
 }
 
-export type RoadmapStatus = 'live' | 'progress' | 'target';
-
-export interface RoadmapPhase {
-  name: string;
-  timeframe: string;
-  status: RoadmapStatus;
-  description: string;
-  value: string;
-}
-
 export interface PlatformContent {
   meta: { title: string; description: string };
   hero: {
@@ -61,14 +51,6 @@ export interface PlatformContent {
   };
   audiences: { heading: string; items: TitledText[] };
   principles: { heading: string; items: TitledText[] };
-  roadmap: {
-    heading: string;
-    lead: string;
-    statusLabels: Record<RoadmapStatus, string>;
-    valueLabel: string;
-    phases: RoadmapPhase[];
-    disclaimer: string;
-  };
   businessModel: { heading: string; points: string[] };
   outlook: { heading: string; body: string; ctaLabel: string };
 }
@@ -98,7 +80,7 @@ const de: PlatformContent = {
     context: `Heute auf der Plattform eingerichtet: ${ORGS_DE}.`,
     ctas: [
       { label: 'Konto erstellen', href: '/registrieren' },
-      { label: 'Roadmap ansehen', href: '#roadmap' },
+      { label: 'Roadmap ansehen', href: '/roadmap' },
     ],
   },
   problem: {
@@ -211,49 +193,6 @@ const de: PlatformContent = {
       },
     ],
   },
-  roadmap: {
-    heading: 'Roadmap',
-    lead: 'Von einem Nutzer zur Plattform — in klaren, ehrlichen Etappen.',
-    statusLabels: { live: 'Live', progress: 'In Arbeit', target: 'Ziel' },
-    valueLabel: 'Wert',
-    phases: [
-      {
-        name: 'Werkzeug beweisen',
-        timeframe: 'seit Q3 2026',
-        status: 'progress',
-        description: `Erste priorisierte Gesuche (P1-Stiftungen) für die eingerichteten Organisationen, ${ORGS_DE}. Jede Rückmeldung fliesst zurück in Scoring und Textbausteine.`,
-        value: 'Belegte Erfolgsquote statt Behauptung — die Fallstudie, die alles Weitere trägt.',
-      },
-      {
-        name: 'Zweite Organisation',
-        timeframe: 'Q4 2026',
-        status: 'target',
-        description: 'Eine zweite gemeinnützige Organisation arbeitet produktiv mit der Plattform.',
-        value:
-          'Beweis der Architektur: Das Stiftungsregister wird einmal recherchiert und dient allen — jede weitere Organisation startet mit dem vollen, verifizierten Datenbestand.',
-      },
-      {
-        name: 'Mandantenfähige Plattform',
-        timeframe: '1. Halbjahr 2027',
-        status: 'progress',
-        description:
-          'Live: Konto erstellen, eigene Organisation anlegen, Mitglieder einladen, eigene Geschichte und eigenes Budget erfassen — die Daten jeder Organisation strikt getrennt. Noch offen: die ganze Oberfläche dreisprachig (DE/FR/EN).',
-        value:
-          'Aus dem internen Werkzeug wird ein Produkt: Jede Schweizer Non-Profit-Organisation kann sich anmelden und am selben Tag mit priorisierten Stiftungen arbeiten.',
-      },
-      {
-        name: 'Das Netzwerk',
-        timeframe: 'ab 2027',
-        status: 'target',
-        description:
-          'Einreichungs-Ergebnisse (Zusagen, Absagen, Begründungen) fliessen anonymisiert ins Scoring zurück. Perspektivisch: eine Schnittstelle für Stiftungen selbst.',
-        value:
-          'Je mehr Organisationen einreichen, desto präziser weiss die Plattform, welche Stiftung was fördert — ein Datenvorsprung, der mit jedem Gesuch wächst.',
-      },
-    ],
-    disclaimer:
-      'Zeithorizonte sind Ziele, keine Versprechen — sie verschieben sich, wenn Phase 1 etwas anderes lehrt.',
-  },
   businessModel: {
     heading: 'Geschäftsmodell',
     points: [
@@ -286,7 +225,7 @@ const en: PlatformContent = {
     context: `Set up on the platform today: ${ORGS_EN}.`,
     ctas: [
       { label: 'Create an account', href: '/registrieren' },
-      { label: 'See the roadmap', href: '#roadmap' },
+      { label: 'See the roadmap', href: '/roadmap' },
     ],
   },
   problem: {
@@ -399,50 +338,6 @@ const en: PlatformContent = {
       },
     ],
   },
-  roadmap: {
-    heading: 'Roadmap',
-    lead: 'From one user to a platform — in clear, honest stages.',
-    statusLabels: { live: 'Live', progress: 'In progress', target: 'Target' },
-    valueLabel: 'Value',
-    phases: [
-      {
-        name: 'Prove the tool',
-        timeframe: 'since Q3 2026',
-        status: 'progress',
-        description: `First prioritized applications (P1 foundations) for the organizations set up today, ${ORGS_EN}. Every response feeds back into scoring and copy.`,
-        value:
-          'A documented win rate instead of a claim — the case study that carries everything after it.',
-      },
-      {
-        name: 'Second organization',
-        timeframe: 'Q4 2026',
-        status: 'target',
-        description: 'A second nonprofit works with the platform in production.',
-        value:
-          'Proof of the architecture: the foundation register is researched once and serves everyone — each new organization starts with the full, verified dataset.',
-      },
-      {
-        name: 'Multi-tenant platform',
-        timeframe: 'H1 2027',
-        status: 'progress',
-        description:
-          'Live: sign up, create your organization, invite members, enter your own story and budget — each organization’s data strictly separated. Still open: the whole interface in three languages (DE/FR/EN).',
-        value:
-          'The internal tool becomes a product: any Swiss nonprofit can sign up and work with prioritized foundations the same day.',
-      },
-      {
-        name: 'The network',
-        timeframe: '2027+',
-        status: 'target',
-        description:
-          'Submission outcomes (approvals, rejections, reasons) flow back into scoring, anonymized. Eventually: an interface for foundations themselves.',
-        value:
-          'Every application makes the platform smarter about which foundation funds what — a data advantage that compounds with each submission.',
-      },
-    ],
-    disclaimer:
-      'Timeframes are targets, not promises — they move if phase 1 teaches us something different.',
-  },
   businessModel: {
     heading: 'Business model',
     points: [
@@ -475,7 +370,7 @@ const fr: PlatformContent = {
     context: `Organisations configurées aujourd'hui sur la plateforme : ${ORGS_FR}.`,
     ctas: [
       { label: 'Créer un compte', href: '/registrieren' },
-      { label: 'Voir la feuille de route', href: '#roadmap' },
+      { label: 'Voir la feuille de route', href: '/roadmap' },
     ],
   },
   problem: {
@@ -587,50 +482,6 @@ const fr: PlatformContent = {
           "Chaque demande argumente du point de vue de la fondation : qu'y gagne-t-elle ? L'analyse de correspondance prouve l'adéquation avant de demander de l'argent.",
       },
     ],
-  },
-  roadmap: {
-    heading: 'Feuille de route',
-    lead: "D'un utilisateur à une plateforme — par étapes claires et honnêtes.",
-    statusLabels: { live: 'En ligne', progress: 'En cours', target: 'Objectif' },
-    valueLabel: 'Valeur',
-    phases: [
-      {
-        name: "Prouver l'outil",
-        timeframe: 'depuis T3 2026',
-        status: 'progress',
-        description: `Premières demandes priorisées (fondations P1) pour les organisations configurées, ${ORGS_FR}. Chaque réponse alimente le scoring et les textes.`,
-        value:
-          "Un taux de succès documenté plutôt qu'une affirmation — l'étude de cas qui porte tout le reste.",
-      },
-      {
-        name: 'Deuxième organisation',
-        timeframe: 'T4 2026',
-        status: 'target',
-        description: 'Une deuxième organisation travaille avec la plateforme en production.',
-        value:
-          "Preuve de l'architecture : le registre est recherché une fois et sert à tous — chaque nouvelle organisation démarre avec l'ensemble des données vérifiées.",
-      },
-      {
-        name: 'Plateforme multi-organisations',
-        timeframe: 'S1 2027',
-        status: 'progress',
-        description:
-          "En ligne : créer un compte et son organisation, inviter des membres, saisir sa propre histoire et son budget — les données de chaque organisation strictement séparées. Encore ouvert : toute l'interface en trois langues (DE/FR/EN).",
-        value:
-          "L'outil interne devient un produit : toute organisation suisse peut s'inscrire et travailler le jour même avec des fondations priorisées.",
-      },
-      {
-        name: 'Le réseau',
-        timeframe: '2027+',
-        status: 'target',
-        description:
-          'Les résultats des soumissions (accords, refus, motifs) alimentent le scoring, anonymisés. À terme : une interface pour les fondations elles-mêmes.',
-        value:
-          'Chaque demande rend la plateforme plus précise sur qui finance quoi — un avantage de données qui se cumule.',
-      },
-    ],
-    disclaimer:
-      'Les horizons sont des objectifs, pas des promesses — ils bougent si la phase 1 nous apprend autre chose.',
   },
   businessModel: {
     heading: 'Modèle économique',
