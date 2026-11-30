@@ -21,7 +21,7 @@ Every kind of funder goes through the same five steps. Only the data differs.
 | Register | Who exists. Shared by every seeker, owned by none. | `fundraising_foundations` |
 | Assessment | What one seeker makes of one funder. Private to that seeker. | `fundraising_foundation_assessments` |
 | Fit | A score with its reasons, computed from the seeker's own profile. | `src/lib/domain/fit-scoring.ts` |
-| Page | One page per funder: its facts, each with a source, and the fit. | `/fundraising/stiftungen/[slug]` |
+| Page | One page per funder: its facts, each with a source, and the fit. | `/o/<slug>/fundraising/stiftungen/<foundation>` |
 | Document | One generated document per funder, composed from the seeker's content. | Gesuch (`src/lib/domain/gesuch-composer.ts`) |
 
 A sixth thing is deliberately **not** a step: sending. Hirnli prepares; a
@@ -80,7 +80,7 @@ opens the fund's own site or a named news report and records what it says.
 - **Page.** `/o/<slug>/fundraising/investoren` (list, sorted by fit for the viewing
   organisation) and `…/investoren/<investor>` (facts with sources, fit
   with reasons). Both sit behind the internal gate like the rest of
-  `/fundraising`.
+  the workspace (`/o/<slug>/fundraising`), for members of the organisation.
 - **Document.** A one-page memo per investor
   (`src/lib/domain/investor-memo.ts`), composed the way a Gesuch is: from the
   seeker's own profile and raise profile, and from the investor's sourced
@@ -151,7 +151,7 @@ the public is regulated, and whether and how to do it is a separate decision
 to be taken with a lawyer (owner's review, 2026-11-29). Until that decision
 exists:
 
-- Investor pages and memos are internal (`/fundraising/**`, behind the gate).
+- Investor pages and memos are internal (in the workspace, for members of the organisation).
   There is no public share link for a memo. The Gesuch share page
   (`/gesuch/share/[token]`) is not reused for investors.
 - Investors cannot have accounts. `organizations.kind = 'funder'` and
