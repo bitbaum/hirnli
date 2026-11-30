@@ -16,7 +16,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** Routes that act for no organisation. */
@@ -141,17 +141,19 @@ describe('every data route is gated', () => {
 });
 
 describe('the tools are members only', () => {
-  it('one layout covers every page and route under /o/[slug]', () => {
+  it('one layout covers every page under /o/[slug]', () => {
     const layout = readFileSync('src/app/o/[slug]/layout.tsx', 'utf-8');
     expect(layout).toMatch(/const access = await getOrgAccess\(slug\);/);
     expect(layout).toMatch(/if \(!access\) redirect\(/);
   });
 
   it('the tools have no pages left on an organisation’s own host', () => {
-    // Only the redirect to the workspace remains there.
-    const left = readdirSync('src/app/(tenant)/fundraising');
+    // Only the redirect to the workspace remains, outside the public site's
+    // layout so a private organisation's old links are sent on too.
+    expect(existsSync('src/app/(tenant)/fundraising')).toBe(false);
+    const left = readdirSync('src/app/fundraising');
     expect(left).toEqual(['[[...rest]]']);
-    const page = readFileSync('src/app/(tenant)/fundraising/[[...rest]]/page.tsx', 'utf-8');
+    const page = readFileSync('src/app/fundraising/[[...rest]]/page.tsx', 'utf-8');
     expect(page).toMatch(
       /redirect\(\s*`https:\/\/\$\{PLATFORM_HOST\}\/o\/\$\{[\w.]+\}\/fundraising\//,
     );

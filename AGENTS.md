@@ -865,7 +865,7 @@ for the step-by-step checklist.
 | 14 | `src/app/(tenant)/team/data.ts` | Team members and roles |
 | 15 | `src/app/(tenant)/wie-wir-arbeiten/data.ts` | How we work page data |
 | 16 | `src/app/(tenant)/finanzen/FinanzenClient.tsx` | Financial dashboard |
-| 17 | `src/app/api/pdf/gesuch/[slug]/route.tsx` | Gesuch PDF generation |
+| 17 | `src/app/o/[slug]/api/pdf/gesuch/[foundation]/route.tsx` | Gesuch PDF generation |
 | 18 | `src/lib/pdf/impact-report/index.tsx` | Wirkungsbericht PDF template (2-page) |
 | 19 | `src/lib/pdf/pitch-deck/index.tsx` | Pitch Deck PDF template (8-slide landscape) |
 

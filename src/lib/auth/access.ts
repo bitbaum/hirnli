@@ -24,6 +24,7 @@
  * where to send someone who lands on `/`. It never grants anything.
  */
 
+import { ensurePlatformOwner } from './platform-owner';
 import { cache } from 'react';
 import { headers } from 'next/headers';
 import { and, eq } from 'drizzle-orm';
@@ -62,6 +63,7 @@ export const getSession = cache(async () => {
 export const getMyOrganizations = cache(async () => {
   const s = await getSession();
   if (!s?.user) return [];
+  await ensurePlatformOwner(s.user);
   return db
     .select({
       id: organization.id,
@@ -85,6 +87,8 @@ export const getMyOrganizations = cache(async () => {
 export async function getOrgAccess(slug: string): Promise<OrgAccess | null> {
   const s = await getSession();
   if (!s?.user) return null;
+  // Before the lookup, so the owner's first request after a deploy gets in.
+  await ensurePlatformOwner(s.user);
 
   const rows = await db
     .select({

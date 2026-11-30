@@ -3,9 +3,9 @@
 Last verified: 2026-11-30
 
 The product decision behind the workspace. It says who uses Hirnli, what they
-own, what is shared, and where each thing lives. `docs/REWRITE-PLAN.md` is the
-order of work; `docs/FUNDERS.md` is what a funder is. This file is the shape
-both hang on.
+own, what is shared, and where each thing lives. The rewrite plan (pull request
+216) is the order of work; the funder model (pull request 213) is what a funder
+is. This file is the shape both hang on.
 
 ## What Hirnli is for
 
@@ -120,10 +120,10 @@ form it has.
 
 Any of these may be **unknown**, and unknown is stored as unknown with its
 reason. It is never filled in to make a form pass, and it never counts as a
-match (`docs/FUNDERS.md`, "unknown is never a match").
+match (the funder model's rule: unknown is never a match).
 
 Heidi is the test of this, because Heidi has no legal entity, no stated seat
-and no amount yet (`org-context/heidi/README.md`). What using Hirnli as Heidi
+and no amount yet (its profile is on the branch `feat/heidi-org`). What using Hirnli as Heidi
 shows is missing:
 
 1. **"No legal entity" must be a first-class answer**, and the first thing
