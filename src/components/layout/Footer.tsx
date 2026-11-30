@@ -1,34 +1,30 @@
+/**
+ * The tenant chrome's footer, on @bitbaum/sitekit's application footer.
+ *
+ * It names the tenant this site belongs to and links to that tenant's own
+ * website, read from its profile. It once named, and linked to, the first
+ * tenant on every tenant's pages.
+ */
+
+import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { SiteFooter } from '@bitbaum/sitekit/react';
 import { BRAND_NAME } from '@/lib/config/nav';
 import { getTenant } from '@/lib/tenant/resolve';
 
 export default async function Footer() {
   const t = await getTranslations('footer');
-  const currentYear = new Date().getFullYear();
-  // Shown on every page of every tenant. It named, and linked to, the first
-  // tenant — so one customer's site advertised another customer's domain in
-  // its own footer.
   const tenant = await getTenant();
+  const tagline = t('tagline', { org: tenant.name });
 
   return (
-    <footer className="mt-auto border-t border-border-subtle bg-surface-raised">
-      <div className="mx-auto max-w-7xl px-4 py-6 text-center text-sm text-text-tertiary">
-        <p>
-          {BRAND_NAME} &copy; {currentYear} &ndash; {t('tagline', { org: tenant.name })}
-        </p>
-        {tenant.website && (
-          <div className="mt-2 flex justify-center gap-4">
-            <a
-              href={tenant.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-primary"
-            >
-              {new URL(tenant.website).hostname}
-            </a>
-          </div>
-        )}
-      </div>
-    </footer>
+    <SiteFooter
+      appearance="application"
+      chrome={{ name: BRAND_NAME, tagline, footerNote: tagline }}
+      Link={Link}
+      links={
+        tenant.website ? [{ href: tenant.website, label: new URL(tenant.website).hostname }] : []
+      }
+    />
   );
 }
