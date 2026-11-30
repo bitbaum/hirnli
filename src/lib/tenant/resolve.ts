@@ -63,7 +63,36 @@ export const getTenantById = cache(async (orgId: string): Promise<Tenant> => {
  * `x-org-id` is published by middleware from the Host. The default covers code
  * running outside a request scope (build-time metadata, scripts).
  */
+/**
+ * The organisation named in a workspace URL, `/o/<slug>/…`, or null.
+ *
+ * The workspace is where a signed-in person works for one of their
+ * organisations: one account, many organisations, the choice in the URL. The
+ * path header is written by the middleware from the request itself and
+ * overwrites any inbound value, so it can be trusted to be the path asked for.
+ * Naming an organisation here grants nothing: every workspace page and route
+ * checks membership (src/lib/auth/require.ts).
+ */
+export const workspaceSlug = cache(async (): Promise<string | null> => {
+  const path = (await headers()).get(TENANT_PATH_HEADER) ?? '';
+  const match = /^\/o\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/|$)/.exec(path);
+  return match ? match[1] : null;
+});
+
 const resolveOrgId = cache(async (): Promise<string | null> => {
+  // A workspace URL says which organisation it is for. That wins over the
+  // host: the workspace lives on the platform's host, which is no
+  // organisation's site.
+  const fromPath = await workspaceSlug();
+  if (fromPath) {
+    const rows = await db
+      .select({ orgId: orgProfiles.orgId })
+      .from(orgProfiles)
+      .where(eq(orgProfiles.orgId, fromPath))
+      .limit(1);
+    return rows[0]?.orgId ?? null;
+  }
+
   const host = (await headers()).get(TENANT_HOST_HEADER);
 
   if (!host) {

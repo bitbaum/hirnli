@@ -1,17 +1,16 @@
 /**
  * The one gate in front of an organisation's tools and data.
  *
- * Until 2026-11-30 the tools under `/fundraising` and every data route under
- * `/api` sat behind one shared HTTP Basic password checked in the middleware,
- * and no handler asked who was calling. The organisation came from the Host
- * header, so the password opened every organisation's data.
+ * Until 2026-11-30 the tools and every data route sat behind one shared HTTP
+ * Basic password checked in the middleware, and no handler asked who was
+ * calling. The organisation came from the Host header, so the password opened
+ * every organisation's data.
  *
- * Now a request acts for the organisation whose site it is on (the Host, via
- * `org_domains`) only if a signed-in person is a member of that organisation.
- * A page sends everyone else to sign in; a data route answers 401 or 403.
- *
- * Signing in happens on the organisation's own host: the session cookie is
- * host-only, and AccountKit already trusts every host in `org_domains`.
+ * Now the tools and the data routes live in the WORKSPACE, `/o/<slug>/…`, on
+ * the platform's host: one account, many organisations, the organisation in
+ * the URL. A request acts for that organisation only if a signed-in person is
+ * a member of it. A page sends everyone else to sign in; a data route answers
+ * 401 or 403. An organisation's own host serves only its public site.
  *
  * Writes and model calls are also rate-limited per person through
  * @bitbaum/limitkit, so one account cannot flood an organisation's data or
@@ -26,7 +25,7 @@ import { db } from '@/lib/db/client';
 import { user } from '@/lib/db/auth-schema';
 import { getOrgAccess, getSession, type OrgAccess } from './access';
 import { OPERATOR_ROLE, roleAtLeast, type OrgRole } from './roles';
-import { currentRequestPath, getTenantOrNull } from '@/lib/tenant/resolve';
+import { currentRequestPath, workspaceSlug } from '@/lib/tenant/resolve';
 
 /**
  * What a guarded handler knows about its caller.
@@ -41,19 +40,22 @@ export type OrgCaller = OrgAccess & { tenantOrgId: string };
 type Denied = { status: 401 | 403 | 404; message: string };
 
 async function resolveCaller(minRole: OrgRole): Promise<OrgCaller | Denied> {
-  // Which organisation's site is this? Unknown host: there is nothing here.
-  const tenant = await getTenantOrNull();
-  if (!tenant) return { status: 404, message: 'Nicht gefunden' };
+  // Which organisation is this request for? Only a workspace URL can say:
+  // outside `/o/<slug>/` there is no organisation to act for.
+  const slug = await workspaceSlug();
+  if (!slug) return { status: 404, message: 'Nicht gefunden' };
 
   const session = await getSession();
   if (!session) return { status: 401, message: 'Nicht angemeldet' };
 
-  // `organizations.slug` equals the org id used across the data tables.
-  const access = await getOrgAccess(tenant.orgId);
+  // Null for "no such organisation" and for "not a member" alike, so a
+  // stranger cannot tell which organisations exist by guessing slugs.
+  const access = await getOrgAccess(slug);
   if (!access || !roleAtLeast(access.role, minRole)) {
     return { status: 403, message: 'Kein Zugriff auf diese Organisation' };
   }
-  return { ...access, tenantOrgId: tenant.orgId };
+  // `organizations.slug` equals the org id used across the data tables.
+  return { ...access, tenantOrgId: access.orgSlug };
 }
 
 /**
@@ -81,7 +83,7 @@ export async function requireOrgPage(minRole: OrgRole = 'member'): Promise<OrgCa
   const caller = await resolveCaller(minRole);
   if (!('status' in caller)) return caller;
   if (caller.status === 401) {
-    const next = await currentRequestPath('/fundraising');
+    const next = await currentRequestPath('/start');
     redirect(`/anmelden?next=${encodeURIComponent(next)}`);
   }
   redirect('/start');

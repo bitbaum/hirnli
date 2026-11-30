@@ -6,7 +6,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const state = vi.hoisted(() => ({
-  tenant: null as { orgId: string } | null,
+  slug: null as string | null,
   session: null as { user: { id: string } } | null,
   access: null as { userId: string; orgId: string; orgSlug: string; role: string } | null,
   userRole: 'customer',
@@ -14,7 +14,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/tenant/resolve', () => ({
-  getTenantOrNull: async () => state.tenant,
+  workspaceSlug: async () => state.slug,
   currentRequestPath: async (fallback: string) => fallback,
 }));
 vi.mock('../access', () => ({
@@ -42,7 +42,7 @@ import { limitWrite, requireOperator, requireOrgApi, requireOrgPage } from '../r
 const member = { userId: 'u1', orgId: 'org_beispiel', orgSlug: 'beispiel', role: 'member' };
 
 beforeEach(() => {
-  state.tenant = { orgId: 'beispiel' };
+  state.slug = 'beispiel';
   state.session = { user: { id: 'u1' } };
   state.access = { ...member };
   state.userRole = 'customer';
@@ -52,7 +52,7 @@ beforeEach(() => {
 const status = async (r: unknown) => (r instanceof NextResponse ? r.status : 200);
 
 describe('requireOrgApi', () => {
-  it('lets a member of this site’s organisation through, scoped by the data id', async () => {
+  it('lets a member of the workspace’s organisation through, scoped by the data id', async () => {
     const caller = await requireOrgApi();
     expect(caller).not.toBeInstanceOf(NextResponse);
     // The id every table is scoped by, not the account system's row id.
@@ -75,8 +75,8 @@ describe('requireOrgApi', () => {
     expect(await status(await requireOrgApi('admin'))).toBe(200);
   });
 
-  it('answers 404 on a host that is no organisation’s site', async () => {
-    state.tenant = null;
+  it('answers 404 outside a workspace URL', async () => {
+    state.slug = null;
     expect(await status(await requireOrgApi())).toBe(404);
   });
 });
@@ -85,7 +85,7 @@ describe('requireOrgPage', () => {
   it('sends a signed-out visitor to sign in, and back', async () => {
     state.session = null;
     await expect(requireOrgPage()).rejects.toThrow('redirect');
-    expect(state.redirectedTo).toBe('/anmelden?next=%2Ffundraising');
+    expect(state.redirectedTo).toBe('/anmelden?next=%2Fstart');
   });
 
   it('sends a member of another organisation to their own', async () => {
