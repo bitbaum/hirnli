@@ -111,6 +111,13 @@
       "label": "Pipeline methodology",
       "desc": "🔬 How we find the right ones among {universe} foundations"
     },
+    "investorenSection": {
+      "label": "Investors"
+    },
+    "investoren": {
+      "label": "Investor register",
+      "desc": "Hand-curated, every fact with its source"
+    },
     "dokumente": {
       "label": "Documents"
     },

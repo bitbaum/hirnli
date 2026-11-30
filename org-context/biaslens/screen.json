@@ -1,0 +1,87 @@
+{
+  "orgId": "biaslens",
+  "basis": "Written 2026-11-29 from the BiasLens README (bitbaum/biaslens at c3497b7): an open-source tool that shows how a news article argues, with a public method, usable in media-literacy teaching. German and French terms, because the register is in both. Not yet reviewed by the owner.",
+  "themes": [
+    {
+      "id": "medienkompetenz",
+      "label": "Medienkompetenz",
+      "core": true,
+      "keywords": [
+        "medienkompetenz",
+        "medienbildung",
+        "medienpädagog",
+        "informationskompetenz",
+        "nachrichtenkompetenz",
+        "desinformation",
+        "falschinformation",
+        "fake news",
+        "éducation aux médias",
+        "compétence médiatique",
+        "compétences médiatiques",
+        "désinformation"
+      ]
+    },
+    {
+      "id": "journalismus",
+      "label": "Journalismus und Medienqualität",
+      "core": true,
+      "keywords": [
+        "journalis",
+        "giornalis",
+        "medienvielfalt",
+        "medienqualität",
+        "medienförderung",
+        "medienfreiheit",
+        "pressefreiheit",
+        "unabhängige medien",
+        "meinungsbildung",
+        "liberté de la presse",
+        "médias indépendants"
+      ]
+    },
+    {
+      "id": "demokratie",
+      "label": "Demokratie und politische Bildung",
+      "core": false,
+      "keywords": [
+        "demokratie",
+        "démocratie",
+        "politische bildung",
+        "staatsbürgerlich",
+        "meinungsfreiheit",
+        "öffentlicher diskurs",
+        "öffentlichen diskurs",
+        "politische partizipation",
+        "éducation civique",
+        "citoyenneté"
+      ]
+    },
+    {
+      "id": "kritisches-denken",
+      "label": "Digitale Bildung und kritisches Denken",
+      "core": false,
+      "keywords": [
+        "digitale bildung",
+        "digitale kompetenz",
+        "digital literacy",
+        "kritisches denken",
+        "kritischen denkens",
+        "esprit critique",
+        "pensée critique"
+      ]
+    },
+    {
+      "id": "offene-software",
+      "label": "Offene Software und offene Daten",
+      "core": false,
+      "keywords": [
+        "open source",
+        "quelloffen",
+        "freie software",
+        "open data",
+        "logiciel libre",
+        "logiciels libres"
+      ]
+    }
+  ]
+}

@@ -111,6 +111,13 @@
       "label": "Pipeline-Methodik",
       "desc": "🔬 Wie wir aus {universe} Stiftungen die richtigen finden"
     },
+    "investorenSection": {
+      "label": "Investoren"
+    },
+    "investoren": {
+      "label": "Investoren-Register",
+      "desc": "Von Hand gepflegt, jede Angabe mit Quelle"
+    },
     "dokumente": {
       "label": "Dokumente"
     },

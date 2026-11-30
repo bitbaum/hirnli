@@ -1,0 +1,716 @@
+{
+  "curation": "Read on 2026-11-29 by research agents that opened each page named in sourceUrl; quotes are verbatim from those pages. Not re-opened by a second reader. ionastar.com is a JavaScript application: its text was read from the site's own script bundle, and the route URLs are the routes that bundle defines. Stage lists and sector tags are the curator's mapping of the quoted words onto the register's vocabulary. No person, email address or phone number was recorded.",
+  "investors": [
+    {
+      "id": "founderful",
+      "name": "Founderful",
+      "website": {
+        "value": "https://www.founderful.com/",
+        "sourceUrl": "https://www.founderful.com/",
+        "readAt": "2026-11-29",
+        "quote": "Founderful AG, Badenerstrasse 60, 8004 Zurich"
+      },
+      "kind": {
+        "value": "venture-capital",
+        "sourceUrl": "https://www.founderful.com/",
+        "readAt": "2026-11-29",
+        "quote": "We're a venture capital firm based in Switzerland."
+      },
+      "stages": {
+        "value": ["pre-seed", "seed"],
+        "sourceUrl": "https://thenextweb.com/news/founderful-140m-fund-switzerland-tech-europe-startups",
+        "readAt": "2026-11-29",
+        "quote": "The founder-led VC exclusively backs Swiss startups at the pre-seed or seed stage."
+      },
+      "sectors": {
+        "value": {
+          "stated": "B2B software and industrial (news report of 2024; the fund's own site names no sectors)",
+          "tags": ["software"]
+        },
+        "sourceUrl": "https://techcrunch.com/2024/02/12/founderful/",
+        "readAt": "2026-11-29",
+        "quote": "Founderful looks for startups in the B2B software and industrial spaces, and invests in their first funding rounds."
+      },
+      "checkSize": {
+        "value": {
+          "currency": "USD",
+          "min": 1000000,
+          "max": 2000000
+        },
+        "sourceUrl": "https://techcrunch.com/2024/02/12/founderful/",
+        "readAt": "2026-11-29",
+        "quote": "Fund II's typical check size will be $1 million for pre-seed stage startups and up to $2 million for seed-stage ones."
+      },
+      "geography": {
+        "value": {
+          "stated": "Swiss startups",
+          "regions": ["switzerland"]
+        },
+        "sourceUrl": "https://www.founderful.com/about",
+        "readAt": "2026-11-29",
+        "quote": "We're partnering with Swiss startups, supporting them as they make their mark on the global tech industry."
+      },
+      "hq": {
+        "value": "Zurich, Switzerland",
+        "sourceUrl": "https://www.founderful.com/",
+        "readAt": "2026-11-29",
+        "quote": "Zurich Founderful AG Badenerstrasse 60 8004 Zurich Switzerland"
+      },
+      "recentDeals": [
+        {
+          "company": "Sparkli",
+          "round": "pre-seed",
+          "amount": "$5M",
+          "date": "2026-01-26",
+          "role": "led",
+          "what": "generative AI learning for children",
+          "sourceUrl": "https://theaiinsider.tech/2026/01/26/sparkli-secures-5m-pre-seed-to-build-interactive-generative-ai-learning-for-children/",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "Soverli",
+          "round": "pre-seed",
+          "amount": "$2.6M",
+          "date": "2025-12-15",
+          "role": "led",
+          "what": "secure smartphone operating system",
+          "sourceUrl": "https://www.securityweek.com/soverli-raises-2-6-million-for-secure-smartphone-os/",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "Chiral",
+          "round": "seed",
+          "amount": "$12M",
+          "date": "2026-02-11",
+          "role": "participated",
+          "what": "post-silicon chip manufacturing",
+          "sourceUrl": "https://thequantuminsider.com/2026/02/11/chiral-raises-12-million-to-unlock-post-silicon-computing-beyond-moores-law/",
+          "readAt": "2026-11-29"
+        }
+      ],
+      "notSourced": {
+        "pitchUrl": "No page for startups to pitch was found in the site navigation on 2026-11-29."
+      }
+    },
+    {
+      "id": "redalpine",
+      "name": "redalpine",
+      "website": {
+        "value": "https://www.redalpine.com/",
+        "sourceUrl": "https://www.redalpine.com/",
+        "readAt": "2026-11-29",
+        "quote": "©2026 - redalpine, all rights reserved"
+      },
+      "kind": {
+        "value": "venture-capital",
+        "sourceUrl": "https://www.redalpine.com/",
+        "readAt": "2026-11-29",
+        "quote": "we're a multi-stage investment advisor with swiss roots and a pan-european approach."
+      },
+      "stages": {
+        "value": ["pre-seed", "seed", "series-a"],
+        "sourceUrl": "https://www.redalpine.com/summitfund",
+        "readAt": "2026-11-29",
+        "quote": "early-stage funds advised by redalpine invest in highly scalable european startups initially at the pre-seed to series A stage"
+      },
+      "sectors": {
+        "value": {
+          "stated": "frontier tech, health, digitization (AI-native applications), fintech, biology, a sustainable future",
+          "tags": ["deep-tech", "health", "ai", "software", "fintech", "climate-energy"]
+        },
+        "sourceUrl": "https://www.redalpine.com/about",
+        "readAt": "2026-11-29",
+        "quote": "we're committed to identifying and empowering GameChangers from the confluence of software and science."
+      },
+      "geography": {
+        "value": {
+          "stated": "startups based in Europe",
+          "regions": ["europe"]
+        },
+        "sourceUrl": "https://www.redalpine.com/contact",
+        "readAt": "2026-11-29",
+        "quote": "if you're an innovative startup, based in europe with global ambitions, we encourage you to reach out"
+      },
+      "hq": {
+        "value": "Zug, Switzerland (first-listed office; also Berlin and London; the site names no headquarters)",
+        "sourceUrl": "https://www.redalpine.com/contact",
+        "readAt": "2026-11-29",
+        "quote": "redalpine venture partners ag zählerweg 4 6300 zug switzerland"
+      },
+      "recentDeals": [
+        {
+          "company": "Enact Intelligence",
+          "round": "pre-seed",
+          "amount": "$30M",
+          "date": "2026-10-29",
+          "role": "participated",
+          "what": "force and touch sensing for robots",
+          "sourceUrl": "https://www.redalpine.com/post/enact-intelligence-giving-robots-a-sense-of-force-and-touch",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "calliora",
+          "round": "pre-seed",
+          "amount": "$6M",
+          "date": "2026-10-15",
+          "role": "co-led",
+          "what": "AI operating layer for hospital economics",
+          "sourceUrl": "https://www.redalpine.com/post/calliora-building-the-ai-operating-layer-for-hospital-economics",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "Arlequin AI",
+          "round": "Series A",
+          "amount": "€28M",
+          "date": "2026-09-10",
+          "role": "co-led",
+          "what": "AI analytics for threats including disinformation campaigns",
+          "sourceUrl": "https://www.redalpine.com/post/arlequin-ai-a-new-ai-architecture-to-tackle-europe-s-most-pressing-threats",
+          "readAt": "2026-11-29"
+        }
+      ],
+      "notSourced": {
+        "checkSize": "No ticket size is published; only the fund size (USD 250 million, redalpine capital VIII).",
+        "pitchUrl": "No pitch form. The contact page asks founders to reach out through mutual connections or at events (https://www.redalpine.com/contact)."
+      }
+    },
+    {
+      "id": "verve-ventures",
+      "name": "Verve Ventures",
+      "website": {
+        "value": "https://www.verve.vc/",
+        "sourceUrl": "https://www.verve.vc/",
+        "readAt": "2026-11-29",
+        "quote": "© 2026 Verve Capital Partners AG, Uetlibergstrasse 132, 8045 Zürich, Switzerland"
+      },
+      "kind": {
+        "value": "venture-capital",
+        "sourceUrl": "https://www.verve.vc/media/",
+        "readAt": "2026-11-29",
+        "quote": "Verve Ventures is a network and technology-driven venture capital firm based in Switzerland."
+      },
+      "stages": {
+        "value": ["pre-seed", "seed"],
+        "sourceUrl": "https://www.verve.vc/",
+        "readAt": "2026-11-29",
+        "quote": "Pre-Seed & Seed Stages"
+      },
+      "sectors": {
+        "value": {
+          "stated": "deep tech: Resilience in Energy & Resources, Future of Computing, Frontiers in Health & Bio",
+          "tags": ["deep-tech", "climate-energy", "health"]
+        },
+        "sourceUrl": "https://www.verve.vc/",
+        "readAt": "2026-11-29",
+        "quote": "Our Investment Topics Resilience in Energy & Resources ... Future of Computing ... Frontiers in Health & Bio"
+      },
+      "checkSize": {
+        "value": {
+          "currency": "EUR",
+          "min": 1000000,
+          "max": 5000000
+        },
+        "sourceUrl": "https://www.verve.vc/",
+        "readAt": "2026-11-29",
+        "quote": "EUR 1-5M Initial ticket size"
+      },
+      "geography": {
+        "value": {
+          "stated": "European founders",
+          "regions": ["europe"]
+        },
+        "sourceUrl": "https://www.verve.vc/",
+        "readAt": "2026-11-29",
+        "quote": "European founders Geography"
+      },
+      "hq": {
+        "value": "Zürich, Switzerland",
+        "sourceUrl": "https://www.verve.vc/media/",
+        "readAt": "2026-11-29",
+        "quote": "Verve Capital Partners AG Uetlibergstrasse 132 8045 Zürich"
+      },
+      "recentDeals": [
+        {
+          "company": "Aylight",
+          "round": "pre-seed",
+          "amount": "€4.5M",
+          "date": "2026-07-06",
+          "role": "participated",
+          "what": "optical interconnects for data centres",
+          "sourceUrl": "https://tech.eu/2026/07/06/aylight-closes-eur45m-pre-seed-round-to-advance-optical-interconnect-technology/",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "Encosa",
+          "date": "2026-06-01",
+          "what": "battery-based energy flexibility",
+          "sourceUrl": "https://www.verve.vc/blog/encosa-redefines-energy-flexibility-through-battery-power/",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "Groove Quantum",
+          "date": "2026-04-30",
+          "what": "quantum computing on standard chip manufacturing",
+          "sourceUrl": "https://www.verve.vc/blog/groove-quantum-germanium-scalable-quantum-computing/",
+          "readAt": "2026-11-29"
+        }
+      ],
+      "notSourced": {
+        "pitchUrl": "No page for startups to pitch was found; the only application link on the site is for people who want to become investors."
+      }
+    },
+    {
+      "id": "bessemer-venture-partners",
+      "name": "Bessemer Venture Partners",
+      "website": {
+        "value": "https://www.bvp.com/",
+        "sourceUrl": "https://www.bvp.com/",
+        "readAt": "2026-11-29",
+        "quote": "We exist to back audacious founders through dedicated early and growth practices."
+      },
+      "kind": {
+        "value": "venture-capital",
+        "sourceUrl": "https://www.bvp.com/about",
+        "readAt": "2026-11-29",
+        "quote": "formally spins out into an independent venture firm: Bessemer Venture Partners."
+      },
+      "stages": {
+        "value": ["seed", "series-a", "growth"],
+        "sourceUrl": "https://www.bvp.com/",
+        "readAt": "2026-11-29",
+        "quote": "With two dedicated practices, seed/early and growth, we're ready to meet you exactly where you are."
+      },
+      "sectors": {
+        "value": {
+          "stated": "Vertical, Crypto, Fintech, Deep Tech & Defense, Enterprise, Consumer, Biotech, Developer; AI, Infrastructure, Marketplaces, Physical AI & Robotics, Healthcare, Data & Cloud, Cybersecurity",
+          "tags": ["ai", "software", "fintech", "deep-tech", "consumer", "health", "security"]
+        },
+        "sourceUrl": "https://www.bvp.com/",
+        "readAt": "2026-11-29",
+        "quote": "Where we invest. Every sector we back starts with a Roadmap"
+      },
+      "geography": {
+        "value": {
+          "stated": "wherever great companies are being built",
+          "regions": ["global"]
+        },
+        "sourceUrl": "https://www.bvp.com/about",
+        "readAt": "2026-11-29",
+        "quote": "Global reach, local conviction. We invest wherever great companies are being built."
+      },
+      "recentDeals": [
+        {
+          "company": "Twin1",
+          "round": "seed",
+          "amount": "$20 million",
+          "date": "2026-08-20",
+          "role": "co-led",
+          "what": "digital AI twins for professionals",
+          "sourceUrl": "https://twin1.ai/news/twin1-ai-raises-20-million-seed-round",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "Wonderful",
+          "round": "Series C",
+          "amount": "$550M",
+          "date": "2026-09-02",
+          "role": "participated",
+          "what": "enterprise AI agents",
+          "sourceUrl": "https://www.bvp.com/news/the-trailblazer-in-enterprise-ai-wonderful-s-usd550m-series-c",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "fal",
+          "round": "Series B",
+          "amount": "$49M",
+          "date": "2025-02-12",
+          "role": "participated",
+          "what": "generative media platform for developers",
+          "sourceUrl": "https://www.bvp.com/news/fal-is-powering-the-generative-media-transformation",
+          "readAt": "2026-11-29"
+        }
+      ],
+      "notSourced": {
+        "checkSize": "No ticket size is published; only fund sizes.",
+        "hq": "The site lists eight offices and names no headquarters.",
+        "pitchUrl": "No pitch or submission page is linked from the homepage or the about page."
+      }
+    },
+    {
+      "id": "tribeca-venture-partners",
+      "name": "Tribeca Venture Partners",
+      "website": {
+        "value": "https://tribecavp.com/",
+        "sourceUrl": "https://tribecavp.com/",
+        "readAt": "2026-11-29",
+        "quote": "Since 2011, we've backed founders building essential technology businesses from early stage through growth."
+      },
+      "kind": {
+        "value": "venture-capital",
+        "sourceUrl": "https://tribecavp.com/approach/",
+        "readAt": "2026-11-29",
+        "quote": "Tribeca Venture Partners is a New York-based venture capital firm founded in 2011."
+      },
+      "stages": {
+        "value": ["seed", "series-a", "series-b", "growth"],
+        "sourceUrl": "https://tribecavp.com/approach/",
+        "readAt": "2026-11-29",
+        "quote": "Stage: Early stage through growth. We lead or co-lead early investments and selectively back growth-stage businesses."
+      },
+      "sectors": {
+        "value": {
+          "stated": "enterprise software, AI, fintech, healthcare, commerce, logistics and other markets",
+          "tags": ["software", "ai", "fintech", "health", "consumer"]
+        },
+        "sourceUrl": "https://tribecavp.com/approach/",
+        "readAt": "2026-11-29",
+        "quote": "We invest across enterprise software, AI, fintech, healthcare, commerce, logistics and other markets"
+      },
+      "geography": {
+        "value": {
+          "stated": "Traditionally New York and primarily the U.S.",
+          "regions": ["north-america"]
+        },
+        "sourceUrl": "https://tribecavp.com/approach/",
+        "readAt": "2026-11-29",
+        "quote": "Geography: Traditionally New York and primarily the U.S."
+      },
+      "hq": {
+        "value": "New York, USA",
+        "sourceUrl": "https://tribecavp.com/approach/",
+        "readAt": "2026-11-29",
+        "quote": "Tribeca Venture Partners is a New York-based venture capital firm founded in 2011."
+      },
+      "recentDeals": [
+        {
+          "company": "Twin1",
+          "round": "seed",
+          "amount": "$20 million",
+          "date": "2026-08-20",
+          "role": "co-led",
+          "what": "digital AI twins for professionals",
+          "sourceUrl": "https://twin1.ai/news/twin1-ai-raises-20-million-seed-round",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "CoreStory",
+          "round": "Series A",
+          "amount": "$32 million",
+          "role": "co-led",
+          "what": "agentic AI for modernising legacy software",
+          "sourceUrl": "https://corestory.ai/post/corestory-raises-32-million-series-a-to-modernize-legacy-software-with-agentic-ai",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "Swivel",
+          "round": "Series A",
+          "amount": "$5.8 million",
+          "role": "co-led",
+          "what": "AI ad operations for publishers",
+          "sourceUrl": "https://www.adweek.com/media/pitch-deck-5-8m-adtech-publishers/",
+          "readAt": "2026-11-29"
+        }
+      ],
+      "notSourced": {
+        "checkSize": "The site declines to state one: \"We tailor our investment to the company's stage, financing needs and opportunity.\"",
+        "pitchUrl": "No pitch page or form; the site gives only a general firm inbox, which is not recorded here."
+      }
+    },
+    {
+      "id": "sequoia-capital",
+      "name": "Sequoia Capital",
+      "website": {
+        "value": "https://sequoiacap.com/",
+        "sourceUrl": "https://sequoiacap.com/legal",
+        "readAt": "2026-11-29",
+        "quote": "Thanks for your interest in our Website at sequoiacap.com."
+      },
+      "kind": {
+        "value": "venture-capital",
+        "sourceUrl": "https://sequoiacap.com/legal",
+        "readAt": "2026-11-29",
+        "quote": "Sequoia Capital is one of the world's leading venture capital firms."
+      },
+      "stages": {
+        "value": ["pre-seed", "seed", "series-a", "series-b", "growth"],
+        "sourceUrl": "https://sequoiacap.com/our-ethos",
+        "readAt": "2026-11-29",
+        "quote": "We partner early—sometimes when a company is no more than an idea."
+      },
+      "recentDeals": [
+        {
+          "company": "Delphi",
+          "round": "Series A",
+          "amount": "$16M (amount from Delphi's own headline)",
+          "date": "2025-06-24",
+          "role": "led",
+          "what": "\"digital minds\": AI versions of real people",
+          "sourceUrl": "https://sequoiacap.com/article/partnering-with-delphi-meet-your-heroes",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "Sable",
+          "round": "Series A",
+          "date": "2026-07-16",
+          "role": "co-led",
+          "what": "infrastructure to manage AI employees",
+          "sourceUrl": "https://sequoiacap.com/article/partnering-with-sable-closing-the-diffusion-gap",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "Standard Intelligence",
+          "round": "Series A",
+          "date": "2026-04-30",
+          "role": "co-led",
+          "what": "general intelligence trained in pixel space",
+          "sourceUrl": "https://sequoiacap.com/article/standard-intelligence-training-general-intelligence-in-pixel-space",
+          "readAt": "2026-11-29"
+        }
+      ],
+      "notSourced": {
+        "sectors": "The site states no list of sectors.",
+        "checkSize": "Not stated on the site.",
+        "geography": "The site does not say where it invests.",
+        "hq": "No address or headquarters is given on the pages read.",
+        "pitchUrl": "No pitch or contact page is linked from the navigation or footer."
+      }
+    },
+    {
+      "id": "iona-star",
+      "name": "IONA STAR",
+      "website": {
+        "value": "https://www.ionastar.com/",
+        "sourceUrl": "https://tech.eu/2026/09/15/originalvoices-raises-ps1m-pre-seed-round-led-by-iona-star/",
+        "readAt": "2026-11-29",
+        "quote": "has raised £1 million in a pre-seed funding round led by venture capital firm Iona Star"
+      },
+      "kind": {
+        "value": "venture-capital",
+        "sourceUrl": "https://www.ionastar.com/",
+        "readAt": "2026-11-29",
+        "quote": "IONA STAR is an operator-managed venture capital fund dedicated to accelerating technology innovation with artificial intelligence and data."
+      },
+      "stages": {
+        "value": ["pre-seed", "seed", "series-a"],
+        "sourceUrl": "https://www.ionastar.com/approach",
+        "readAt": "2026-11-29",
+        "quote": "We invest at pre-seed through Series A, where our domain expertise creates the greatest information advantage"
+      },
+      "sectors": {
+        "value": {
+          "stated": "AI and data: data pipelines, inference systems, payment rails, intelligence platforms; \"We are also sector agnostic.\"",
+          "tags": ["ai", "software", "agnostic"]
+        },
+        "sourceUrl": "https://www.ionastar.com/news/hello-world-about-iona-star-and-our-investment-thesis",
+        "readAt": "2026-11-29",
+        "quote": "artificial intelligence and machine learning tools, distributed ledgers, and tokenization. We are also sector agnostic."
+      },
+      "geography": {
+        "value": {
+          "stated": "globally; portfolio in Europe, North America and Asia",
+          "regions": ["global"]
+        },
+        "sourceUrl": "https://www.ionastar.com/news/iona-first-close",
+        "readAt": "2026-11-29",
+        "quote": "setting a robust foundation for investments that will be made globally"
+      },
+      "hq": {
+        "value": "Belfast and London, United Kingdom (two offices; no headquarters named)",
+        "sourceUrl": "https://www.ionastar.com/privacy-policy",
+        "readAt": "2026-11-29",
+        "quote": "The Company operates from two offices"
+      },
+      "recentDeals": [
+        {
+          "company": "OriginalVoices",
+          "round": "pre-seed",
+          "amount": "£1 million",
+          "date": "2026-09-15",
+          "role": "led",
+          "what": "digital twins of individuals, owned and trained by the people they represent",
+          "sourceUrl": "https://tech.eu/2026/09/15/originalvoices-raises-ps1m-pre-seed-round-led-by-iona-star/",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "BXNK",
+          "date": "2026-06-23",
+          "sourceUrl": "https://www.ionastar.com/news/why-iona-star-invested-in-bxnk-infrastructure-bet",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "CUBIG",
+          "round": "Series A",
+          "date": "2025-09-03",
+          "role": "co-led",
+          "sourceUrl": "https://www.ionastar.com/news/quenching-ai-thirst-for-data-investment-in-cubig",
+          "readAt": "2026-11-29"
+        }
+      ],
+      "notSourced": {
+        "checkSize": "No per-deal ticket size is published.",
+        "pitchUrl": "No dedicated page; the site has a contact form behind a \"Get In Touch\" button."
+      }
+    },
+    {
+      "id": "mayfield",
+      "name": "Mayfield",
+      "website": {
+        "value": "https://www.mayfield.com/",
+        "sourceUrl": "https://www.mayfield.com/mayfield-terms-of-use/",
+        "readAt": "2026-11-29",
+        "quote": "Our Websites are maintained and operated by Mayfield Fund, L.L.C."
+      },
+      "kind": {
+        "value": "venture-capital",
+        "sourceUrl": "https://www.mayfield.com/feel-our-ethos/",
+        "readAt": "2026-11-29",
+        "quote": "We're an early-stage venture firm investing $3 billion in AI companies, with 70% of investments at inception."
+      },
+      "stages": {
+        "value": ["pre-seed", "seed", "series-a", "series-b"],
+        "sourceUrl": "https://www.mayfield.com/feel-our-ethos/",
+        "readAt": "2026-11-29",
+        "quote": "we've been the first institutional investor for founders, from their first idea to Series B, and beyond"
+      },
+      "sectors": {
+        "value": {
+          "stated": "AI companies",
+          "tags": ["ai"]
+        },
+        "sourceUrl": "https://www.mayfield.com/",
+        "readAt": "2026-11-29",
+        "quote": "We're the first institutional investor for early-stage AI founders. 70% of our investments begin at inception."
+      },
+      "hq": {
+        "value": "Menlo Park, California, USA (mailing address in the terms of use)",
+        "sourceUrl": "https://www.mayfield.com/mayfield-terms-of-use/",
+        "readAt": "2026-11-29",
+        "quote": "Mayfield Fund, L.L.C. 2484 Sand Hill Road, Menlo Park, California 94025."
+      },
+      "recentDeals": [
+        {
+          "company": "Uare.ai",
+          "round": "seed",
+          "amount": "$10.3 million",
+          "date": "2025-11-11",
+          "role": "co-led",
+          "what": "personal AI that sounds like its owner",
+          "sourceUrl": "https://techcrunch.com/2025/11/11/immortality-startup-eternos-pivots-to-a-personal-ai-that-sounds-like-you/",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "Hang Ten Systems",
+          "round": "seed",
+          "amount": "$32 million",
+          "date": "2026-06",
+          "role": "led",
+          "what": "enterprise software for AI agents",
+          "sourceUrl": "https://www.mayfield.com/rebuilding-enterprise-software-for-the-agentic-era-hang-ten-systems/",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "Bespoke Labs",
+          "round": "seed and Series A",
+          "amount": "$40M",
+          "date": "2026-07",
+          "what": "infrastructure for AI agents",
+          "sourceUrl": "https://www.mayfield.com/backing-bespoke-labs-building-the-infrastructure-for-ai-agents/",
+          "readAt": "2026-11-29"
+        }
+      ],
+      "notSourced": {
+        "checkSize": "Not stated on the site.",
+        "geography": "The site does not say where it invests.",
+        "pitchUrl": "No pitch or contact page is linked; the only call to action is a newsletter."
+      }
+    },
+    {
+      "id": "boldstart-ventures",
+      "name": "boldstart ventures",
+      "website": {
+        "value": "https://boldstart.vc/",
+        "sourceUrl": "https://boldstart.vc/",
+        "readAt": "2026-11-29",
+        "quote": "© 2026 boldstart ventures"
+      },
+      "kind": {
+        "value": "venture-capital",
+        "sourceUrl": "https://boldstart.vc/",
+        "readAt": "2026-11-29",
+        "quote": "First checks for technical founders since 2010."
+      },
+      "stages": {
+        "value": ["pre-seed", "seed"],
+        "sourceUrl": "https://boldstart.vc/what-we-dont-do/",
+        "readAt": "2026-11-29",
+        "quote": "Since we only invest at inception, we'll never give you a soft no, like \"stay in touch for the next round.\""
+      },
+      "sectors": {
+        "value": {
+          "stated": "Cybersecurity, AI Infra, Physical AI, Agents, Weird",
+          "tags": ["security", "ai", "deep-tech"]
+        },
+        "sourceUrl": "https://boldstart.vc/",
+        "readAt": "2026-11-29"
+      },
+      "checkSize": {
+        "value": {
+          "currency": "USD",
+          "min": 500000,
+          "max": 15000000
+        },
+        "sourceUrl": "https://boldstart.vc/",
+        "readAt": "2026-11-29",
+        "quote": "move quickly to write your first check, from $500K to $15M, so you can get building"
+      },
+      "hq": {
+        "value": "Miami, Florida, USA",
+        "sourceUrl": "https://boldstart.vc/contact-us/",
+        "readAt": "2026-11-29",
+        "quote": "Miami headquarters 3350 Virginia St., Suite 262 Miami, FL 33133"
+      },
+      "pitchUrl": {
+        "value": "https://boldstart.vc/contact-us/",
+        "sourceUrl": "https://boldstart.vc/contact-us/",
+        "readAt": "2026-11-29",
+        "quote": "Have an idea you can't stop thinking about? We'd love to hear it."
+      },
+      "recentDeals": [
+        {
+          "company": "Uare.ai",
+          "round": "Inception round",
+          "amount": "$10.3M",
+          "date": "2025-11-11",
+          "role": "co-led",
+          "what": "a digital twin with the owner's voice, memories and way of thinking",
+          "sourceUrl": "https://boldstart.vc/companies/uare-ai/",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "Keycard",
+          "round": "inception",
+          "amount": "$8M",
+          "date": "2025-10-21",
+          "role": "co-led",
+          "what": "identity for AI agents",
+          "sourceUrl": "https://boldstart.vc/companies/keycard/",
+          "readAt": "2026-11-29"
+        },
+        {
+          "company": "Agentuity",
+          "round": "Inception round",
+          "amount": "$4M",
+          "date": "2025-01-27",
+          "role": "led",
+          "what": "cloud infrastructure for AI agents",
+          "sourceUrl": "https://boldstart.vc/companies/agentuity-cloud-infra-rebuilt-for-agents/",
+          "readAt": "2026-11-29"
+        }
+      ],
+      "notSourced": {
+        "geography": "The site says where its partners are based, not where it invests."
+      }
+    }
+  ],
+  "dropped": []
+}

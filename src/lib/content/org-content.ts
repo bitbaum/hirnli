@@ -54,6 +54,8 @@ export const CONTENT_KEYS = [
   'schwerpunkte',
   'themes',
   'gesuch-templates',
+  // What the organisation is raising from investors. See docs/FUNDERS.md.
+  'raise-profile',
 ] as const;
 
 export type ContentKey = (typeof CONTENT_KEYS)[number];

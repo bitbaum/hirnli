@@ -1,0 +1,38 @@
+{
+  "summary": "BiasLens ist ein quelloffenes Werkzeug, das zeigt, wie ein Nachrichtenartikel argumentiert: wer zu Wort kommt, worauf jede Behauptung beruht und was fehlt. Zu Personen und Medien gibt es Profile, und gekennzeichnete KI-Simulationen schreiben eine Antwort in ihrer Stimme.",
+  "sectors": ["ai", "software", "media", "education"],
+  "built": [
+    {
+      "text": "Artikelanalyse aus Link, PDF oder Text, in Englisch, Deutsch, Schweizerdeutsch und Französisch; jede zitierte Stelle wird im Text gesucht und sonst verworfen",
+      "url": "https://github.com/bitbaum/biaslens"
+    },
+    {
+      "text": "Profile von Autorinnen, zitierten Personen und Medien aus Wikidata und Wikipedia, jede Angabe mit Quelle",
+      "url": "https://github.com/bitbaum/biaslens"
+    },
+    {
+      "text": "Gekennzeichnete KI-Simulationen in der Stimme einer Person; jede Position ist nach Herkunft markiert (aus dem Artikel, aus dem Werk, angenommen)",
+      "url": "https://github.com/bitbaum/biaslens/blob/main/docs/plans/2026-11-voices.md"
+    },
+    {
+      "text": "Öffentliche Methode und öffentliche Nutzungszahlen pro Tag",
+      "url": "https://biaslens.orangecat.ch/numbers"
+    },
+    {
+      "text": "Quellcode unter MIT-Lizenz",
+      "url": "https://github.com/bitbaum/biaslens"
+    }
+  ],
+  "notYet": [
+    "Ein Profil als die echte Person übernehmen (geplant, nicht gebaut)",
+    "Bezahltes Angebot und Preis (geplant, nicht gebaut); bisher kein Umsatz",
+    "Messung der Stimmqualität (Evaluation geplant, nicht gebaut)",
+    "Unabhängige Überprüfung von Fakten: BiasLens ist kein Faktencheck"
+  ],
+  "notStated": {
+    "stage": "Vom Inhaber nicht festgelegt.",
+    "region": "Kein Sitz belegt; es gibt keinen Rechtsträger.",
+    "amount": "Vom Inhaber nicht festgelegt.",
+    "legalEntity": "Es gibt keine Gesellschaft, die Anteile ausgeben könnte (fleet registers/org.json: unregistered, gelesen 2026-11-29)."
+  }
+}

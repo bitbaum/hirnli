@@ -47,3 +47,5 @@ theme-audit-report.json
 # Claude Code runtime files
 .claude/scheduled_tasks.lock
 browser-smoke-artifacts/
+research/zefix-register-*.json
+research/org-screen/*.json

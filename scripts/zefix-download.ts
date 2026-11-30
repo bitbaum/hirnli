@@ -5,7 +5,8 @@
  * Uses the LINDAS SPARQL endpoint to bulk-query all foundations (legal form 0110)
  * from the Zefix linked data. Much faster than REST API pagination.
  *
- * Saves result as research/zefix-register-YYYY-MM-DD.json.
+ * Saves result as research/zefix-register-YYYY-MM-DD.json, each entry with its
+ * registered purpose text where the register publishes one.
  *
  * Usage:
  *   npx tsx scripts/zefix-download.ts [--dry-run] [--limit N]
@@ -29,6 +30,12 @@ interface ZefixEntry {
   city: string;
   status: string;
   cantonalExcerptWeb: string;
+  /**
+   * The registered purpose (Zweck), as the commercial register publishes it.
+   * Absent when the register entry carries none. Needed by the keyword screen
+   * (`scripts/org-screen.ts`), which reads this file instead of the database.
+   */
+  purpose?: string;
 }
 
 interface ZefixRegister {
@@ -83,7 +90,7 @@ async function sparqlQuery(query: string): Promise<Record<string, { value: strin
 async function downloadBatch(offset: number, limit: number): Promise<ZefixEntry[]> {
   const query = `
     PREFIX schema: <http://schema.org/>
-    SELECT DISTINCT ?name ?uid ?city WHERE {
+    SELECT ?name ?uid (SAMPLE(?cityRaw) AS ?city) (SAMPLE(?purposeRaw) AS ?purpose) WHERE {
       GRAPH <https://lindas.admin.ch/foj/zefix> {
         ?s a schema:Organization ;
            schema:additionalType <${LEGAL_FORM_STIFTUNG}> ;
@@ -93,11 +100,13 @@ async function downloadBatch(offset: number, limit: number): Promise<ZefixEntry[
         BIND(REPLACE(STR(?uidNode), "^.*/UID/", "") AS ?uid)
         OPTIONAL {
           ?s schema:address ?addr .
-          ?addr schema:addressLocality ?city .
+          ?addr schema:addressLocality ?cityRaw .
         }
+        OPTIONAL { ?s schema:description ?purposeRaw . }
       }
     }
-    ORDER BY ?name
+    GROUP BY ?name ?uid
+    ORDER BY ?name ?uid
     OFFSET ${offset}
     LIMIT ${limit}
   `;
@@ -110,6 +119,7 @@ async function downloadBatch(offset: number, limit: number): Promise<ZefixEntry[
     city: b.city?.value || '',
     status: 'EXISTIEREND', // SPARQL returns current/active entries
     cantonalExcerptWeb: b.uid?.value ? buildCantonalUrl(b.uid.value) : '',
+    ...(b.purpose?.value ? { purpose: b.purpose.value } : {}),
   }));
 }
 
