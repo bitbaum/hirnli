@@ -45,6 +45,7 @@
     "@bitbaum/chartkit": "^0.8.0",
     "@bitbaum/chatkit": "^0.45.0",
     "@bitbaum/design-tokens": "^1.7.1",
+    "@bitbaum/limitkit": "^0.2.2",
     "@bitbaum/mail-kit": "^0.4.0",
     "@bitbaum/sitekit": "^0.8.0",
     "@bitbaum/whenkit": "^0.3.3",

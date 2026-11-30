@@ -5,10 +5,12 @@ import { FIT_CONFIG } from '@/lib/config/foundations';
 import { getFitLevel } from '@/lib/domain/foundation-helpers';
 
 interface SimilarFoundationsProps {
+  /** `/o/<slug>`: the workspace these links stay in. */
+  base: string;
   similar: SimilarFoundation[];
 }
 
-export default function SimilarFoundations({ similar }: SimilarFoundationsProps) {
+export default function SimilarFoundations({ similar, base }: SimilarFoundationsProps) {
   if (similar.length === 0) return null;
 
   return (
@@ -20,7 +22,7 @@ export default function SimilarFoundations({ similar }: SimilarFoundationsProps)
           return (
             <Link
               key={f.slug}
-              href={`/fundraising/stiftungen/${f.slug}`}
+              href={`${base}/fundraising/stiftungen/${f.slug}`}
               className="block rounded-lg border border-border-default p-3 transition-colors hover:border-primary/30 hover:no-underline"
             >
               <div className="flex items-center justify-between">

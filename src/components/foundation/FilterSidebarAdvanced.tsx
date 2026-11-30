@@ -8,6 +8,7 @@ import { DEFAULT_FILTERS } from '@/lib/domain/foundation-filter';
 import type { QualityTier } from '@/lib/schemas/foundation';
 import type { FilterChip } from '@/lib/types/filter';
 import { FORM_CHECKBOX_LABEL_MUTED_CLASS } from '@/lib/utils/form-classes';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 interface FilterSidebarAdvancedProps {
   filters: FoundationFilters;
@@ -36,6 +37,7 @@ export default function FilterSidebarAdvanced({
   toggleHideNetworks,
   setMinTier,
 }: FilterSidebarAdvancedProps) {
+  const wp = useWorkspacePath();
   const isTopPriority =
     filters.priorityLevels.length === 2 &&
     filters.priorityLevels.includes(1) &&
@@ -121,7 +123,7 @@ export default function FilterSidebarAdvanced({
         <TierFilter activeTier={filters.minTier} tierCounts={tierCounts} onSelect={setMinTier} />
 
         <a
-          href="/fundraising/scoring-methodik"
+          href={wp('/fundraising/scoring-methodik')}
           className="block text-sm text-text-muted hover:text-primary"
         >
           Scoring-Methodik verstehen →

@@ -7,7 +7,7 @@
 
 import { loadFinancialData } from '@/lib/data/financial';
 import { FINANCIAL_YEAR_START, FINANCIAL_YEAR_END } from '@/lib/config/financial-constants';
-import { REVENUE_HISTORY } from '@/app/(tenant)/fundraising/data';
+import { REVENUE_HISTORY } from '@/app/o/[slug]/fundraising/data';
 import { arrayToCSV } from '@/lib/utils/csv';
 
 // ---------------------------------------------------------------------------

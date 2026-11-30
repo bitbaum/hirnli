@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/Button';
 import { formatCHF } from '@/lib/utils/format';
 import type { ApplicationWithFoundation } from '@/lib/db/schema';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 interface BoardHeaderStatsProps {
   applications: ApplicationWithFoundation[];
@@ -10,6 +11,7 @@ interface BoardHeaderStatsProps {
 }
 
 export default function BoardHeaderStats({ applications, onRefresh }: BoardHeaderStatsProps) {
+  const wp = useWorkspacePath();
   const totalRequested = applications.reduce(
     (sum, { application }) => sum + (application.requestedAmount || 0),
     0,
@@ -55,7 +57,7 @@ export default function BoardHeaderStats({ applications, onRefresh }: BoardHeade
         <div />
       )}
       <div className="flex gap-2 shrink-0">
-        <Button href="/fundraising/stiftungen?pl=1,2">+ Gesuch hinzufügen</Button>
+        <Button href={wp('/fundraising/stiftungen?pl=1,2')}>+ Gesuch hinzufügen</Button>
         <Button variant="secondary" onClick={onRefresh}>
           ↺
         </Button>

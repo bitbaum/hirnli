@@ -8,7 +8,7 @@ import { formatCHF, formatPercent, formatMonthShort } from '@/lib/utils/format';
 import { NumberSources, metricToInspectorData } from '@/lib/config/metrics';
 import { REVENUE_CATEGORIES } from '../data';
 import { InsightCard, YearComparison, MonthlyBreakdownTable } from '../components';
-import type { InspectorHandle } from '@/app/(tenant)/fundraising/sections/Inspectable';
+import type { InspectorHandle } from '@/app/o/[slug]/fundraising/sections/Inspectable';
 import type { useFinancialData } from '@/hooks/useFinancialData';
 
 type FinancialData = ReturnType<typeof useFinancialData>;

@@ -1,5 +1,6 @@
 import type { ActivityLogEntryJSON } from '@/lib/db/schema';
 import { apiFetch, type BaseApiResponse } from './client-fetch';
+import { workspaceApiBase } from '@/lib/tenant/workspace-path';
 
 export type ActivityLogApiResponse = BaseApiResponse<ActivityLogEntryJSON[]>;
 
@@ -13,5 +14,5 @@ export function getActivityLog(
     entityType,
     limit: String(limit),
   });
-  return apiFetch<ActivityLogEntryJSON[]>(`/api/activity-log?${params}`);
+  return apiFetch<ActivityLogEntryJSON[]>(`${workspaceApiBase()}/api/activity-log?${params}`);
 }

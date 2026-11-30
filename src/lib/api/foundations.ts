@@ -3,6 +3,7 @@
  */
 
 import { apiFetch, type BaseApiResponse } from './client-fetch';
+import { workspaceApiBase } from '@/lib/tenant/workspace-path';
 
 export async function patchFoundationResearch(
   id: string,
@@ -17,7 +18,7 @@ export async function patchFoundationResearch(
     pastGrantees?: string[];
   },
 ): Promise<BaseApiResponse> {
-  return apiFetch(`/api/foundations/${id}`, {
+  return apiFetch(`${workspaceApiBase()}/api/foundations/${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ configData: fields }),

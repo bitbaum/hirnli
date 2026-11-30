@@ -19,6 +19,7 @@ import { formatCHF, formatDateCH } from '@/lib/utils/format';
 import { MS_PER_DAY, DEADLINE_CRITICAL_DAYS, DEADLINE_WARNING_DAYS } from '@/lib/utils/time';
 import { NET_ERR_DELETE } from '@/lib/utils/errors';
 import type { Application, FoundationRowWithAssessment } from '@/lib/db/schema';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 interface ApplicationCardProps {
   application: Application;
@@ -33,6 +34,7 @@ export function ApplicationCard({
   onDeleted,
   onUpdated,
 }: ApplicationCardProps) {
+  const wp = useWorkspacePath();
   const [showEdit, setShowEdit] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -97,7 +99,7 @@ export function ApplicationCard({
 
           {/* Foundation name */}
           <Link
-            href={`/fundraising/applications/${application.id}`}
+            href={wp(`/fundraising/applications/${application.id}`)}
             className="min-w-0 flex-1"
             onClick={(e) => e.stopPropagation()}
           >
@@ -209,7 +211,7 @@ export function ApplicationCard({
             application.status !== 'onhold' && (
               <div className="mt-2 border-t border-border-default pt-2">
                 <Link
-                  href={`/fundraising/stiftungen/${foundation.id}/gesuch`}
+                  href={wp(`/fundraising/stiftungen/${foundation.id}/gesuch`)}
                   className="text-xs text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
                   onClick={(e) => e.stopPropagation()}
                 >

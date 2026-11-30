@@ -59,8 +59,8 @@ Afterwards verify the public URL: `curl -sI https://revamp-info.orangecat.ch`.
 | `DATABASE_URL` | Own `hirnli` Postgres (localhost) |
 | `BETTER_AUTH_SECRET` | Signs Better-Auth sessions. Required in production — the server refuses to sign sessions without it. |
 | `BETTER_AUTH_URL` | Better-Auth base URL behind the reverse proxy |
-| `INTERNAL_PASSWORD` | HTTP Basic Auth for `/fundraising/**` + internal APIs when set. |
-| `INTERNAL_AUTH` | `off` = everything public (explicit demo-phase choice, currently active). If neither this nor `INTERNAL_PASSWORD` is set, production fails closed (503 on internal routes). |
+| `OWNER_EMAILS` | The owner mailbox, the same name Heidi uses. A signed-in account asks on its account page; a one-hour link is mailed there; opening it makes that account the platform's admin and the owner of every organisation that has no member (`src/lib/auth/platform-owner.ts`). Needs mail to be configured. Unset: use `scripts/set-operator.ts` and `scripts/grant-org-membership.ts`. |
+| `INTERNAL_PASSWORD`, `INTERNAL_AUTH` | Removed 2026-11-30, no longer read. The tools and data routes are for members of the organisation; delete both from the server environment. |
 | `SHARE_SECRET` | HMAC key for public `/gesuch/share/[token]` pages. Rotating it invalidates every previously sent share link. |
 | `CRON_SECRET` | Bearer token the appcron timers send to `/api/cron/*` |
 | `GROQ_API_KEY` | LLM rewrite endpoint (`/api/ai/gesuch-section`) |

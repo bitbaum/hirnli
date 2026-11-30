@@ -7,7 +7,8 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         disallow: [
           '/gesuch/share/', // Share pages: sent directly, not discovered via search
-          '/fundraising/', // Internal pipeline tools
+          '/fundraising/', // Old tool links: they redirect to the workspace
+          '/o/', // The workspace: members only (tools and data routes)
           '/api/', // API routes
         ],
       },

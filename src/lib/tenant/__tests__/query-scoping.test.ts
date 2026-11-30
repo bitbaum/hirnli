@@ -41,14 +41,16 @@ describe('tenant query scoping', () => {
 
   it('resolves the org id per request in the gesuch-overrides routes', () => {
     const routes = [
-      'src/app/api/gesuch-overrides/route.ts',
-      'src/app/api/gesuch-overrides/[slug]/route.ts',
-      'src/app/api/gesuch-overrides/[slug]/variants/route.ts',
+      'src/app/o/[slug]/api/gesuch-overrides/route.ts',
+      'src/app/o/[slug]/api/gesuch-overrides/[foundation]/route.ts',
+      'src/app/o/[slug]/api/gesuch-overrides/[foundation]/variants/route.ts',
     ];
     for (const r of routes) {
       const src = readFileSync(r, 'utf-8');
+      // The organisation comes from the gate, which has checked that the
+      // caller is a member of it (src/lib/auth/require.ts).
       expect(src, `${r} should resolve the org per request`).toMatch(
-        /const ORG_ID = await getCurrentOrgId\(\)/,
+        /const ORG_ID = caller\.tenantOrgId/,
       );
       // Module scope is the trap: evaluated once at import, shared by every
       // request, and therefore by every tenant.

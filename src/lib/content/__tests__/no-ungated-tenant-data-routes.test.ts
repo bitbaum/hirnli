@@ -31,7 +31,7 @@ import { dirname, join, resolve } from 'node:path';
  */
 const OWNED_DATA = [
   '@/lib/data/financial',
-  '@/app/(tenant)/fundraising/data',
+  '@/app/o/[slug]/fundraising/data',
   '@/lib/config/team',
   '@/lib/config/numbers',
 ];
@@ -85,9 +85,12 @@ function reachable(entry: string, seen = new Set<string>()): Set<string> {
 }
 
 function routeFiles(): string[] {
-  return execSync(`find src/app/api -name 'route.ts' -o -name 'route.tsx' || true`, {
-    encoding: 'utf-8',
-  })
+  return execSync(
+    `find src/app/api 'src/app/o/[slug]/api' -name 'route.ts' -o -name 'route.tsx' || true`,
+    {
+      encoding: 'utf-8',
+    },
+  )
     .split('\n')
     .filter(Boolean);
 }

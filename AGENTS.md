@@ -174,7 +174,7 @@ Adding a new foundation requires: **1 DB upsert** (`scripts/foundation-upsert.ts
 **The boundary:** Internal tools are separated from external-facing content.
 
 ```
-PUBLIC (anyone)                          INTERNAL (org team, password)
+PUBLIC (anyone)                          INTERNAL (members of the organisation)
 ───────────────────────────────────      ──────────────────────────────────────
 / (dashboard)                            /fundraising/**
 /finanzen, /wirkung, /methodik, etc.     /api/pdf/**
@@ -189,10 +189,25 @@ PUBLIC (anyone)                          INTERNAL (org team, password)
                                          /api/activity-log/**
 ```
 
-**How auth works:** `src/middleware.ts` checks HTTP Basic Auth on protected routes.
-Set `INTERNAL_PASSWORD` in the server environment. If unset, internal routes are open
-in dev and fail closed (503) in production. The browser handles the prompt.
-Separately, the platform has real accounts on **`@bitbaum/accountkit`** (the fleet's
+**How auth works:** one person signs in once, on the platform's host, and works for
+any number of organisations ([docs/PRODUCT.md](docs/PRODUCT.md)). An organisation's
+tools and data live in its WORKSPACE, `/o/<slug>/…`: the pages under
+`src/app/o/[slug]/`, the data routes under `src/app/o/[slug]/api/`. The organisation is
+the one named in the URL, and the caller must be a signed-in member of it: the
+workspace layout checks every page, and every data handler starts with
+`requireOrgApi` (`src/lib/auth/require.ts`). Writes and model calls are rate-limited
+per person (`@bitbaum/limitkit`). The shared register of funders is changed only by
+the platform's admin (`requireOperator`; the fleet's `admin` role from
+`@bitbaum/accountkit/auth/roles`, first granted through the owner link on the account
+page, `src/lib/auth/platform-owner.ts`); a
+member writes only its own organisation's assessment. A test
+(`src/lib/auth/__tests__/every-data-route-is-gated.test.ts`) refuses a data route
+without the gate, and a data route outside the workspace. An organisation's own host
+serves only its public pages, and only if the organisation is public
+(`org_profiles.visibility`, `scripts/set-visibility.ts`; private is the default).
+The shared password (`INTERNAL_PASSWORD`) and the public mode (`INTERNAL_AUTH=off`)
+were removed on 2026-11-30; the middleware only routes hosts.
+The accounts are on **`@bitbaum/accountkit`** (the fleet's
 account runtime, Better Auth underneath: email+password, passkeys, second factor, a
 sign-in link and password recovery by email, "Weiter mit OrangeCat" with
 `ORANGECAT_OAUTH_*`, the shared sign-in with `SIGNIN_*`) with the organisation plugin
@@ -215,9 +230,8 @@ shared templates. The `GesuchShareView` component enforces this — no toolbar, 
 controls, no internal badges.
 
 **Multi-tenancy implication:** Per-org auth is AccountKit plus Better Auth's organisation plugin (shipped: accounts,
-organisations, memberships — see `src/lib/auth/`). The Basic-Auth gate still covers
-the legacy internal routes until they move behind org membership; the
-internal/external boundary stays the same.
+organisations, memberships — see `src/lib/auth/`), and the tools and data routes are
+behind it. The internal/external boundary stays the same.
 
 ---
 
@@ -853,7 +867,7 @@ for the step-by-step checklist.
 | 14 | `src/app/(tenant)/team/data.ts` | Team members and roles |
 | 15 | `src/app/(tenant)/wie-wir-arbeiten/data.ts` | How we work page data |
 | 16 | `src/app/(tenant)/finanzen/FinanzenClient.tsx` | Financial dashboard |
-| 17 | `src/app/api/pdf/gesuch/[slug]/route.tsx` | Gesuch PDF generation |
+| 17 | `src/app/o/[slug]/api/pdf/gesuch/[foundation]/route.tsx` | Gesuch PDF generation |
 | 18 | `src/lib/pdf/impact-report/index.tsx` | Wirkungsbericht PDF template (2-page) |
 | 19 | `src/lib/pdf/pitch-deck/index.tsx` | Pitch Deck PDF template (8-slide landscape) |
 
@@ -920,9 +934,8 @@ platform host `hirnli.orangecat.ch` + host-routing middleware; Better Auth ident
 `/o/<slug>/`; per-org assessments table; `org_profiles` as tenant-identity SSOT;
 Hirnli's own Postgres database (moved out of the shared revampit DB 2026-09-02).
 
-**Auth in Phase 3:** Better Auth (shipped). The Basic-Auth middleware password still
-gates the legacy internal routes until they move behind org membership — the
-internal/external page boundary stays the same.
+**Auth in Phase 3:** Better Auth (shipped), and the tools and data routes are behind
+organisation membership. The internal/external page boundary stays the same.
 
 ---
 

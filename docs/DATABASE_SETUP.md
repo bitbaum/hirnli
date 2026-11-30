@@ -20,7 +20,6 @@ Create `.env.local` in the project root:
 
 ```env
 DATABASE_URL=postgres://user:pass@host:5432/dbname
-INTERNAL_PASSWORD=...    # optional; HTTP Basic auth for /fundraising/*
 SHARE_SECRET=...         # required for /gesuch/share/[token] HMAC tokens
 ```
 
@@ -28,7 +27,7 @@ SHARE_SECRET=...         # required for /gesuch/share/[token] HMAC tokens
 
 ## Step 2 — Verify connection
 
-Run `pnpm run dev` and load `/fundraising/stiftungen` — foundation pages read
+Run `pnpm run dev`, sign in, and load `/o/<slug>/fundraising/stiftungen` — foundation pages read
 live from the DB through a cached read layer (`src/lib/db/foundations-repo.ts`,
 `unstable_cache`, 1h TTL). If the page loads with foundation cards, the
 connection works. Check the terminal for `[foundations-repo] DB unreachable`
@@ -109,5 +108,6 @@ unexpected DROP statements.
 - `.env.local` is gitignored
 - `DATABASE_URL` includes credentials — keep secret
 - `SHARE_SECRET` controls who can generate /gesuch/share/[token] URLs
-- Internal routes are gated by HTTP Basic Auth (see `src/middleware.ts`);
-  set `INTERNAL_PASSWORD` in the server environment to enforce it in production
+- An organisation's tools and data are in its workspace (`/o/<slug>/…`), for its
+  signed-in members (see `src/lib/auth/require.ts`); grant yourself membership with
+  `scripts/grant-org-membership.ts`

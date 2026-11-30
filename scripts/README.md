@@ -46,6 +46,7 @@ here is operations.
 | `audit-themes.ts` | Audit theme assignments for P1+P2 foundations |
 | `set-confidence.ts` | Set `data_confidence` from research depth (supports `--dry-run`) |
 | `grant-org-membership.ts` | Attach an existing account to one or more organisations (idempotent) |
+| `set-operator.ts` | Make an existing account the platform operator, the only one that may change the shared register (dry run unless `--write`) |
 | `seed-org-content.ts` | Seed `org_profiles`/`org_content`/`org_scoring` rows from the ORG-SPECIFIC TS configs (idempotent upserts) |
 
 ## Library code

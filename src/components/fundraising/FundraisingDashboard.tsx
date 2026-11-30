@@ -19,6 +19,7 @@ import type { ApplicationStatusId } from '@/lib/config/application-statuses';
 import { getApplicationsDashboard } from '@/lib/api/applications';
 import { NET_ERR_LOAD } from '@/lib/utils/errors';
 import { DEADLINE_UPCOMING_DAYS } from '@/lib/utils/time';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 const SUCCESS_RATE_GREEN = 30;
 const SUCCESS_RATE_WARN = 15;
@@ -47,6 +48,7 @@ interface DashboardData {
 }
 
 export function FundraisingDashboard() {
+  const wp = useWorkspacePath();
   const [data, setData] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -99,10 +101,10 @@ export function FundraisingDashboard() {
             Überblick über den Fundraising-Fortschritt.
           </p>
           <div className="flex gap-3">
-            <Button href="/fundraising/stiftungen" size="lg">
+            <Button href={wp('/fundraising/stiftungen')} size="lg">
               Stiftungen durchsuchen →
             </Button>
-            <Button href="/fundraising/applications" variant="secondary" size="lg">
+            <Button href={wp('/fundraising/applications')} variant="secondary" size="lg">
               Pipeline öffnen
             </Button>
           </div>

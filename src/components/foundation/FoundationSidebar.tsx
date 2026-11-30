@@ -16,10 +16,12 @@ import FoundationScoresCard from './FoundationScoresCard';
 import FoundationResearchEditPanel from './FoundationResearchEditPanel';
 
 interface FoundationSidebarProps {
+  /** `/o/<slug>`: the workspace these links stay in. */
+  base: string;
   foundation: Foundation;
 }
 
-export default function FoundationSidebar({ foundation: f }: FoundationSidebarProps) {
+export default function FoundationSidebar({ foundation: f, base }: FoundationSidebarProps) {
   const source = SOURCES[f.source];
   const { tier, fitLevel, trustDisplay, priority } = getFoundationPresentation(f);
   const gesuchReady = hasGesuchPage(f);
@@ -172,11 +174,11 @@ export default function FoundationSidebar({ foundation: f }: FoundationSidebarPr
 
             <div className="space-y-2 border-t border-border-default pt-3">
               <p className="heading-xs-label">Dokumente</p>
-              <Button href={`/fundraising/stiftungen/${f.slug}/gesuch`} fullWidth>
+              <Button href={`${base}/fundraising/stiftungen/${f.slug}/gesuch`} fullWidth>
                 Gesuch öffnen
               </Button>
               <Button
-                href={`/api/pdf/gesuch/${f.slug}`}
+                href={`${base}/api/pdf/gesuch/${f.slug}`}
                 variant="secondary"
                 fullWidth
                 target="_blank"
@@ -184,7 +186,7 @@ export default function FoundationSidebar({ foundation: f }: FoundationSidebarPr
                 PDF ansehen
               </Button>
               <Link
-                href={`/fundraising/stiftungen/${f.slug}/gesuch/dokument`}
+                href={`${base}/fundraising/stiftungen/${f.slug}/gesuch/dokument`}
                 className="block text-center text-sm text-text-muted hover:text-primary hover:underline"
               >
                 HTML-Vorschau

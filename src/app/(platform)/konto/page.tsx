@@ -6,6 +6,8 @@ import { authLabelsFor, isDeliverable, signInMethods } from '@bitbaum/accountkit
 import { HirnliAccount } from '@/components/auth/AccountScreens';
 import { getSession } from '@/lib/auth/access';
 import { mailConfigured } from '@/lib/auth/server';
+import { isPlatformAdmin, maskAddress, ownerMailboxes } from '@/lib/auth/platform-owner';
+import { OwnerLinkCard } from './OwnerLinkCard';
 import { db } from '@/lib/db/client';
 import { account } from '@/lib/db/auth-schema';
 
@@ -40,6 +42,14 @@ export default async function AccountPage() {
         }}
         linked={linked.map((row) => row.provider)}
       />
+      {/* The first admin: one button, a link to the owner mailbox (fleet
+          AGENTS.md, "The back office"). Shown only while this account is not
+          one and the server names a mailbox it can write to. */}
+      {!isPlatformAdmin((user as { role?: string }).role) &&
+      ownerMailboxes().length > 0 &&
+      mailConfigured() ? (
+        <OwnerLinkCard mailbox={ownerMailboxes().map(maskAddress).join(', ')} />
+      ) : null}
     </div>
   );
 }

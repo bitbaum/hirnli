@@ -1,5 +1,6 @@
 import type { FoundationAIContext } from '@/lib/domain/ai-context';
 import { apiFetch, type BaseApiResponse } from './client-fetch';
+import { workspaceApiBase } from '@/lib/tenant/workspace-path';
 
 export type GesuchSectionApiResponse = BaseApiResponse<{ rewritten: string }>;
 
@@ -14,7 +15,7 @@ export interface RewriteSectionParams {
 export function rewriteGesuchSection(
   params: RewriteSectionParams,
 ): Promise<GesuchSectionApiResponse> {
-  return apiFetch<{ rewritten: string }>('/api/ai/gesuch-section', {
+  return apiFetch<{ rewritten: string }>(`${workspaceApiBase()}/api/ai/gesuch-section`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),

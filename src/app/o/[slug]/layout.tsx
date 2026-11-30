@@ -10,7 +10,8 @@
 
 import { redirect } from 'next/navigation';
 import { getOrgAccess, getMyOrganizations, getSession } from '@/lib/auth/access';
-import { currentRequestPath } from '@/lib/tenant/resolve';
+import { currentRequestPath, getTenantBranding, getTenantById } from '@/lib/tenant/resolve';
+import { TenantProvider } from '@/lib/tenant/TenantProvider';
 import { OrgSwitcher } from '@/components/org/OrgSwitcher';
 import { AppMasthead } from '@/components/layout/AppMasthead';
 import { AccountControl } from '@/components/layout/AccountControl';
@@ -38,7 +39,15 @@ export default async function OrgLayout({
   const access = await getOrgAccess(slug);
   if (!access) redirect('/start');
 
-  const orgs = await getMyOrganizations();
+  // The tools read the organisation's identity with `useTenant()`. It is the
+  // organisation in the URL, which the caller has just been shown to belong to.
+  const [orgs, tenant, branding] = await Promise.all([
+    getMyOrganizations(),
+    getTenantById(access.orgSlug),
+    // On a workspace path this reads the branding of the organisation in the
+    // URL (src/lib/tenant/resolve.ts), the same one as `access.orgSlug`.
+    getTenantBranding(),
+  ]);
 
   const base = `o/${access.orgSlug}`;
   return (
@@ -48,6 +57,10 @@ export default async function OrgLayout({
         tagline={access.orgName}
         navItems={[
           { path: base, label: 'Übersicht' },
+          { path: `${base}/fundraising`, label: 'Fundraising' },
+          { path: `${base}/fundraising/stiftungen`, label: 'Stiftungen' },
+          { path: `${base}/fundraising/gesuche`, label: 'Gesuche' },
+          { path: `${base}/fundraising/applications`, label: 'Pipeline' },
           { path: `${base}/inhalte`, label: 'Inhalte' },
           { path: `${base}/mitglieder`, label: 'Mitglieder' },
         ]}
@@ -68,7 +81,9 @@ export default async function OrgLayout({
         }
       />
       <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
-        {children}
+        <TenantProvider tenant={tenant} branding={branding}>
+          {children}
+        </TenantProvider>
       </main>
     </div>
   );

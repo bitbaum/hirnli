@@ -40,12 +40,14 @@ import RequiredFieldsModal from './RequiredFieldsModal';
 import EmptyState from '@/components/ui/EmptyState';
 import { ClosedApplicationsList } from './ClosedApplicationsList';
 import { P1SuggestionStrip } from './P1SuggestionStrip';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 interface Props {
   p1Foundations: Foundation[];
 }
 
 export function ApplicationBoard({ p1Foundations }: Props) {
+  const wp = useWorkspacePath();
   const [applications, setApplications] = useState<ApplicationWithFoundation[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -230,7 +232,7 @@ export function ApplicationBoard({ p1Foundations }: Props) {
         <EmptyState
           title="Noch keine Gesuche"
           description="Wähle eine Stiftung aus der Liste und klicke auf «Gesuch starten», um sie in die Pipeline aufzunehmen."
-          action={{ label: 'Stiftungen durchsuchen →', href: '/fundraising/stiftungen' }}
+          action={{ label: 'Stiftungen durchsuchen →', href: wp('/fundraising/stiftungen') }}
           size="lg"
         />
       ) : (

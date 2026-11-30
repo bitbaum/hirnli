@@ -28,6 +28,7 @@ export default function VorlageDokument({
   bannerTitle,
   bannerNote,
   interaktiveHref,
+  base,
 }: {
   dok: ComposedGesuchDokument;
   bannerTitle: string;
@@ -35,6 +36,8 @@ export default function VorlageDokument({
   bannerNote: ReactNode;
   /** The on-screen version of this same template. */
   interaktiveHref: string;
+  /** `/o/<slug>`: the workspace these links stay in. */
+  base: string;
 }) {
   return (
     <div className="gesuch-dokument mx-auto max-w-3xl">
@@ -44,7 +47,10 @@ export default function VorlageDokument({
           <Link href={interaktiveHref} className="text-primary hover:underline">
             Interaktive Seite
           </Link>
-          <Link href="/fundraising/gesuch-vorlagen" className="text-primary hover:underline">
+          <Link
+            href={`${base}/fundraising/gesuch-vorlagen`}
+            className="text-primary hover:underline"
+          >
             Alle Vorlagen
           </Link>
         </PrintTipBanner>

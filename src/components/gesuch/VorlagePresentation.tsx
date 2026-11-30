@@ -37,6 +37,7 @@ export default function VorlagePresentation({
   heroSubtitle,
   heroDescription,
   dokumentHref,
+  base,
 }: {
   tenant: Tenant;
   gesuch: ComposedGesuch;
@@ -47,6 +48,8 @@ export default function VorlagePresentation({
   heroSubtitle: string;
   heroDescription: string;
   dokumentHref: string;
+  /** `/o/<slug>`: the workspace these links stay in. */
+  base: string;
 }) {
   return (
     <div className="gesuch-page">
@@ -86,7 +89,7 @@ export default function VorlagePresentation({
             Formelles Gesuch-Dokument (PDF)
           </Button>
           <Link
-            href="/fundraising/gesuch-vorlagen"
+            href={`${base}/fundraising/gesuch-vorlagen`}
             className="py-3 text-sm text-primary hover:underline"
           >
             &larr; Alle Vorlagen

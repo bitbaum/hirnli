@@ -57,7 +57,7 @@ const TEMPLATE_MODULES = [
       // are still code-owned and render for no one else.
       'src/lib/domain/budget-calculations.ts',
       'src/components/budget/ScenarioSelector.tsx',
-      'src/app/(tenant)/fundraising/sections/ThreeYearModel.tsx',
+      'src/app/o/[slug]/fundraising/sections/ThreeYearModel.tsx',
     ],
   },
   {

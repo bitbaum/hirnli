@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createApplication, findActiveApplication } from '@/lib/api/applications';
 import { Button } from '@/components/ui/Button';
+import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
 
 interface Props {
   foundationId: string;
@@ -19,6 +20,7 @@ export default function AddToPipelineButton({
   priorityLevel,
   onConflict,
 }: Props) {
+  const wp = useWorkspacePath();
   const [state, setState] = useState<'idle' | 'loading' | 'success' | 'conflict' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
   const [existingId, setExistingId] = useState<string | null>(null);
@@ -72,11 +74,11 @@ export default function AddToPipelineButton({
         <p className="text-sm text-warning-text">{foundationName} ist bereits in der Pipeline.</p>
         <div className="flex flex-col gap-2">
           {existingId && (
-            <Button href={`/fundraising/applications/${existingId}`} fullWidth>
+            <Button href={wp(`/fundraising/applications/${existingId}`)} fullWidth>
               Gesuch öffnen →
             </Button>
           )}
-          <Button href="/fundraising/applications" variant="secondary" fullWidth>
+          <Button href={wp('/fundraising/applications')} variant="secondary" fullWidth>
             Pipeline ansehen
           </Button>
         </div>
@@ -109,10 +111,10 @@ export default function AddToPipelineButton({
           ))}
         </div>
 
-        <Button href={`/fundraising/stiftungen/${foundationId}/gesuch`} fullWidth>
+        <Button href={wp(`/fundraising/stiftungen/${foundationId}/gesuch`)} fullWidth>
           Gesuch schreiben →
         </Button>
-        <Button href="/fundraising/applications" variant="secondary" fullWidth>
+        <Button href={wp('/fundraising/applications')} variant="secondary" fullWidth>
           Pipeline ansehen
         </Button>
       </div>

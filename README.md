@@ -61,7 +61,7 @@ data-integrity rules in [AGENTS.md](./AGENTS.md).
 | CI | `pnpm run verify` (format + lint + umlaut lint + typecheck + tests) + build on every push (GitHub Actions) |
 | Design tokens | All in `globals.css` (`@theme inline`) — zero hex literals in components |
 | Dark mode | Fully wired via `next-themes` + semantic two-tier token system |
-| Security | Accounts via Better Auth; explicit modes for the internal area (Basic Auth / public demo / fail-closed default); HMAC share tokens; security headers on every response |
+| Security | Accounts via Better Auth; tools and data routes for members of the organisation only, rate-limited; HMAC share tokens; security headers on every response |
 | Multi-tenant | Per-request tenant resolution (Host header → `org_domains` row); per-org analysis in `fundraising_foundation_assessments`; tenant identity in `org_profiles` |
 | Deploy | Self-hosted on Hetzner (Caddy + Next.js `standalone` output) — [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) |
 
@@ -93,12 +93,11 @@ pnpm run audit       # live pipeline + Gesuch funnel report
 pnpm run build       # production build (no DB access needed)
 ```
 
-Internal routes (`/fundraising/*`, `/api/*`) support HTTP Basic Auth via
-[`src/middleware.ts`](./src/middleware.ts) — set `INTERNAL_PASSWORD` in the
-server environment, or `INTERNAL_AUTH=off` for a fully public deployment
-(the current demo-phase setting). `/gesuch/share/[token]` is always public,
-with HMAC-SHA256 tokens for sending foundation-specific content to program
-officers.
+An organisation's tools and data are in its workspace, `/o/<slug>/…` on the platform's
+host, for signed-in members of that organisation
+([`src/lib/auth/require.ts`](./src/lib/auth/require.ts), [docs/PRODUCT.md](./docs/PRODUCT.md)).
+One sign-in covers every organisation a person belongs to. An organisation's own host
+serves its public pages only, and only if it is public. There is no shared password.
 
 ---
 
