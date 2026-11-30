@@ -18,7 +18,6 @@ import {
   PLATFORM_CONTACT_EMAIL,
   type PlatformLocale,
 } from '@/lib/config/platform-content';
-import { RoadmapTimeline } from './RoadmapTimeline';
 
 function SectionHeading({ heading, lead }: { heading: string; lead?: string }) {
   return (
@@ -160,13 +159,6 @@ export default function PlatformPageView({
             </Card>
           ))}
         </div>
-      </section>
-
-      {/* Roadmap — the multi-tenant answer */}
-      <section className="mb-14 scroll-mt-24" id="roadmap">
-        <SectionHeading heading={c.roadmap.heading} lead={c.roadmap.lead} />
-        <RoadmapTimeline roadmap={c.roadmap} />
-        <p className="mt-4 text-xs text-text-tertiary">{c.roadmap.disclaimer}</p>
       </section>
 
       {/* Business model */}

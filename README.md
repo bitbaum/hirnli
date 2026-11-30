@@ -148,6 +148,8 @@ rewriting analysis + branding, not re-doing the registry.
 - **[`docs/KNOWLEDGE_ARCHITECTURE.md`](./docs/KNOWLEDGE_ARCHITECTURE.md)** — 3-tier SSOT governance
 - **[`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md)** — self-hosted Hetzner deploy procedure, env, crons, migrations
 - **[`docs/DATABASE_SETUP.md`](./docs/DATABASE_SETUP.md)** — PostgreSQL + Drizzle local-dev setup
+- **[`docs/REWRITE-PLAN.md`](./docs/REWRITE-PLAN.md)** — what a measured audit found, the target shape and the order of the rewrite
+- **[`ROADMAP.md`](./ROADMAP.md)** and **[`CHANGELOG.md`](./CHANGELOG.md)** — the public records; the site renders them at `/roadmap` and `/changelog`
 - **[`public/documents/README.md`](./public/documents/README.md)** — anonymised source document library
 
 ---
