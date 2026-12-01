@@ -1,0 +1,39 @@
+{
+  "summary": "Heidi hilft Erwachsenen, die bereits Deutsch können, das Zürichdeutsch zu verstehen, das um sie herum gesprochen wird: Situation für Situation, für Einzelne und für Organisationen, deren Leute hier leben und arbeiten.",
+  "sectors": ["education", "software", "ai"],
+  "built": [
+    {
+      "text": "Läuft als Beta in sieben Oberflächensprachen: Situationen, Chat, Nachschlageteil, persönlicher Bereich",
+      "url": "https://heidi.orangecat.ch"
+    },
+    {
+      "text": "Ein Regelwerk prüft jede Form darauf, ob sie Zürichdeutsch ist; die Prüfung ist auf der Methodenseite offengelegt",
+      "url": "https://github.com/bitbaum/heidi/blob/main/HEIDI.md"
+    },
+    {
+      "text": "Öffentliche Produktdefinition mit einer Liste dessen, was Heidi nicht behaupten darf",
+      "url": "https://github.com/bitbaum/heidi/blob/main/HEIDI.md"
+    },
+    {
+      "text": "Pässe (bezahlter Zugang für eine Anzahl Tage) sind gebaut; bezahlt wird an Heidis Konto bei OrangeCat",
+      "url": "https://github.com/bitbaum/heidi/blob/main/docs/payments.md"
+    },
+    {
+      "text": "Quellcode unter MIT-Lizenz",
+      "url": "https://github.com/bitbaum/heidi"
+    }
+  ],
+  "notYet": [
+    "Heidi Pro, Teams und Zertifikate pro Situation für Organisationen (Roadmap, nicht gebaut)",
+    "Weitere Dialekte und Französisch (Roadmap, nicht gebaut)",
+    "Das Hörlabor mit vielen Zürcher Stimmen (entworfen, nicht gebaut)",
+    "Die Prüfung aller Sätze durch Zürcherinnen und Zürcher läuft und ist nicht abgeschlossen",
+    "Kein belegter Umsatz und keine veröffentlichten Nutzungs- oder Lernzahlen: hier nicht gelesen, also nicht behauptet"
+  ],
+  "notStated": {
+    "stage": "Vom Inhaber nicht festgelegt.",
+    "region": "Kein Sitz belegt; es gibt keinen Rechtsträger.",
+    "amount": "Vom Inhaber nicht festgelegt.",
+    "legalEntity": "Es gibt keine Gesellschaft, die Anteile ausgeben könnte (fleet registers/org.json: unregistered, gelesen 2026-11-30)."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "basis": "Drafted 2026-11-30 from org-context/heidi/README.md (what is true and built, read from bitbaum/heidi at 19f3218 on 2026-11-30). The no-fit list is a first judgement, not reviewed by the owner.",
+  "about": [
+    "**Was**: Heidi, ein quelloffenes Lernangebot (MIT-Lizenz) für Erwachsene, die bereits Deutsch können und das gesprochene Zürichdeutsch um sie herum nicht verstehen",
+    "**Wie**: Situationen aus dem Alltag (darunter Pflege-Situationen), ein Chat, der Nachrichten in Mundart erklärt, Üben mit Wiederholung; die Oberfläche gibt es in sieben Sprachen",
+    "**Prüfung**: Formen werden gegen ein Regelwerk für Zürichdeutsch geprüft; Zürcherinnen und Zürcher prüfen die Sätze Zeile für Zeile (läuft, nicht abgeschlossen)",
+    "**Stand**: Beta. Gemessen wird das Verstehen einer unbekannten Sprecherin, nicht die Nutzungsdauer; Ergebnisse dazu sind noch nicht veröffentlicht",
+    "**Nicht**: kein Aussprachetraining, keine Aussprachebewertung, kein Sprachzertifikat",
+    "**Rechtsform**: kein Rechtsträger (noch kein Verein, keine Stiftung, keine Gesellschaft)"
+  ],
+  "notAFit": [
+    "**MEDIZINISCHE FORSCHUNG UND KLINIKEN** ohne Bezug zu Sprache oder Personal → **KEINE PASSUNG**",
+    "**SPORT** → **KEINE PASSUNG**",
+    "**KUNST, MUSIK, THEATER, DENKMALPFLEGE** ohne Sprachbezug → **KEINE PASSUNG**",
+    "**SCHULE UND FRÜHFÖRDERUNG**: Angebote nur für Kinder und Jugendliche → **KEINE PASSUNG** (Heidi ist für Erwachsene)",
+    "**PREISE UND STIPENDIEN** an einzelne Personen → **KEINE PASSUNG**",
+    "**AUSLANDHILFE**: Projekte ausserhalb der Schweiz → **KEINE PASSUNG**"
+  ],
+  "validation": {}
+}

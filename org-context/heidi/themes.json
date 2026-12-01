@@ -1,0 +1,86 @@
+{
+  "basis": "Written 2026-11-30 from Heidi's own definition (bitbaum/heidi at 19f3218: HEIDI.md sections 1, 2 and 9, ROADMAP.md): teaching adults who already have German to understand spoken Zurich German, situation by situation, including care situations. German and French terms, because the register is in both. A first judgement, not reviewed by the owner. No region theme: \"Zürich\" alone matched 543 foundations on 2026-11-30 and says nothing about language; \"Weiterbildung\" alone matched several hundred and was removed for the same reason. On the integration theme, single words such as \"Verständigung\", \"interkulturell\" or \"Migranten\" matched foundations for music, water and town planning in a sample of six, so integration now counts only together with language or migration.",
+  "themes": [
+    {
+      "id": "sprachfoerderung",
+      "label": "Sprachförderung",
+      "description": "Erwachsene lernen die Sprache, die um sie herum gesprochen wird",
+      "core": true,
+      "keywords": [
+        "sprachförderung",
+        "sprachkurs",
+        "sprachkompetenz",
+        "sprachunterricht",
+        "spracherwerb",
+        "sprachliche integration",
+        "deutschkurs",
+        "promotion des langues",
+        "cours de langue",
+        "compétences linguistiques"
+      ]
+    },
+    {
+      "id": "mundart",
+      "label": "Mundart und Sprachkultur",
+      "description": "Schweizerdeutsche Dialekte verstehen, pflegen und vermitteln",
+      "core": true,
+      "keywords": [
+        "mundart",
+        "dialekt",
+        "schweizerdeutsch",
+        "züritüütsch",
+        "zürichdeutsch",
+        "sprachkultur",
+        "sprachpflege",
+        "sprachenvielfalt",
+        "mehrsprachigkeit",
+        "dialecte",
+        "plurilinguisme"
+      ]
+    },
+    {
+      "id": "integration",
+      "label": "Integration von Zugezogenen",
+      "description": "Wer hierher gezogen ist, versteht Alltag, Arbeit und Nachbarschaft",
+      "core": true,
+      "keywords": ["zugewandert", "zugezogen", "intégration des étrangers", "personnes migrantes"],
+      "compounds": [
+        [
+          ["integration", "eingliederung", "intégration"],
+          ["sprach", "ausländ", "migra", "zugewander", "étranger", "langue"]
+        ]
+      ]
+    },
+    {
+      "id": "erwachsenenbildung",
+      "label": "Erwachsenenbildung",
+      "description": "Lernen im Erwachsenenalter, neben Arbeit und Familie",
+      "keywords": ["erwachsenenbildung", "lebenslanges lernen", "formation des adultes"]
+    },
+    {
+      "id": "pflegepersonal",
+      "label": "Pflege- und Gesundheitspersonal",
+      "description": "Pflegende, die aus dem Ausland kommen, verstehen ihre Patientinnen und Kollegen",
+      "keywords": [
+        "pflegepersonal",
+        "pflegefachpersonen",
+        "pflegeberuf",
+        "pflegeausbildung",
+        "personnel soignant"
+      ]
+    },
+    {
+      "id": "digitales-lernen",
+      "label": "Digitales Lernen",
+      "description": "Lernangebote als Software, frei zugänglich und quelloffen",
+      "keywords": [
+        "e-learning",
+        "digitales lernen",
+        "lernplattform",
+        "lernsoftware",
+        "open source",
+        "bildungstechnologie"
+      ]
+    }
+  ]
+}
