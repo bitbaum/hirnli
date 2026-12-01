@@ -13,6 +13,8 @@ import { getTenantById } from '@/lib/tenant/resolve';
 import { getRaises } from '@/lib/content/raises-source';
 import { parseVisibility } from '@/lib/tenant/visibility';
 import { sitePreviewBase } from '@/lib/tenant/site-path-rule';
+import { VisibilityForm } from './VisibilityForm';
+import { roleAtLeast } from '@/lib/auth/roles';
 import { LegalStandingNotice } from '@/components/foundation/LegalStandingNotice';
 
 export async function generateMetadata({
@@ -127,6 +129,13 @@ export default async function OrgHome({ params }: { params: Promise<{ slug: stri
             >
               Vorschau ansehen
             </Link>
+            {roleAtLeast(access.role, 'owner') ? (
+              <VisibilityForm
+                orgSlug={access.orgSlug}
+                isPublic={isPublic}
+                host={domain?.host ?? null}
+              />
+            ) : null}
           </dd>
         </div>
       </dl>

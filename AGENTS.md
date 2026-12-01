@@ -204,7 +204,7 @@ member writes only its own organisation's assessment. A test
 (`src/lib/auth/__tests__/every-data-route-is-gated.test.ts`) refuses a data route
 without the gate, and a data route outside the workspace. An organisation's own host
 serves only its public pages, and only if the organisation is public
-(`org_profiles.visibility`, `scripts/set-visibility.ts`; private is the default).
+(`org_profiles.visibility`; private is the default; an owner changes it on the overview, the operator with `scripts/set-visibility.ts`).
 The shared password (`INTERNAL_PASSWORD`) and the public mode (`INTERNAL_AUTH=off`)
 were removed on 2026-11-30; the middleware only routes hosts.
 The accounts are on **`@bitbaum/accountkit`** (the fleet's

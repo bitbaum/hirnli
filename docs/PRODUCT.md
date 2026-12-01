@@ -92,7 +92,8 @@ so the same page works on the organisation's own host and in the preview.
 An organisation can be **public**: its own host then serves its showcase (who
 it is, what it achieves, its numbers), written for a funder evaluating it.
 Being public is a decision an owner of the organisation takes, and can take
-back.
+back. It is one setting on the organisation's overview, for owners only, with a
+confirmation before anything is shown (`src/app/o/[slug]/visibility-actions.ts`).
 
 A **share link** is a third thing: one document, for one reader, behind a
 signed token. It works whether the organisation is private or public, because
