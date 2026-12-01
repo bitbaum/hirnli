@@ -21,10 +21,14 @@ describe('legal standing', () => {
     expect(legalStanding({}).unlocks).toEqual([]);
   });
 
-  it('without an entity, tax-exempt grants and equity are closed, each with its reason', () => {
+  it('without an entity, tax-exempt grants, programmes asking for an organisation and equity are closed, each with its reason', () => {
     const s = legalStanding({ hasLegalEntity: false });
     expect(s.hasEntity).toBe(false);
-    expect(s.closed.map((c) => c.door)).toEqual(['tax-exempt-grants', 'equity']);
+    expect(s.closed.map((c) => c.door)).toEqual([
+      'tax-exempt-grants',
+      'public-programmes',
+      'equity',
+    ]);
     for (const c of s.closed) expect(c.why.length).toBeGreaterThan(20);
     expect(s.unlocks.length).toBeGreaterThan(0);
   });

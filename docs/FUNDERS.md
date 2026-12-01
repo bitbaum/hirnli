@@ -27,17 +27,17 @@ Every kind of funder goes through the same five steps. Only the data differs.
 A sixth thing is deliberately **not** a step: sending. Hirnli prepares; a
 person sends. See "What stays out".
 
-## The four kinds
+## The five kinds
 
-| | Foundation | Investor | Lender | Donor |
-| --- | --- | --- | --- | --- |
-| Gives | A grant, not repaid | Money for a share of the company | Money repaid with interest | A gift, not repaid |
-| Who | Grant-making foundations | Venture funds, angel networks, private equity, corporate venture arms | Banks, guarantee cooperatives, crowdlending platforms | Companies and private persons |
-| Seeker must be | Usually a tax-exempt legal entity | A company that can issue shares | A legal entity or person that can sign a loan | Anyone who can receive money; tax-deductible only for tax-exempt entities |
-| Register source | Zefix (LINDAS), ESA, ZHAW register text: complete and official | **No official register.** Hand-curated rows; each field carries the URL it was read from and the date | **No official register.** Hand-curated rows from the lender's own published terms | **No register, on purpose.** See below |
-| Fit means | Thematic overlap with the foundation's purpose, geography, whether it funds at all | Stage, sector, geography and check size against the seeker's raise profile | Whether the seeker meets the published lending criteria (legal form, age, revenue, security) | Not scored |
-| Generated document | Gesuch (application) | One-page memo | Loan request summary | Thank-you and report, not a pitch |
-| Status | Built | First version: this change set | Not built | Not built |
+| | Foundation | Public programme | Investor | Lender | Donor |
+| --- | --- | --- | --- | --- | --- |
+| Gives | A grant, not repaid | A grant or voucher, sometimes with a share or guarantee | Money for a share of the company | Money repaid with interest | A gift, not repaid |
+| Who | Grant-making foundations | Federal offices, cantons, cities, the EU | Venture funds, angel networks, private equity, corporate venture arms | Banks, guarantee cooperatives, crowdlending platforms | Companies and private persons |
+| Seeker must be | Usually a tax-exempt legal entity | What the programme's page says; every programme read on 2026-12-01 asks for an organisation | A company that can issue shares | A legal entity or person that can sign a loan | Anyone who can receive money; tax-deductible only for tax-exempt entities |
+| Register source | Zefix (LINDAS), ESA, ZHAW register text: complete and official | **No register.** Hand-curated rows from the operator's own pages; each fact with page, date and verbatim sentence | **No official register.** Hand-curated rows; each field carries the URL it was read from and the date | **No official register.** Hand-curated rows from the lender's own published terms | **No register, on purpose.** See below |
+| Fit means | Thematic overlap with the foundation's purpose, geography, whether it funds at all | The organisation's themes in what the programme says it funds; closed when the page asks for an organisation and there is none | Stage, sector, geography and check size against the seeker's raise profile | Whether the seeker meets the published lending criteria (legal form, age, revenue, security) | Not scored |
+| Generated document | Gesuch (application) | None yet; the programme's own forms | One-page memo | Loan request summary | Thank-you and report, not a pitch |
+| Status | Built | First version, 2026-12-01 | First version: this change set | Not built | Not built |
 
 ### Foundations (unchanged)
 
@@ -93,6 +93,30 @@ opens the fund's own site or a named news report and records what it says.
 
 What an investor row is **not**: a recommendation, a claim that the fund is
 raising or open, or evidence the fund knows the seeker exists.
+
+### Public programmes (first version)
+
+Money from a federal office, a canton, a city or the EU, under published rules.
+There is no register to import, so the rows are read by hand from the
+operator's pages (`data/programmes/seed-*.json`, shape in
+`src/lib/schemas/programme.ts`, table `fundraising_programmes`, migration
+`0023`). Every fact carries the page, the day and the sentence it rests on; a
+fact the page does not state is named in `notSourced` with the reason, and a
+programme looked for and not entered is listed in `dropped` with the reason.
+
+- **First load:** migration `0024` inserts the rows of
+  `data/programmes/seed-2026-12-01.json` with the deploy (a test keeps the two
+  identical; existing rows are never overwritten).
+- **Later readings:** `pnpm exec tsx scripts/programme-import.ts <file>` (dry
+  run unless `--write`).
+- **Re-check:** `pnpm exec tsx scripts/programme-verify.ts <file>` reads every
+  cited page again and fails when a quoted sentence is no longer on it.
+  Programme rules change with each period (the canton of Zurich's integration
+  funding moves from KIP 3 to KIP 4 in 2028), so a row older than a few months
+  is a lead until it is read again.
+- **Page:** `/o/<slug>/fundraising/programme`. Open programmes first, then those
+  whose own words hit more of the organisation's themes (the same keyword rule
+  as the register screen, `src/lib/domain/theme-match.ts`).
 
 ### Lenders (designed, not built)
 

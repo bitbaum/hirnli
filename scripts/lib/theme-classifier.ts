@@ -15,7 +15,7 @@
  * pipeline-incremental, pipeline-graduate}.
  */
 
-import type { Theme, ThemeVocabulary } from '../../src/lib/schemas/theme';
+import type { ThemeVocabulary } from '../../src/lib/schemas/theme';
 
 // ============================================================================
 // THEMES — the organisation's own keywords
@@ -25,26 +25,10 @@ import type { Theme, ThemeVocabulary } from '../../src/lib/schemas/theme';
  * Which words assigned a theme. A compound hit is reported as its matched words
  * joined with " + ", so every assignment can be checked by eye.
  */
-export function themeHits(theme: Theme, textLower: string): string[] {
-  const hits = theme.keywords.filter((kw) => textLower.includes(kw.toLowerCase()));
-  for (const groups of theme.compounds) {
-    const matched = groups.map((g) => g.find((kw) => textLower.includes(kw.toLowerCase())));
-    if (matched.every((m): m is string => m !== undefined)) hits.push(matched.join(' + '));
-  }
-  return hits;
-}
+// Shared with the app, which matches public programmes the same way.
+export { themeHits, matchThemes } from '../../src/lib/domain/theme-match';
+import { matchThemes } from '../../src/lib/domain/theme-match';
 
-/** Theme id → the words that assigned it, in the vocabulary's order. */
-export function matchThemes(textLower: string, themes: ThemeVocabulary): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
-  for (const theme of themes.themes) {
-    const hits = themeHits(theme, textLower);
-    if (hits.length > 0) out[theme.id] = hits;
-  }
-  return out;
-}
-
-/** The organisation's themes a foundation's name and purpose mention. */
 export function classifyThemes(
   purposeLower: string,
   nameLower: string,

@@ -72,6 +72,7 @@ export default async function OrgLayout({
       items: [
         { path: `${base}/fundraising/stiftungen`, label: 'Stiftungen' },
         { path: `${base}/fundraising/investoren`, label: 'Investoren' },
+        { path: `${base}/fundraising/programme`, label: 'Öffentliche Programme' },
       ],
     },
     {

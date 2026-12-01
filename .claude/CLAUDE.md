@@ -42,7 +42,7 @@ src/
 │   ├── (share)/gesuch/share/[token]/  # Chrome-less public share pages (HMAC-protected)
 │   ├── o/[slug]/                  # THE WORKSPACE: one organisation's tools and data, members only
 │   │   ├── fundraising/           # Hub, vorhaben (what the money is for), stiftungen/[foundation]
-│   │   │                          #   (+ gesuch), investoren/[investor], applications, hub, bildung,
+│   │   │                          #   (+ gesuch), investoren/[investor], programme (public), applications, hub, bildung,
 │   │   │                          #   scoring-methodik, gesuch-vorlagen
 │   │   ├── inhalte/, mitglieder/  # What the organisation says about itself; who is in it
 │   │   ├── seite/                 # Its public pages as a preview: re-exports of (tenant)/**, never copies

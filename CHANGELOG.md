@@ -10,6 +10,11 @@ changelog page renders that profile.
 
 - An owner can publish an organisation's pages, or make it private again, from
   the organisation's overview. Publishing asks for a confirmation first.
+- Public programmes beside foundations and investors: seven federal, cantonal
+  and EU programmes, read from their own pages. Each fact shows the sentence it
+  rests on, the page and the day; what a page does not say is marked as such.
+  Programmes that ask for an organisation are marked for an organisation that
+  has no legal entity yet.
 - An application names the Vorhaben it asks money for. The Vorhaben page lists
   them and adds up what has been asked for and granted against the target.
 - The investor list and memo can be worked out for one Vorhaben: its amount,

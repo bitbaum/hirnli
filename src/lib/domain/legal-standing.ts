@@ -23,7 +23,8 @@ export const TAX_EXEMPTION_SOURCE = {
 /** What is stored for an organisation that has no legal entity. */
 export const NO_LEGAL_ENTITY_FORM = 'Kein Rechtsträger';
 
-export type FunderDoor = 'tax-exempt-grants' | 'equity' | 'grants' | 'donations';
+export type FunderDoor =
+  'tax-exempt-grants' | 'public-programmes' | 'equity' | 'grants' | 'donations';
 
 export type LegalStanding = {
   hasEntity: boolean;
@@ -57,6 +58,11 @@ export function legalStanding(tenant: StandingInput): LegalStanding {
         door: 'tax-exempt-grants',
         label: 'Stiftungen, die eine Steuerbefreiung verlangen',
         why: 'Von der Steuer befreit werden können nur juristische Personen. Ohne Rechtsträger gibt es keine Steuerbefreiung, die sich vorweisen liesse.',
+      },
+      {
+        door: 'public-programmes',
+        label: 'Öffentliche Programme, die eine Organisation verlangen',
+        why: 'So steht es auf der Seite des jeweiligen Programms. In der Liste der Programme sind sie markiert.',
       },
       {
         door: 'equity',

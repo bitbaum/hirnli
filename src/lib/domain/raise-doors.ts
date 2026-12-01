@@ -16,6 +16,8 @@ export type Door = {
   state: 'open' | 'limited' | 'closed' | 'none-yet';
   /** Which list in the workspace holds these funders, as a path under the workspace. */
   listPath: string | null;
+  /** A second list for the same kind of money, e.g. public programmes beside foundations. */
+  alsoPath?: { label: string; path: string };
   note: string;
 };
 
@@ -28,13 +30,15 @@ export function doorsFor(raise: Pick<Raise, 'instruments'>, standing: LegalStand
               instrument,
               state: 'open',
               listPath: '/fundraising/stiftungen',
-              note: 'Stiftungen im Register.',
+              alsoPath: { label: 'Öffentliche Programme', path: '/fundraising/programme' },
+              note: 'Stiftungen und öffentliche Programme im Register.',
             }
           : {
               instrument,
               state: 'limited',
               listPath: '/fundraising/stiftungen',
-              note: 'Ohne Rechtsträger bleiben Stiftungen verschlossen, die eine Steuerbefreiung verlangen.',
+              alsoPath: { label: 'Öffentliche Programme', path: '/fundraising/programme' },
+              note: 'Ohne Rechtsträger bleiben Stiftungen verschlossen, die eine Steuerbefreiung verlangen, und Programme, die eine Organisation verlangen.',
             };
       case 'equity':
         return standing.hasEntity

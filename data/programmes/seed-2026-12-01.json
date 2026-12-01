@@ -1,0 +1,301 @@
+{
+  "curation": "Read on 2026-12-01 from each operator's own page (Euresearch, the Swiss Horizon Europe network, for the EIC Accelerator). Every quote was checked against the downloaded page as a verbatim substring with scripts/programme-verify.ts. Fields a page does not state are named in notSourced. A first list, chosen for the organisations on Hirnli today; not a complete survey of public funding.",
+  "readAt": "2026-12-01",
+  "programmes": [
+    {
+      "id": "innosuisse-innovationsprojekte-mit-umsetzungspartner",
+      "name": "Innovationsprojekte mit Umsetzungspartner",
+      "operator": "Innosuisse",
+      "level": "federal",
+      "area": "Schweiz",
+      "url": "https://www.innosuisse.admin.ch/de/innovationsprojekte-mit-umsetzungspartner",
+      "funds": {
+        "value": "Wissenschaftsbasierte Innovationsprojekte mit einem Forschungspartner",
+        "sourceUrl": "https://www.innosuisse.admin.ch/de/innovationsprojekte-mit-umsetzungspartner",
+        "readAt": "2026-12-01",
+        "quote": "Innosuisse finanziert wissenschaftsbasierte Innovationsprojekte auf allen Themengebieten mit"
+      },
+      "whoMayApply": {
+        "value": {
+          "stated": "Umsetzungspartner: KMU, Grossunternehmen, Start-ups, Verwaltungen, Non-Profit-Organisationen; dazu ein Schweizer Forschungspartner",
+          "legalEntity": "required"
+        },
+        "sourceUrl": "https://www.innosuisse.admin.ch/de/innovationsprojekte-mit-umsetzungspartner",
+        "readAt": "2026-12-01",
+        "quote": "KMU, Grossunternehmen, Start-ups, Verwaltungen, Non-Profit-Organisationen"
+      },
+      "instrument": "grant",
+      "ownContribution": {
+        "value": "40–60 % der Gesamtprojektkosten trägt der Umsetzungspartner",
+        "sourceUrl": "https://www.innosuisse.admin.ch/de/innovationsprojekte-mit-umsetzungspartner",
+        "readAt": "2026-12-01",
+        "quote": "Sie übernehmen die in Ihrem Unternehmen anfallenden Projektkosten im Umfang von 40–60% der Gesamtprojektkosten"
+      },
+      "deadlines": {
+        "value": "Mindestens sechs Wochen vor einer Sitzung des Innovationsrates",
+        "sourceUrl": "https://www.innosuisse.admin.ch/de/innovationsprojekte-mit-umsetzungspartner",
+        "readAt": "2026-12-01",
+        "quote": "Reichen Sie Ihr Gesuch mindestens sechs Wochen vor einem Sitzungstermin des Innovationsrates"
+      },
+      "notSourced": {
+        "amount": "Die Seite nennt den Anteil von Innosuisse nicht, nur den Eigenanteil."
+      }
+    },
+    {
+      "id": "innosuisse-start-up-innovationsprojekte",
+      "name": "Start-up Innovationsprojekte",
+      "operator": "Innosuisse",
+      "level": "federal",
+      "area": "Schweiz",
+      "url": "https://www.innosuisse.admin.ch/de/start-up-innovationsprojekte",
+      "funds": {
+        "value": "Wissenschaftsbasierte Projekte von Start-ups",
+        "sourceUrl": "https://www.innosuisse.admin.ch/de/start-up-innovationsprojekte",
+        "readAt": "2026-12-01",
+        "quote": "Innosuisse fördert wissenschaftsbasierte Projekte von Start-ups mit bedeutendem Innovationspotenzial."
+      },
+      "whoMayApply": {
+        "value": {
+          "stated": "Ein Start-up mit Sitz in der Schweiz und Schweizer Unternehmensidentifikationsnummer",
+          "legalEntity": "required"
+        },
+        "sourceUrl": "https://www.innosuisse.admin.ch/de/start-up-innovationsprojekte",
+        "readAt": "2026-12-01",
+        "quote": "hat den Sitz in der Schweiz und verfügt über eine Schweizer Unternehmensidentifikationsnummer."
+      },
+      "instrument": "grant",
+      "amount": {
+        "value": "Höchstens 70 % der direkten Projektkosten",
+        "sourceUrl": "https://www.innosuisse.admin.ch/de/start-up-innovationsprojekte",
+        "readAt": "2026-12-01",
+        "quote": "Innosuisse übernimmt maximal 70% der direkten Projektkosten."
+      },
+      "ownContribution": {
+        "value": "Mindestens 30 % als Eigenleistung",
+        "sourceUrl": "https://www.innosuisse.admin.ch/de/start-up-innovationsprojekte",
+        "readAt": "2026-12-01",
+        "quote": "Ihr Start-up trägt mindestens 30 Prozent der Kosten als Eigenleistung selbst."
+      },
+      "deadlines": {
+        "value": "Laufend",
+        "sourceUrl": "https://www.innosuisse.admin.ch/de/start-up-innovationsprojekte",
+        "readAt": "2026-12-01",
+        "quote": "Projekte können fortlaufend eingereicht werden."
+      },
+      "notSourced": {}
+    },
+    {
+      "id": "innosuisse-innovationsscheck",
+      "name": "Innovationsscheck",
+      "operator": "Innosuisse",
+      "level": "federal",
+      "area": "Schweiz",
+      "url": "https://www.innosuisse.admin.ch/de/innovationsscheck",
+      "funds": {
+        "value": "Vorstudien zu einer innovativen Idee, durch einen Forschungspartner",
+        "sourceUrl": "https://www.innosuisse.admin.ch/de/innovationsscheck",
+        "readAt": "2026-12-01",
+        "quote": "Mit dem Innovationsscheck finanziert Innosuisse Vorstudien zu Ihrer innovativen Idee"
+      },
+      "whoMayApply": {
+        "value": {
+          "stated": "KMU, Start-ups und andere kleinere und mittelgrosse Organisationen",
+          "legalEntity": "required"
+        },
+        "sourceUrl": "https://www.innosuisse.admin.ch/de/innovationsscheck",
+        "readAt": "2026-12-01",
+        "quote": "KMU, Start-ups sowie andere kleinere und mittelgrosse Organisationen"
+      },
+      "instrument": "voucher",
+      "amount": {
+        "value": "100 % der Kosten des Forschungspartners, bis CHF 15’000",
+        "sourceUrl": "https://www.innosuisse.admin.ch/de/innovationsscheck",
+        "readAt": "2026-12-01",
+        "quote": "Innosuisse finanziert 100 % der Kosten des Forschungspartners bis zu 15 000 Schweizer Franken."
+      },
+      "deadlines": {
+        "value": "Jederzeit",
+        "sourceUrl": "https://www.innosuisse.admin.ch/de/innovationsscheck",
+        "readAt": "2026-12-01",
+        "quote": "Die Eingabe Ihres Gesuchs ist jederzeit möglich."
+      },
+      "notSourced": {
+        "ownContribution": "Die Seite nennt keinen Eigenanteil."
+      }
+    },
+    {
+      "id": "eic-accelerator",
+      "name": "EIC Accelerator (Horizon Europe)",
+      "operator": "Europäischer Innovationsrat; in der Schweiz beraten von Euresearch",
+      "level": "european",
+      "area": "Horizon Europe; die Schweiz ist assoziiert",
+      "url": "https://www.euresearch.ch/en/horizon-europe/innovative-europe/eic-accelerator-74.html",
+      "funds": {
+        "value": "Innovative Unternehmen: ein Förderbeitrag, dazu eine Beteiligung oder Garantie",
+        "sourceUrl": "https://www.euresearch.ch/en/horizon-europe/innovative-europe/eic-accelerator-74.html",
+        "readAt": "2026-12-01",
+        "quote": "The support consists of a grant component of up to EUR 2.5 million"
+      },
+      "whoMayApply": {
+        "value": {
+          "stated": "Schweizer Rechtsträger können als Begünstigte teilnehmen",
+          "legalEntity": "required"
+        },
+        "sourceUrl": "https://www.euresearch.ch/en/horizon-europe/innovative-europe/eic-accelerator-74.html",
+        "readAt": "2026-12-01",
+        "quote": "Switzerland is an Associated Country to Horizon Europe and Swiss entities may participate as beneficiaries."
+      },
+      "instrument": "other",
+      "amount": {
+        "value": "Förderbeitrag bis EUR 2,5 Mio., Förderquote 70 %",
+        "sourceUrl": "https://www.euresearch.ch/en/horizon-europe/innovative-europe/eic-accelerator-74.html",
+        "readAt": "2026-12-01",
+        "quote": "The funding rate for all EIC Accelerator instruments is 70 %."
+      },
+      "deadlines": {
+        "value": "Vollanträge: 20.01.2027, 17.03.2027, 01.09.2027, 04.11.2027",
+        "sourceUrl": "https://www.euresearch.ch/en/horizon-europe/innovative-europe/eic-accelerator-74.html",
+        "readAt": "2026-12-01",
+        "quote": "EIC Accelerator full proposal cut-offs: 20/01/2027; 17/03/2027; 01/09/2027; 04/11/2027."
+      },
+      "notSourced": {
+        "ownContribution": "Die Seite nennt keinen Eigenanteil ausser der Förderquote."
+      }
+    },
+    {
+      "id": "jugend-und-medien-finanzhilfen",
+      "name": "Finanzhilfen zur Förderung der Medienkompetenz und Prävention",
+      "operator": "Bundesamt für Sozialversicherungen (Plattform Jugend und Medien)",
+      "level": "federal",
+      "area": "Schweiz",
+      "url": "https://www.jugendundmedien.ch/ueber-uns/was-wir-tun",
+      "funds": {
+        "value": "Überregionale Aktivitäten und Modellprojekte zur Medienkompetenz",
+        "sourceUrl": "https://www.jugendundmedien.ch/ueber-uns/was-wir-tun",
+        "readAt": "2026-12-01",
+        "quote": "überregionale Aktivitäten oder Modellprojekte von nicht gewinnorientierten privaten, öffentlich-rechtlichen Akteuren"
+      },
+      "whoMayApply": {
+        "value": {
+          "stated": "Nicht gewinnorientierte private und öffentlich-rechtliche Akteure, Kantone und Gemeinden",
+          "legalEntity": "required"
+        },
+        "sourceUrl": "https://www.jugendundmedien.ch/ueber-uns/was-wir-tun",
+        "readAt": "2026-12-01",
+        "quote": "sowie Kantonen oder Gemeinden, die der Sensibilisierung, Vernetzung oder fachlichen Weiterentwicklung dienen"
+      },
+      "instrument": "grant",
+      "amount": {
+        "value": "Für das ganze Programm jährlich CHF 2 Mio.; pro Projekt nicht genannt",
+        "sourceUrl": "https://www.jugendundmedien.ch/ueber-uns/was-wir-tun",
+        "readAt": "2026-12-01",
+        "quote": "Das Parlament hat dem BSV im Dezember 2025 einen Kredit von jährlich 2 Millionen Franken zugesprochen"
+      },
+      "notSourced": {
+        "ownContribution": "Auf der gelesenen Seite nicht genannt; sie verweist für Einzelheiten auf das BSV.",
+        "deadlines": "Auf der gelesenen Seite nicht genannt; sie verweist für Einzelheiten auf das BSV."
+      }
+    },
+    {
+      "id": "zh-foerderung-integrationsprojekte",
+      "name": "Förderung von Integrationsprojekten",
+      "operator": "Kanton Zürich, Fachstelle Integration",
+      "level": "cantonal",
+      "area": "Kanton Zürich",
+      "url": "https://www.zh.ch/de/migration-integration/integration/foerderung-integrationsprojekte.html",
+      "funds": {
+        "value": "Projekte zu Zusammenleben und Partizipation oder zu Umgang mit Vielfalt und Diskriminierungsschutz; nicht Sprachkurse",
+        "sourceUrl": "https://www.zh.ch/de/migration-integration/integration/foerderung-integrationsprojekte.html",
+        "readAt": "2026-12-01",
+        "quote": "Bitte beachten Sie, dass nur Projekte Förderbeiträge bekommen, die sich auf einen oder beide dieser Bereiche konzentrieren."
+      },
+      "whoMayApply": {
+        "value": {
+          "stated": "Gemeinden sowie öffentliche und private gemeinnützige Organisationen mit Sitz im Kanton",
+          "legalEntity": "required"
+        },
+        "sourceUrl": "https://www.zh.ch/de/migration-integration/integration/foerderung-integrationsprojekte.html",
+        "readAt": "2026-12-01",
+        "quote": "Gemeinden und öffentliche sowie private gemeinnützige Organisationen mit Sitz"
+      },
+      "instrument": "grant",
+      "amount": {
+        "value": "Höchstens CHF 50’000 pro Gesuch",
+        "sourceUrl": "https://www.zh.ch/de/migration-integration/integration/foerderung-integrationsprojekte.html",
+        "readAt": "2026-12-01",
+        "quote": "Der maximale Förderbeitrag pro Gesuch beträgt 50'000 Franken."
+      },
+      "deadlines": {
+        "value": "Kleinprojekte bis CHF 5’000 laufend; grössere: letzter Termin im KIP 3 war der 31.10.2026, KIP 4 (2028–2032) folgt",
+        "sourceUrl": "https://www.zh.ch/de/migration-integration/integration/foerderung-integrationsprojekte.html",
+        "readAt": "2026-12-01",
+        "quote": "ist der 31. Oktober 2026 der letztmögliche Eingabetermin im Rahmen des KIP 3."
+      },
+      "notSourced": {
+        "ownContribution": "Auf der gelesenen Seite nicht genannt."
+      }
+    },
+    {
+      "id": "zh-gemeinnuetziger-fonds",
+      "name": "Gemeinnütziger Fonds (ehemals Lotteriefonds)",
+      "operator": "Kanton Zürich, Finanzdirektion",
+      "level": "cantonal",
+      "area": "Kanton Zürich",
+      "url": "https://www.zh.ch/de/sport-kultur/swisslos-fonds/gemeinnuetziger-fonds.html",
+      "funds": {
+        "value": "Einmalige, besondere und nachhaltige Vorhaben gemeinnütziger Organisationen; nicht Sport, Kultur, Denkmalpflege",
+        "sourceUrl": "https://www.zh.ch/de/sport-kultur/swisslos-fonds/gemeinnuetziger-fonds.html",
+        "readAt": "2026-12-01",
+        "quote": "bearbeitet Gesuche für allgemeine Fondsbeiträge sowie für Projekte der Inlandhilfe und der Entwicklungszusammenarbeit."
+      },
+      "whoMayApply": {
+        "value": {
+          "stated": "Gemeinnützige Organisationen mit einem Leistungsausweis von mindestens fünf Jahren",
+          "legalEntity": "required"
+        },
+        "sourceUrl": "https://www.zh.ch/de/sport-kultur/swisslos-fonds/gemeinnuetziger-fonds.html",
+        "readAt": "2026-12-01",
+        "quote": "Vorhaben von gemeinnützigen Organisationen, die einen Leistungsausweis von mindestens fünf Jahren haben."
+      },
+      "instrument": "grant",
+      "amount": {
+        "value": "Nicht unter CHF 10’000",
+        "sourceUrl": "https://www.zh.ch/de/sport-kultur/swisslos-fonds/gemeinnuetziger-fonds.html",
+        "readAt": "2026-12-01",
+        "quote": "Es werden keine Beiträge unter 10'000 Franken gewährt."
+      },
+      "deadlines": {
+        "value": "Allgemeine Fondsbeiträge: jederzeit",
+        "sourceUrl": "https://www.zh.ch/de/sport-kultur/swisslos-fonds/gemeinnuetziger-fonds.html",
+        "readAt": "2026-12-01",
+        "quote": "Gesuche können jederzeit eingereicht werden."
+      },
+      "notSourced": {
+        "ownContribution": "Die Seite verlangt angemessene Unterstützung durch Gemeinden und Kantone, nennt aber keinen Eigenanteil."
+      }
+    }
+  ],
+  "dropped": [
+    {
+      "name": "Innosuisse, Innovationsprojekte ohne Umsetzungspartner",
+      "reason": "Gesuchstellende sind Forschende an einer Schweizer Forschungsstätte, nicht Organisationen wie die auf Hirnli."
+    },
+    {
+      "name": "BAFU, Umwelttechnologieförderung",
+      "reason": "Auf bafu.admin.ch am 2026-12-01 keine Programmseite gefunden; nicht erraten."
+    },
+    {
+      "name": "BAKOM, Medienkompetenz oder Journalismus",
+      "reason": "Auf bakom.admin.ch kein Förderprogramm dafür gefunden."
+    },
+    {
+      "name": "BAK, Sprachen und Verständigung",
+      "reason": "Die Startseite nennt das Thema, aber kein Programm mit Bedingungen; nicht weiter gelesen."
+    },
+    { "name": "SNF Agora", "reason": "Auf den gelesenen SNF-Seiten nicht gefunden." },
+    {
+      "name": "Stadt Zürich, Integrationsförderung",
+      "reason": "Die Programmseite wurde nicht erreicht; nicht erraten."
+    }
+  ]
+}

@@ -149,11 +149,13 @@ shows is missing:
    page adds up what is asked for and granted against its target. The investor
    match can be narrowed to one Vorhaben's amount, and the memo then says what
    the money is for.
-3. **More kinds of funder.** For a language and integration product, public
-   programmes and employers who pay for their staff are likely sources. The
-   register holds foundations and a first few investors.
+3. **More kinds of funder.** Public programmes are in (first version,
+   2026-12-01): seven read from the operators' own pages, each fact with its
+   sentence and date. Every one of them asks for an organisation, so for Heidi
+   they are a list of what a legal entity would open. Employers who pay for
+   their staff are not a register yet.
 
-Next: more kinds of funder.
+Next: employers as funders; lenders.
 
 ## What Hirnli will not do
 

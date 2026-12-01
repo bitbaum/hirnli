@@ -131,6 +131,14 @@ export default async function VorhabenPage({ params }: { params: Promise<{ slug:
                         Zur Liste
                       </Link>
                     ) : null}
+                    {door.alsoPath && door.state !== 'none-yet' ? (
+                      <>
+                        {' · '}
+                        <Link href={workspacePath(slug, door.alsoPath.path)} className="underline">
+                          {door.alsoPath.label}
+                        </Link>
+                      </>
+                    ) : null}
                   </li>
                 ))}
               </ul>
