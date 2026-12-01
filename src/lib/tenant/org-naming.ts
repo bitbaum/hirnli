@@ -20,19 +20,35 @@ import { PLATFORM_HOST } from './registry';
  * a form before they can see anything, and both are optional in the profile
  * precisely because a young organisation may not have them.
  */
-export const newOrganizationSchema = z.object({
-  name: z.string().trim().min(2, 'Bitte den Namen der Organisation angeben').max(120),
-  legalForm: z.string().trim().min(2, 'Bitte die Rechtsform angeben').max(120),
-  founded: z.coerce
-    .number()
-    .int()
-    .min(1800)
-    .max(new Date().getFullYear(), 'Ein Gründungsjahr in der Zukunft ist keins'),
-  location: z.string().trim().min(2, 'Bitte den Ort angeben').max(120),
-  email: z.string().trim().email('Bitte eine gültige E-Mail-Adresse angeben'),
-});
+export const newOrganizationSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Bitte den Namen der Organisation angeben').max(120),
+    /**
+     * "We have no legal entity yet" is an answer, not a gap. Asking such a
+     * seeker for a legal form made them invent one or give up at the first
+     * form.
+     */
+    noLegalEntity: z.boolean().default(false),
+    legalForm: z.string().trim().max(120).default(''),
+    founded: z.coerce
+      .number()
+      .int()
+      .min(1800)
+      .max(new Date().getFullYear(), 'Ein Gründungsjahr in der Zukunft ist keins'),
+    location: z.string().trim().min(2, 'Bitte den Ort angeben').max(120),
+    email: z.string().trim().email('Bitte eine gültige E-Mail-Adresse angeben'),
+  })
+  .superRefine((v, ctx) => {
+    if (!v.noLegalEntity && v.legalForm.length < 2) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['legalForm'],
+        message: 'Bitte die Rechtsform angeben',
+      });
+    }
+  });
 
-export type NewOrganization = z.infer<typeof newOrganizationSchema>;
+export type NewOrganization = z.input<typeof newOrganizationSchema>;
 
 /**
  * A URL- and DNS-safe slug, which is also the org id scoping every row.

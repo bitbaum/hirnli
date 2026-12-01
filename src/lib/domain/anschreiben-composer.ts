@@ -26,6 +26,7 @@ import type { ThemeMetadata } from '@/lib/schemas/theme';
 import type { TenantStory } from '@/lib/content/story-engine';
 import { extractPurposeCore } from './bridge-composer';
 import { fitScoreToDisplay } from './fit-scoring';
+import { legalFormInSentence } from './legal-standing';
 
 /**
  * Build a type-specific opening paragraph that references foundation purpose.
@@ -51,7 +52,7 @@ export function buildDynamicOpening(
 
   // Lowercase only the first character so adjectives are lowercase but nouns stay capitalized
   // e.g. "Gemeinnütziger Verein" → "gemeinnütziger Verein" (correct German grammar)
-  const legalFormLower = tenant.legalForm.charAt(0).toLowerCase() + tenant.legalForm.slice(1);
+  const legalFormLower = legalFormInSentence(tenant);
   const isDeep = foundation.researchDepth === 'deep';
   const highFit = fitScoreToDisplay(foundation.fitScore, false) === 3;
 

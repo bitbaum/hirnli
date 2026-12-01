@@ -5,6 +5,8 @@ import Callout from '@/components/ui/Callout';
 import EmptyState from '@/components/ui/EmptyState';
 import { fitLine } from '@/components/investor/FitSummary';
 import { workspacePath } from '@/lib/tenant/workspace-path';
+import { getTenant } from '@/lib/tenant/resolve';
+import { LegalStandingNotice } from '@/components/foundation/LegalStandingNotice';
 import { getAllInvestors, getRaiseProfile } from '@/lib/db/investors-repo';
 import { compareFit, computeInvestorFit, STAGE_LABELS } from '@/lib/domain/investor-fit';
 
@@ -17,7 +19,11 @@ export const dynamic = 'force-dynamic';
 
 export default async function InvestorenPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [investors, profile] = await Promise.all([getAllInvestors(), getRaiseProfile()]);
+  const [investors, profile, tenant] = await Promise.all([
+    getAllInvestors(),
+    getRaiseProfile(),
+    getTenant(),
+  ]);
 
   const rows = investors
     .map((investor) => ({ investor, fit: profile ? computeInvestorFit(investor, profile) : null }))
@@ -33,6 +39,8 @@ export default async function InvestorenPage({ params }: { params: Promise<{ slu
         title="Investoren"
         subtitle="Von Hand gepflegtes Register. Jede Angabe trägt die Seite, auf der sie gelesen wurde, und das Datum. Hirnli schreibt keinen Investor an."
       />
+
+      <LegalStandingNotice tenant={tenant} only="equity" />
 
       {!profile && (
         <Callout color="warning" className="mb-6">

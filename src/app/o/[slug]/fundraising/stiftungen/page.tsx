@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import FoundationListClient from './FoundationListClient';
 import { PageLoadingSpinner } from '@/components/ui/LoadingState';
 import { getAllFoundations } from '@/lib/db/foundations-repo';
+import { getTenant } from '@/lib/tenant/resolve';
+import { LegalStandingNotice } from '@/components/foundation/LegalStandingNotice';
 
 export const metadata: Metadata = {
   title: 'Stiftungen-Übersicht',
@@ -10,9 +12,10 @@ export const metadata: Metadata = {
 };
 
 export default async function StiftungenPage() {
-  const foundations = await getAllFoundations();
+  const [foundations, tenant] = await Promise.all([getAllFoundations(), getTenant()]);
   return (
     <Suspense fallback={<PageLoadingSpinner />}>
+      <LegalStandingNotice tenant={tenant} only="tax-exempt-grants" />
       <FoundationListClient foundations={foundations} />
     </Suspense>
   );

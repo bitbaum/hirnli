@@ -4,10 +4,36 @@ What changed on Hirnli, newest first. Each entry is dated by the day it reached
 `main`. Loki reads this file for the product's public profile, and the site's
 changelog page renders that profile.
 
+## 2026-12-01
+
+### Added
+
+- "We have no legal entity yet" is an answer when an organisation is created.
+  Hirnli then says, wherever funders are listed, what stays closed until there
+  is one (foundations that require a tax exemption, shares for investors), why,
+  and what a legal entity would open.
+
+### Changed
+
+- A generated document no longer calls an organisation charitable unless the
+  organisation states a tax exemption of its own.
+- The organisation overview says "private" for an organisation that has no
+  public page, instead of showing an address nobody can open.
+
 ## 2026-11-30
 
 ### Added
 
+- One sign-in for any number of organisations. Each organisation's tools and
+  data are in its own workspace, for its members only.
+- Organisations are private unless published. A private organisation keeps
+  everything entered for it and shows no public page.
+- An investor register beside the foundations: hand-curated, every fact with
+  the page it was read on and the day. Hirnli contacts no investor.
+- Each organisation has its own themes for matching funders, stored as its
+  data.
+- BiasLens and Heidi as organisations, each with a first reading list of
+  foundations from the public register.
 - Roadmap, changelog and journal pages, rendered by the fleet's
   building-in-public package from this file, `ROADMAP.md` and `content/blog`.
 - An account menu in the platform and organisation headers: who is signed in,
@@ -15,6 +41,8 @@ changelog page renders that profile.
 
 ### Changed
 
+- The shared password in front of the tools is gone. The way in is an account
+  that is a member of the organisation.
 - The header, menu and footer of all three chromes (an organisation's site, the
   product pages, the organisation area) are the fleet's shared shell. Hirnli's
   own mega menu, dropdowns and mobile accordion are gone.

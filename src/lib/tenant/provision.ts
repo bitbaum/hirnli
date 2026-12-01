@@ -35,6 +35,7 @@ import {
 } from './org-naming';
 import { normalizeHost } from './registry';
 import { STARTER_STORIES } from '@/lib/content/starter-content';
+import { NO_LEGAL_ENTITY_FORM } from '@/lib/domain/legal-standing';
 
 export type ProvisionResult =
   { ok: true; orgId: string; slug: string; host: string } | { ok: false; error: string };
@@ -81,7 +82,8 @@ export async function provisionOrganization(
   const profile = storedTenantProfileSchema.parse({
     orgId: slug,
     name: data.name,
-    legalForm: data.legalForm,
+    legalForm: data.noLegalEntity ? NO_LEGAL_ENTITY_FORM : data.legalForm,
+    ...(data.noLegalEntity ? { hasLegalEntity: false } : {}),
     founded: data.founded,
     location: data.location,
     email: data.email,

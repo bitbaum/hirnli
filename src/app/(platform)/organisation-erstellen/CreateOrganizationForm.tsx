@@ -22,6 +22,7 @@ export function CreateOrganizationForm({
   defaultEmail: string;
 }) {
   const [state, action, pending] = useActionState<CreateOrgState, FormData>(createOrganization, {});
+  const [noEntity, setNoEntity] = useState(false);
   const [name, setName] = useState('');
   const slug = slugify(name);
 
@@ -49,11 +50,28 @@ export function CreateOrganizationForm({
         Rechtsform
         <input
           name="legalForm"
-          required
+          required={!noEntity}
+          disabled={noEntity}
           className={FIELD}
-          placeholder="Verein nach Art. 60 ff. ZGB"
+          placeholder={noEntity ? 'Kein Rechtsträger' : 'Verein nach Art. 60 ff. ZGB'}
         />
       </label>
+      <label className="-mt-2 flex min-h-11 items-center gap-2 text-sm text-text-secondary">
+        <input
+          type="checkbox"
+          name="noLegalEntity"
+          checked={noEntity}
+          onChange={(e) => setNoEntity(e.target.checked)}
+          className="h-4 w-4"
+        />
+        Wir haben noch keinen Rechtsträger (Projekt einer Person oder Gruppe)
+      </label>
+      {noEntity ? (
+        <p className="-mt-2 text-xs text-text-muted">
+          Das ist in Ordnung. Hirnli zeigt Ihnen dann, welche Geldgeber offen sind und welche erst
+          mit einem Rechtsträger.
+        </p>
+      ) : null}
 
       <div className="flex gap-4">
         <label className="flex-1 text-sm font-medium text-text-primary">
