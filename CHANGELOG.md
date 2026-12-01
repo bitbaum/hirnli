@@ -8,6 +8,8 @@ changelog page renders that profile.
 
 ### Added
 
+- An owner can publish an organisation's pages, or make it private again, from
+  the organisation's overview. Publishing asks for a confirmation first.
 - "We have no legal entity yet" is an answer when an organisation is created.
   Hirnli then says, wherever funders are listed, what stays closed until there
   is one (foundations that require a tax exemption, shares for investors), why,
