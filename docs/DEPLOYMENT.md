@@ -101,13 +101,36 @@ ssh root@167.233.22.31 "sudo -u postgres psql -d hirnli -v ON_ERROR_STOP=1 -f -"
 Never edit an applied migration; always add a new numbered file plus a
 `_journal.json` entry.
 
-## CI
+## CI: the merge check
 
-`.github/workflows/ci.yml` runs `pnpm run verify` (format check + lint + umlaut
-lint + typecheck + tests) and the build on every push/PR.
-CI has no DB access — the build succeeds regardless (foundation data is read
-at runtime, not build time); pages that call `getAllFoundations()` will just
-return an empty array if a DB is genuinely unreachable at runtime.
+GitHub Actions is off for the bitbaum organisation since 2026-11-15 (recorded
+in `bitbaum/heidi` `AGENTS.md`, verified there against the Gitea API on
+2026-11-25), so `.github/workflows/*` do not run. The merge check is
+`forge/verify`, run by the merge bridge in `bitbaum/forge-ops` on
+git.orangecat.ch: it runs `pnpm run verify` on a pull request's merge ref and
+squash-merges when it is green.
+
+Which machine may run it is set in forge-ops `tiers.conf`. The shared
+Nuremberg runner allows one check 2.5 GB beside Gitea, with
+`NODE_OPTIONS=--max-old-space-size=2560`; a repo above that waits for the
+laptop runner.
+
+Measured 2026-12-01, 4 CPUs, that `NODE_OPTIONS`, summed memory of every
+process the check starts, sampled twice a second:
+
+| | Peak | Time |
+| --- | --- | --- |
+| `verify` before | 2.76 GB (in `next build`) | 1.7 min |
+| `verify` now | 2.20 to 2.27 GB (three runs) | 1.2 to 1.3 min |
+
+What changed, inside `verify` only (`VERIFY_BUILD=1`, `next.config.ts`): the
+build skips its own type-check, because `verify` ran `tsc --noEmit` three steps
+earlier and stops on any type error (~0.8 GB saved), and generates its 23
+static pages with one worker instead of one per spare CPU (~0.5 GB saved). The
+deploy build sets nothing and still type-checks.
+
+`verify` needs no database: foundation data is read at runtime, so pages that
+call `getAllFoundations()` return an empty list when no database is reachable.
 
 ## Ops quick reference
 

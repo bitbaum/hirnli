@@ -13,7 +13,7 @@
     "test:auth-journey": "node scripts/auth-journey.mjs",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "verify": "pnpm run format:check && pnpm run lint && pnpm run lint:umlauts && pnpm run typecheck && pnpm run test && pnpm run build",
+    "verify": "pnpm run format:check && pnpm run lint && pnpm run lint:umlauts && pnpm run typecheck && pnpm run test && VERIFY_BUILD=1 pnpm run build",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
