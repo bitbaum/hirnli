@@ -71,7 +71,7 @@ A seeker is created at `/start` (`provisionOrganization`,
 | --- | --- |
 | Name | BiasLens |
 | Founded | 2026 |
-| Legal form | to be entered by the owner; today the true answer is "kein Rechtsträger" |
+| Legal form | tick "Wir haben noch keinen Rechtsträger"; that is the true answer today |
 | Location | to be entered by the owner |
 | Email | to be entered by the owner |
 

@@ -27,7 +27,8 @@ export async function createOrganization(
 
   const parsed = newOrganizationSchema.safeParse({
     name: formData.get('name'),
-    legalForm: formData.get('legalForm'),
+    noLegalEntity: formData.get('noLegalEntity') === 'on',
+    legalForm: formData.get('legalForm') ?? '',
     founded: formData.get('founded'),
     location: formData.get('location'),
     email: formData.get('email'),

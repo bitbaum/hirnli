@@ -639,10 +639,14 @@ function Slide7WhyUs({ tenant }: { tenant: Tenant }) {
         </View>
 
         <View style={[s.infoBox, { marginTop: 14 }]}>
-          <Text style={[s.p, s.bold]}>Gemeinnützigkeit & Transparenz</Text>
+          <Text style={[s.p, s.bold]}>
+            {tenant.taxExemption ? 'Gemeinnützigkeit & Transparenz' : 'Transparenz'}
+          </Text>
           <Text style={s.p}>
-            {tenant.taxExemption ?? 'Gemeinnützig'}. Alle Finanzdaten und Wirkungszahlen mit
-            Quellenangaben öffentlich einsehbar auf{' '}
+            {/* Only what the organisation states. "Gemeinnützig" used to be
+                printed for anyone without a stated exemption. */}
+            {tenant.taxExemption ? `${tenant.taxExemption}. ` : ''}Alle Finanzdaten und
+            Wirkungszahlen mit Quellenangaben öffentlich einsehbar auf{' '}
             {tenant.website
               ? `${tenant.website}/finanzen und ${tenant.website}/wirkung`
               : '/finanzen und /wirkung'}{' '}

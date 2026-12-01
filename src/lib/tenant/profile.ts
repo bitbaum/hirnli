@@ -51,6 +51,13 @@ export const storedTenantProfileSchema = z
     orgId: z.string().min(1),
     name: z.string().min(1),
     legalForm: z.string().min(1),
+    /**
+     * `false` when the organisation has no legal entity yet: a project of a
+     * person or a group. Absent means it has one, because every organisation
+     * entered before this field stated a legal form of its own. It decides
+     * which kinds of funder can be asked (src/lib/domain/legal-standing.ts).
+     */
+    hasLegalEntity: z.boolean().optional(),
     /** The fact. `yearsActive` is arithmetic on this and is never stored. */
     founded: z.number().int().min(1800).max(2200),
     location: z.string().min(1),

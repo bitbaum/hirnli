@@ -72,7 +72,7 @@ The owner signs in once on the platform and creates the organisation at
 | --- | --- |
 | Name | Heidi |
 | Founded | 2026 |
-| Legal form | to be entered by the owner; today the true answer is "kein Rechtsträger" |
+| Legal form | tick "Wir haben noch keinen Rechtsträger"; that is the true answer today |
 | Location | to be entered by the owner |
 | Email | to be entered by the owner |
 
@@ -138,10 +138,8 @@ on those three, which is the honest answer until the owner sets them.
 Using Hirnli as Heidi would, these are the places it does not yet fit a seeker
 like this one:
 
-1. **A seeker without a legal entity.** The form asks for a legal form as if
-   there always were one, and nothing downstream says "this funder needs a
-   legal entity and you have none". It is the first thing such a seeker needs
-   to be told.
+1. **A seeker without a legal entity.** Built on 2026-12-01: the form accepts
+   "no legal entity yet", and the funder lists say what that closes and why.
 2. **What the money is for.** A raise profile describes the organisation. A
    funder pays for something specific (a year of native-speaker checking, the
    listening lab), with an amount. Hirnli has no place for that yet.

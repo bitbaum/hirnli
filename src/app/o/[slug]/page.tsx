@@ -2,13 +2,15 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getOrgAccess } from '@/lib/auth/access';
 import { db } from '@/lib/db/client';
-import { orgDomains } from '@/lib/db/schema';
+import { orgDomains, orgProfiles } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import { Button } from '@/components/ui/Button';
 import { hasStories } from '@/lib/content/stories-source';
 import { hasBudget } from '@/lib/content/budget-source';
 import { getFunderProfile } from '@/lib/funder/repo';
 import { getTenantById } from '@/lib/tenant/resolve';
+import { parseVisibility } from '@/lib/tenant/visibility';
+import { LegalStandingNotice } from '@/components/foundation/LegalStandingNotice';
 
 export async function generateMetadata({
   params,
@@ -78,6 +80,12 @@ export default async function OrgHome({ params }: { params: Promise<{ slug: stri
     .limit(1);
 
   const tenant = await getTenantById(access.orgSlug);
+  const [profileRow] = await db
+    .select({ visibility: orgProfiles.visibility })
+    .from(orgProfiles)
+    .where(eq(orgProfiles.orgId, access.orgSlug))
+    .limit(1);
+  const isPublic = parseVisibility(profileRow?.visibility) === 'public';
   const [storyWritten, budgetWritten] = await Promise.all([hasStories(tenant), hasBudget(tenant)]);
 
   return (
@@ -99,12 +107,20 @@ export default async function OrgHome({ params }: { params: Promise<{ slug: stri
           <dd className="mt-1 text-text-primary">{access.role}</dd>
         </div>
         <div className="bg-surface-base p-4">
-          <dt className="text-sm text-text-muted">Adresse</dt>
-          <dd className="mt-1 font-mono text-sm text-text-primary">
-            {domain?.host ?? 'noch keine'}
+          <dt className="text-sm text-text-muted">Öffentliche Seite</dt>
+          <dd className="mt-1 text-sm text-text-primary">
+            {/* A private organisation has a workspace and nothing else; showing
+                its host here would promise a page nobody can open. */}
+            {isPublic ? (
+              <span className="font-mono">{domain?.host ?? 'noch keine'}</span>
+            ) : (
+              'Privat: nur Mitglieder sehen diese Organisation'
+            )}
           </dd>
         </div>
       </dl>
+
+      <LegalStandingNotice tenant={tenant} className="mt-2" />
 
       {/* The one thing that decides whether the product works for them: a
           Gesuch is composed from the story block, and a tenant without one

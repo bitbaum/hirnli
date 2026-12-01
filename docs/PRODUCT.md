@@ -126,11 +126,12 @@ Heidi is the test of this, because Heidi has no legal entity, no stated seat
 and no amount yet (its profile is on the branch `feat/heidi-org`). What using Hirnli as Heidi
 shows is missing:
 
-1. **"No legal entity" must be a first-class answer**, and the first thing
-   Hirnli tells such a seeker is what it rules out: most Swiss grant-making
-   foundations fund legal entities with a charitable purpose; an investor needs
-   a company. Today the form demands a legal form and nothing downstream reads
-   it.
+1. **"No legal entity" is a first-class answer** (built 2026-12-01). The form
+   accepts it, and wherever funders are listed Hirnli says what stays closed
+   until there is one, why, and what one would open
+   (`src/lib/domain/legal-standing.ts`). It states the rule of law with its
+   source and plain logic only; what one funder requires is a fact about that
+   funder and belongs in the register.
 2. **A raise is its own thing.** An organisation is not funded; something it
    wants to do is, for an amount, with one kind of money. One organisation has
    several (Heidi: checking every line with native speakers; the listening
@@ -139,7 +140,7 @@ shows is missing:
    programmes and employers who pay for their staff are likely sources. The
    register holds foundations and a first few investors.
 
-These three are the next work after the workspace, in that order.
+The second and third are the next work, in that order.
 
 ## What Hirnli will not do
 
