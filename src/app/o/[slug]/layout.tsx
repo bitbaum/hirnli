@@ -61,6 +61,7 @@ export default async function OrgLayout({
         navItems={[
           { path: base, label: 'Übersicht' },
           { path: `${base}/fundraising`, label: 'Fundraising' },
+          { path: `${base}/fundraising/vorhaben`, label: 'Vorhaben' },
           { path: `${base}/fundraising/stiftungen`, label: 'Stiftungen' },
           { path: `${base}/fundraising/investoren`, label: 'Investoren' },
           { path: `${base}/fundraising/gesuche`, label: 'Gesuche' },

@@ -132,15 +132,18 @@ shows is missing:
    (`src/lib/domain/legal-standing.ts`). It states the rule of law with its
    source and plain logic only; what one funder requires is a fact about that
    funder and belongs in the register.
-2. **A raise is its own thing.** An organisation is not funded; something it
-   wants to do is, for an amount, with one kind of money. One organisation has
-   several (Heidi: checking every line with native speakers; the listening
-   lab). Today there is one profile per organisation and no amount.
+2. **A raise is its own thing** (built 2026-12-01, first version). An
+   organisation is not funded; something it wants to do is, for an amount, with
+   one kind of money. One organisation has several. Each is written down under
+   "Vorhaben" in the workspace (`src/lib/schemas/raise.ts`, stored as
+   `org_content['raises']`): what it is for, the amount or why it is open, the
+   kinds of money it can take, and where each kind leads. Not yet: an
+   application or an investor fit that belongs to one raise.
 3. **More kinds of funder.** For a language and integration product, public
    programmes and employers who pay for their staff are likely sources. The
    register holds foundations and a first few investors.
 
-The second and third are the next work, in that order.
+Next: tie applications and fit to a raise, then more kinds of funder.
 
 ## What Hirnli will not do
 
