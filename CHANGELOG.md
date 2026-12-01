@@ -39,6 +39,12 @@ changelog page renders that profile.
 - The organisation overview says "private" for an organisation that has no
   public page, instead of showing an address nobody can open.
 
+### Fixed
+
+- The Gesuch templates open again. Since the tools moved into the workspace
+  on 30 November, every template page answered with an error.
+- Each sign-in page has one main region, so a screen reader announces it once.
+
 ## 2026-11-30
 
 ### Added
