@@ -2,6 +2,7 @@
 
 import { type ReactNode } from 'react';
 import Link from 'next/link';
+import { useSitePath } from '@/lib/tenant/site-path';
 
 // ============================================================================
 // Button — Shared button component with consistent variants and sizes
@@ -56,7 +57,7 @@ export function Button({
   fullWidth = false,
   className,
   children,
-  href,
+  href: hrefAsWritten,
   disabled,
   type = 'button',
   onClick,
@@ -64,6 +65,12 @@ export function Button({
   rel,
   title,
 }: ButtonProps) {
+  // A link to one of the organisation's public pages is written as it is
+  // addressed on its own host (`/wirkung`) and rendered for where the button
+  // is shown: unchanged there, inside the preview in the workspace. Every
+  // other href comes back as it went in (src/lib/tenant/site-path-rule.ts).
+  const sitePath = useSitePath();
+  const href = hrefAsWritten ? sitePath(hrefAsWritten) : hrefAsWritten;
   const classes = cls(
     BASE,
     VARIANT_CLASSES[variant],

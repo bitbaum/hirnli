@@ -18,10 +18,18 @@ changelog page renders that profile.
   money it can take. Each kind shows where it leads in Hirnli and what the
   organisation's legal standing closes on the way.
 
+- An organisation's public pages can be read inside its workspace, as a
+  preview. A private organisation's members see what its public page would
+  look like; nobody else does.
+
 ### Changed
 
 - A generated document no longer calls an organisation charitable unless the
   organisation states a tax exemption of its own.
+- The workspace menu is four groups instead of one long row, which had run
+  under the organisation switcher on a laptop screen.
+- Links from the tools to an organisation's impact, finance and strategy pages
+  lead to that preview. They pointed at pages that did not exist there.
 - The organisation overview says "private" for an organisation that has no
   public page, instead of showing an address nobody can open.
 

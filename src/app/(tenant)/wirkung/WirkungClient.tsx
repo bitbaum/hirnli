@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import SiteLink from '@/components/layout/SiteLink';
 import PageHeader from '@/components/layout/PageHeader';
 import MetricCard from '@/components/metrics/MetricCard';
 import MetricGrid from '@/components/metrics/MetricGrid';
@@ -71,9 +71,9 @@ export default function WirkungClient() {
           <strong>Diese Seite zeigt:</strong> Impact-Kennzahlen (was bewirken wir?)
           <br />
           <strong>Finanzierung ansehen:</strong>{' '}
-          <Link href="/finanzen" className="text-success hover:underline font-medium">
+          <SiteLink href="/finanzen" className="text-success hover:underline font-medium">
             Finanzseite
-          </Link>{' '}
+          </SiteLink>{' '}
           zeigt, woher das Budget kommt.
         </p>
       </Callout>
@@ -279,9 +279,9 @@ export default function WirkungClient() {
       {/* Cross-reference */}
       <div className="mb-8 text-sm text-text-muted">
         Wie diese Wirkung entsteht, beschreibt unsere{' '}
-        <Link href="/strategie" className="font-medium text-primary hover:underline">
+        <SiteLink href="/strategie" className="font-medium text-primary hover:underline">
           Theory of Change auf der Strategie-Seite
-        </Link>
+        </SiteLink>
         .
       </div>
 

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import SiteLink from '@/components/layout/SiteLink';
 import type { StoryBridge as StoryBridgeType } from '@/lib/config/story-bridges';
 
 interface StoryBridgeProps {
@@ -36,7 +36,7 @@ export default function StoryBridge({ bridges }: StoryBridgeProps) {
 
       <div className={`grid grid-cols-1 gap-4 ${gridCols}`}>
         {bridges.map((bridge) => (
-          <Link
+          <SiteLink
             key={bridge.href}
             href={bridge.href}
             className="group block rounded-lg border border-border-default bg-surface-base p-5 transition-all hover:border-primary hover:shadow-md"
@@ -58,7 +58,7 @@ export default function StoryBridge({ bridges }: StoryBridgeProps) {
                 →
               </div>
             </div>
-          </Link>
+          </SiteLink>
         ))}
       </div>
     </div>

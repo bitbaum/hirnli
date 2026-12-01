@@ -4,7 +4,7 @@
  * All data from home-data.ts; all styling via design tokens.
  */
 
-import Link from 'next/link';
+import SiteLink from '@/components/layout/SiteLink';
 import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -18,12 +18,12 @@ export async function HeroSection() {
   const HERO = hero(await getTenant());
   return (
     <section className="mb-12 border-b border-border-subtle pb-10">
-      <Link
+      <SiteLink
         href="/plattform"
         className="mb-3 inline-block text-sm font-medium uppercase tracking-wider text-primary-text hover:underline"
       >
         {HERO.platformNote} →
-      </Link>
+      </SiteLink>
       <h1 className="text-3xl font-bold tracking-tight text-text-primary mb-3 md:text-5xl md:leading-tight">
         {HERO.name}
       </h1>
@@ -60,7 +60,7 @@ export async function PlatformGuide() {
       <h2 className="heading-page mb-6">{GUIDE_HEADING}</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {GUIDE_SECTIONS.filter((s) => !hidden.has(s.href)).map((s) => (
-          <Link key={s.href} href={s.href} className="group block">
+          <SiteLink key={s.href} href={s.href} className="group block">
             <Card className="transition-shadow hover:shadow-md">
               <div className="flex items-start gap-3">
                 <div className="text-2xl flex-shrink-0" aria-hidden="true">
@@ -80,7 +80,7 @@ export async function PlatformGuide() {
                 </div>
               </div>
             </Card>
-          </Link>
+          </SiteLink>
         ))}
       </div>
     </section>

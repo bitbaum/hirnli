@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import SiteLink from '@/components/layout/SiteLink';
 import Card from '@/components/ui/Card';
 import { HUB_SPACE_DISPLAY } from '@/lib/config/projections';
 
@@ -40,12 +40,12 @@ export default function SolutionGrid() {
                   <strong>Aber:</strong> Raum allein reicht nicht — siehe Punkt 2.
                 </p>
               </div>
-              <Link
+              <SiteLink
                 href="/wie-wir-arbeiten"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
               >
                 🔧 Wie wir arbeiten →
-              </Link>
+              </SiteLink>
             </div>
           </div>
         </Card>
@@ -90,12 +90,12 @@ export default function SolutionGrid() {
                   </ul>
                 </div>
               </div>
-              <Link
+              <SiteLink
                 href="/wirkung"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-pillar-vision hover:text-pillar-vision transition-colors"
               >
                 🌱 Wirkung & Impact ansehen →
-              </Link>
+              </SiteLink>
             </div>
           </div>
         </Card>

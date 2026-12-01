@@ -84,6 +84,11 @@ workspace.
 A new organisation is **private**: it has a workspace and nothing else. Nobody
 who is not a member can see that it exists.
 
+Its members can still read its showcase pages, inside the workspace at
+`/o/<organisation>/seite/…`: the same pages, rendered as a preview. Every
+link on a showcase page goes through one rule (`src/lib/tenant/site-path-rule.ts`),
+so the same page works on the organisation's own host and in the preview.
+
 An organisation can be **public**: its own host then serves its showcase (who
 it is, what it achieves, its numbers), written for a funder evaluating it.
 Being public is a decision an owner of the organisation takes, and can take

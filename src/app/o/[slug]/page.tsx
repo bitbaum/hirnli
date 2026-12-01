@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOrgAccess } from '@/lib/auth/access';
 import { db } from '@/lib/db/client';
@@ -11,6 +12,7 @@ import { getFunderProfile } from '@/lib/funder/repo';
 import { getTenantById } from '@/lib/tenant/resolve';
 import { getRaises } from '@/lib/content/raises-source';
 import { parseVisibility } from '@/lib/tenant/visibility';
+import { sitePreviewBase } from '@/lib/tenant/site-path-rule';
 import { LegalStandingNotice } from '@/components/foundation/LegalStandingNotice';
 
 export async function generateMetadata({
@@ -119,6 +121,12 @@ export default async function OrgHome({ params }: { params: Promise<{ slug: stri
             ) : (
               'Privat: nur Mitglieder sehen diese Organisation'
             )}
+            <Link
+              href={sitePreviewBase(access.orgSlug)}
+              className="mt-1 block font-medium text-primary hover:underline"
+            >
+              Vorschau ansehen
+            </Link>
           </dd>
         </div>
       </dl>
@@ -169,20 +177,18 @@ export default async function OrgHome({ params }: { params: Promise<{ slug: stri
         </Button>
       </div>
 
-      {domain?.host && (
-        <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3">
+        {/* The tools are here in the workspace, whatever the organisation's
+            own host does. Its public site is offered only when there is one. */}
+        <Button href={`/o/${access.orgSlug}/fundraising/stiftungen`} variant="secondary">
+          Stiftungen durchsuchen
+        </Button>
+        {isPublic && domain?.host ? (
           <Button href={`https://${domain.host}`} target="_blank">
             Zur eigenen Seite →
           </Button>
-          <Button
-            href={`https://${domain.host}/fundraising/stiftungen`}
-            variant="secondary"
-            target="_blank"
-          >
-            Stiftungen durchsuchen
-          </Button>
-        </div>
-      )}
+        ) : null}
+      </div>
     </div>
   );
 }

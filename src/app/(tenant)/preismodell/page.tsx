@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import SiteLink from '@/components/layout/SiteLink';
 import Callout from '@/components/ui/Callout';
 import PageHeader from '@/components/layout/PageHeader';
 import ContentNotPublished from '@/components/layout/ContentNotPublished';
@@ -118,9 +118,9 @@ export default async function PreismodellPage() {
               Vorstand
             </Badge>{' '}
             = Vorstandsentscheidung Januar 2025 |{' '}
-            <Link href="/methodik#pricing-model" className="text-primary hover:underline">
+            <SiteLink href="/methodik#pricing-model" className="text-primary hover:underline">
               Vollständige Methodik
-            </Link>
+            </SiteLink>
           </div>
         </Card>
       </section>
@@ -249,9 +249,9 @@ export default async function PreismodellPage() {
           <div className="mt-4 rounded-lg border-l-4 border-primary bg-surface-raised p-3 text-sm text-text-muted">
             <strong>Quelle aller Zielwerte:</strong> Vorstandsentscheidung Januar 2025. Basiert auf
             Schätzungen, nicht auf historischen Daten.{' '}
-            <Link href="/methodik#pricing-model" className="text-primary hover:underline">
+            <SiteLink href="/methodik#pricing-model" className="text-primary hover:underline">
               Vollständige Methodik
-            </Link>
+            </SiteLink>
           </div>
         </Card>
 

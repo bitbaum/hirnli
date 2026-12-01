@@ -5,7 +5,7 @@
  */
 'use client';
 
-import Link from 'next/link';
+import SiteLink from '@/components/layout/SiteLink';
 import PageHeader from '@/components/layout/PageHeader';
 import NumberInspector from '@/components/metrics/NumberInspector';
 import Card from '@/components/ui/Card';
@@ -82,9 +82,9 @@ export default function FinanzenClient() {
           <strong>Diese Seite zeigt:</strong> Einnahmen & Ausgaben (woher kommt das Geld?)
           <br />
           <strong>Impact ansehen:</strong>{' '}
-          <Link href="/wirkung" className="text-primary hover:underline font-medium">
+          <SiteLink href="/wirkung" className="text-primary hover:underline font-medium">
             Wirkungsseite
-          </Link>{' '}
+          </SiteLink>{' '}
           zeigt, was wir mit dem Geld bewirken.
         </p>
       </Card>
