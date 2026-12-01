@@ -62,7 +62,10 @@ beforeAll(async () => {
     [await hashPassword(PASSWORD)],
   );
   state.db = drizzle(pg, { schema: await import('@/lib/db/schema') });
-});
+  // Booting PGlite, two migrations and a scrypt hash: ~2 s idle, past Vitest's
+  // 10 s hook default when the merge check shares the machine with another
+  // repo's check (hirnli#227, 2026-12-01). Slow is not wrong here.
+}, 60_000);
 
 afterAll(async () => pg?.close());
 
