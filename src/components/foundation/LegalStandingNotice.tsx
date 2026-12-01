@@ -13,7 +13,7 @@ export function LegalStandingNotice({
 }: {
   tenant: Pick<Tenant, 'name' | 'hasLegalEntity' | 'taxExemption'>;
   /** Show one kind of funding only, on a page that lists that kind. */
-  only?: 'tax-exempt-grants' | 'equity';
+  only?: 'tax-exempt-grants' | 'public-programmes' | 'equity';
   className?: string;
 }) {
   const standing = legalStanding(tenant);
@@ -41,10 +41,12 @@ export function LegalStandingNotice({
           </li>
         ))}
       </ul>
-      <p className="mt-2">
-        Ob eine einzelne Stiftung einen Rechtsträger oder eine Steuerbefreiung verlangt, steht in
-        ihren Richtlinien. Die Listen hier sind bis dahin Leselisten.
-      </p>
+      {only === 'tax-exempt-grants' || !only ? (
+        <p className="mt-2">
+          Ob eine einzelne Stiftung einen Rechtsträger oder eine Steuerbefreiung verlangt, steht in
+          ihren Richtlinien. Die Listen hier sind bis dahin Leselisten.
+        </p>
+      ) : null}
       <p className="mt-2">Ein Rechtsträger würde möglich machen:</p>
       <ul className="mt-1 list-disc pl-5">
         {standing.unlocks.map((u) => (

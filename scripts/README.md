@@ -25,6 +25,8 @@ here is operations.
 | `pnpm run screen` | `foundation-screen.ts` | Phase-1 LLM screening |
 | `pnpm run screen:org -- --org <id>` | `org-screen.ts` | Keyword screen of a register snapshot with one organisation's own themes (`org-context/<id>/themes.json`); reads and writes no database |
 | `pnpm run investors:import -- <file>` | `investor-import.ts` | Validate a hand-curated, sourced investor list; dry run unless `--write` |
+| `pnpm exec tsx scripts/programme-import.ts <file>` | `programme-import.ts` | Validate the hand-curated public programme list; dry run unless `--write` |
+| `pnpm exec tsx scripts/programme-verify.ts <file>` | `programme-verify.ts` | Read every cited programme page again; fail when a quoted sentence is gone |
 | `pnpm run org-content:put -- --org <id> --key <key>` | `org-content-put.ts` | Validate and store one block from `org-context/<id>/<key>.json` (`themes`, `triage-brief`, `raise-profile`); dry run unless `--write` |
 | `pnpm run research:queue` | `foundation-research-queue.ts` | Build research candidate queue |
 | `pnpm run research:foundation` | `foundation-research-assistant.ts` | Per-foundation research prompt |

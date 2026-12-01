@@ -563,4 +563,24 @@ export const investors = pgTable(
   }),
 );
 
+/**
+ * Public funding programmes: federal, cantonal, municipal, European. Curated
+ * by hand like the investors; `data` is validated by programmeSchema on read.
+ */
+export const programmes = pgTable(
+  'fundraising_programmes',
+  {
+    /** kebab-case slug. Equals `data.id`. */
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    data: jsonb('data').notNull(),
+    archived: boolean('archived').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => ({
+    byArchived: index('fund_programmes_archived_idx').on(table.archived),
+  }),
+);
+
 export type InvestorRow = typeof investors.$inferSelect;
