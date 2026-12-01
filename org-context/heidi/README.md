@@ -140,9 +140,9 @@ like this one:
 
 1. **A seeker without a legal entity.** Built on 2026-12-01: the form accepts
    "no legal entity yet", and the funder lists say what that closes and why.
-2. **What the money is for.** A raise profile describes the organisation. A
-   funder pays for something specific (a year of native-speaker checking, the
-   listening lab), with an amount. Hirnli has no place for that yet.
+2. **What the money is for.** Built on 2026-12-01 as "Vorhaben": one entry per
+   thing to be funded, with its amount or why it is open. Which of Heidi's
+   roadmap items become a Vorhaben, and for how much, is the owner's to write.
 3. **Funders that are neither foundations nor investors.** For a language and
    integration product, public programmes (canton, city, federal integration
    funding) and employers who pay for their staff are likely sources. The

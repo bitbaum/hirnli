@@ -13,6 +13,11 @@ changelog page renders that profile.
   is one (foundations that require a tax exemption, shares for investors), why,
   and what a legal entity would open.
 
+- Vorhaben: an organisation writes down what it wants money for, one entry per
+  thing to be funded, with the amount (or why it is still open) and the kinds of
+  money it can take. Each kind shows where it leads in Hirnli and what the
+  organisation's legal standing closes on the way.
+
 ### Changed
 
 - A generated document no longer calls an organisation charitable unless the

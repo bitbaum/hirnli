@@ -9,6 +9,7 @@ import { hasStories } from '@/lib/content/stories-source';
 import { hasBudget } from '@/lib/content/budget-source';
 import { getFunderProfile } from '@/lib/funder/repo';
 import { getTenantById } from '@/lib/tenant/resolve';
+import { getRaises } from '@/lib/content/raises-source';
 import { parseVisibility } from '@/lib/tenant/visibility';
 import { LegalStandingNotice } from '@/components/foundation/LegalStandingNotice';
 
@@ -86,6 +87,8 @@ export default async function OrgHome({ params }: { params: Promise<{ slug: stri
     .where(eq(orgProfiles.orgId, access.orgSlug))
     .limit(1);
   const isPublic = parseVisibility(profileRow?.visibility) === 'public';
+  const raises = await getRaises(access.orgSlug);
+  const openRaises = raises.filter((r) => r.status === 'open');
   const [storyWritten, budgetWritten] = await Promise.all([hasStories(tenant), hasBudget(tenant)]);
 
   return (
@@ -121,6 +124,24 @@ export default async function OrgHome({ params }: { params: Promise<{ slug: stri
       </dl>
 
       <LegalStandingNotice tenant={tenant} className="mt-2" />
+
+      {/* A funder pays for something specific. Until the organisation has
+          said what, the lists of funders have nothing to be matched against. */}
+      <div className="rounded-lg border border-border-default p-4">
+        <h2 className="font-semibold text-text-primary">Vorhaben</h2>
+        <p className="mt-1 text-sm text-text-secondary">
+          {openRaises.length > 0
+            ? `${openRaises.length} offen: ${openRaises.map((r) => r.title).join(', ')}`
+            : raises.length > 0
+              ? `${raises.length} festgehalten, keines als offen geführt.`
+              : 'Noch nicht festgehalten, wofür Sie Geld suchen.'}
+        </p>
+        <div className="mt-3">
+          <Button href={`/o/${access.orgSlug}/fundraising/vorhaben`} variant="secondary">
+            {raises.length > 0 ? 'Vorhaben ansehen' : 'Erstes Vorhaben festhalten'}
+          </Button>
+        </div>
+      </div>
 
       {/* The one thing that decides whether the product works for them: a
           Gesuch is composed from the story block, and a tenant without one

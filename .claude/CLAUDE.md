@@ -41,8 +41,9 @@ src/
 │   ├── (platform)/                # Product chrome: /plattform, /start, /registrieren, /anmelden
 │   ├── (share)/gesuch/share/[token]/  # Chrome-less public share pages (HMAC-protected)
 │   ├── o/[slug]/                  # THE WORKSPACE: one organisation's tools and data, members only
-│   │   ├── fundraising/           # Hub, stiftungen/[foundation] (+ gesuch), investoren/[investor],
-│   │   │                          #   applications, hub, bildung, scoring-methodik, gesuch-vorlagen
+│   │   ├── fundraising/           # Hub, vorhaben (what the money is for), stiftungen/[foundation]
+│   │   │                          #   (+ gesuch), investoren/[investor], applications, hub, bildung,
+│   │   │                          #   scoring-methodik, gesuch-vorlagen
 │   │   ├── inhalte/, mitglieder/  # What the organisation says about itself; who is in it
 │   │   └── api/                   # Its data routes (every handler starts with requireOrgApi)
 │   └── (tenant)/                  # An organisation's PUBLIC pages, on its own host, only if it is public
