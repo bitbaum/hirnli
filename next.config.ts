@@ -33,8 +33,25 @@ const LEGACY_REDIRECTS = [
   { source: '/en/platform', destination: '/plattform' },
 ].map((r) => ({ ...r, permanent: true }));
 
+/** True when the build runs inside `pnpm run verify`. */
+const VERIFY_BUILD = process.env.VERIFY_BUILD === '1';
+
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Inside `pnpm run verify` only (VERIFY_BUILD=1), the build is trimmed to fit
+  // the 2.5 GB the shared merge runner allows one check (bitbaum/forge-ops
+  // tiers.conf). Measured 2026-12-01 at 4 CPUs: 2.76 GB untrimmed. The deploy
+  // build sets nothing and is unchanged. Next's guide: "Memory usage".
+  typescript: {
+    // verify runs `tsc --noEmit` three steps earlier and stops on any type
+    // error; a second check inside the build added ~0.8 GB beside the compiler.
+    ignoreBuildErrors: VERIFY_BUILD,
+  },
+  experimental: {
+    // One page worker instead of one per spare CPU (~230 MB each): the 23
+    // static pages take a quarter of a second either way.
+    ...(VERIFY_BUILD ? { cpus: 1 } : {}),
+  },
   serverExternalPackages: ['pg'],
   turbopack: {
     root: __dirname,
