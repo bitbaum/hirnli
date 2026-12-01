@@ -36,6 +36,10 @@ into this file.
   forge merge check (`forge/verify`) is the only merge path. Never merge by hand, through the
   merge API, with `--auto` or with an admin bypass, and never force-push a
   shared branch.
+- **Changelog entries are fragments.** A pull request adds
+  `changes/<YYYY-MM-DD>-<slug>.md` and never edits `CHANGELOG.md`; one batched
+  pull request a day folds them in (`pnpm run changelog:fold`,
+  `changes/README.md`). Parallel changes then do not conflict.
 - **Nothing made up.** A fact on a page or in a doc needs a source that was
   opened; where there is none, the line is removed or softened. A gap is
   filled with sourced data, never with a guess.
