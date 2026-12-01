@@ -104,8 +104,11 @@ operator's pages (`data/programmes/seed-*.json`, shape in
 fact the page does not state is named in `notSourced` with the reason, and a
 programme looked for and not entered is listed in `dropped` with the reason.
 
-- **Import:** `pnpm exec tsx scripts/programme-import.ts <file>` (dry run unless
-  `--write`).
+- **First load:** migration `0024` inserts the rows of
+  `data/programmes/seed-2026-12-01.json` with the deploy (a test keeps the two
+  identical; existing rows are never overwritten).
+- **Later readings:** `pnpm exec tsx scripts/programme-import.ts <file>` (dry
+  run unless `--write`).
 - **Re-check:** `pnpm exec tsx scripts/programme-verify.ts <file>` reads every
   cited page again and fails when a quoted sentence is no longer on it.
   Programme rules change with each period (the canton of Zurich's integration

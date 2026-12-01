@@ -143,3 +143,23 @@ describe('the re-check script reads pages as a reader does', () => {
     );
   });
 });
+
+describe('the programmes load with the deploy', () => {
+  const sql = readFileSync('src/lib/db/migrations/0024_programmes_seed.sql', 'utf-8');
+  const rows = [
+    ...sql.matchAll(/\('([a-z0-9-]+)', '((?:[^']|'')*)', \$prog\$([\s\S]*?)\$prog\$::jsonb\)/g),
+  ].map((m) => ({ id: m[1], name: m[2].replace(/''/g, "'"), data: JSON.parse(m[3]) }));
+
+  it('the migration holds exactly the rows of the sourced data file', () => {
+    expect(rows.map((r) => r.id)).toEqual(seed.programmes.map((p) => p.id));
+    for (const [i, p] of seed.programmes.entries()) {
+      expect(rows[i].name).toBe(p.name);
+      expect(programmeSchema.parse(rows[i].data)).toEqual(p);
+    }
+  });
+
+  it('never overwrites a row a later reading has updated', () => {
+    expect(sql).toMatch(/ON CONFLICT \("id"\) DO NOTHING;/);
+    expect(sql).not.toMatch(/DO UPDATE/);
+  });
+});
