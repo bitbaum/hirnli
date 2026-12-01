@@ -26,7 +26,7 @@ export default async function StartPage() {
   if (orgs.length === 1) redirect(`/o/${orgs[0].slug}`);
 
   return (
-    <main className="mx-auto w-full max-w-lg px-4 py-16">
+    <div className="mx-auto w-full max-w-lg px-4 py-16">
       <h1 className="text-2xl font-bold tracking-tight text-text-primary">Organisation wählen</h1>
 
       {orgs.length === 0 ? (
@@ -56,6 +56,6 @@ export default async function StartPage() {
           ))}
         </ul>
       )}
-    </main>
+    </div>
   );
 }

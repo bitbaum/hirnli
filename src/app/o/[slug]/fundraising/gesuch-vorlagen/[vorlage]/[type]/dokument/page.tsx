@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getTenant } from '@/lib/tenant/resolve';
 import { resolveTypeLabel } from '@/lib/config/foundations';
-import { getSchwerpunktTemplate, getSchwerpunktStaticParams } from '@/lib/config/gesuch-templates';
+import { getSchwerpunktTemplate } from '@/lib/config/gesuch-templates';
 import { SCHWERPUNKTE, isSchwerpunktId } from '@/lib/config/schwerpunkte';
 import { composeGesuchDokument } from '@/lib/domain/gesuch-composer';
 import { loadTenantStory } from '@/lib/content/story-engine';
@@ -16,9 +16,10 @@ interface Props {
   params: Promise<{ slug: string; vorlage: string; type: string }>;
 }
 
-export async function generateStaticParams() {
-  return getSchwerpunktStaticParams();
-}
+// Per request: the page reads the organisation from the workspace URL.
+// It was pre-generated before the tools moved into the workspace, and every
+// request then failed with DYNAMIC_SERVER_USAGE (found 2026-12-01).
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tenant = await getTenant();

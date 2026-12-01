@@ -30,7 +30,7 @@ export default async function OwnerLinkPage({
   const grant = named && named === session.user.id ? await grantPlatformOwner(named) : null;
 
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 py-16">
+    <div className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 py-16">
       {grant ? (
         <>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary">
@@ -55,6 +55,6 @@ export default async function OwnerLinkPage({
           <Button href="/konto">Zum Konto</Button>
         </>
       )}
-    </main>
+    </div>
   );
 }
