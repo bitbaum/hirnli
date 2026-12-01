@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import SiteLink from '@/components/layout/SiteLink';
 import Card from '@/components/ui/Card';
 import { buildResources } from '../data';
 import { useWorkspacePath } from '@/lib/tenant/useWorkspacePath';
@@ -13,7 +13,7 @@ export default function KeyResources({ foundationCount }: { foundationCount: num
       <h2 className="mb-4 heading-subsection">Wichtige Ressourcen</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {resources.map((resource) => (
-          <Link
+          <SiteLink
             key={resource.href}
             href={resource.href}
             className="block"
@@ -28,7 +28,7 @@ export default function KeyResources({ foundationCount }: { foundationCount: num
                 {resource.external ? '↓' : '→'}
               </span>
             </Card>
-          </Link>
+          </SiteLink>
         ))}
       </div>
     </section>

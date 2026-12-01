@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import SiteLink from '@/components/layout/SiteLink';
 import Card from '@/components/ui/Card';
 import PageHeader from '@/components/layout/PageHeader';
 import MetricCard from '@/components/metrics/MetricCard';
@@ -111,7 +111,7 @@ export default function DashboardClient() {
       {/* Navigation */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {DASHBOARD_QUICKLINKS.map((link) => (
-          <Link
+          <SiteLink
             key={link.href}
             href={link.href}
             className="block transition-all hover:no-underline"
@@ -126,7 +126,7 @@ export default function DashboardClient() {
                 <span className="block text-sm text-text-secondary">{link.desc}</span>
               </div>
             </Card>
-          </Link>
+          </SiteLink>
         ))}
       </div>
 

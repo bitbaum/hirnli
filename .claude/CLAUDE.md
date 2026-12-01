@@ -45,6 +45,7 @@ src/
 │   │   │                          #   (+ gesuch), investoren/[investor], applications, hub, bildung,
 │   │   │                          #   scoring-methodik, gesuch-vorlagen
 │   │   ├── inhalte/, mitglieder/  # What the organisation says about itself; who is in it
+│   │   ├── seite/                 # Its public pages as a preview: re-exports of (tenant)/**, never copies
 │   │   └── api/                   # Its data routes (every handler starts with requireOrgApi)
 │   └── (tenant)/                  # An organisation's PUBLIC pages, on its own host, only if it is public
 │       ├── page.tsx               # Dashboard

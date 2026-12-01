@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import SiteLink from '@/components/layout/SiteLink';
 import Badge from '@/components/ui/Badge';
 import Card from '@/components/ui/Card';
 import { formatPercent } from '@/lib/utils/format';
@@ -55,9 +55,9 @@ export default function MetricCard({
 
   if (href) {
     return (
-      <Link href={href} className={`block ${INTERACTIVE_TILE} ${className}`}>
+      <SiteLink href={href} className={`block ${INTERACTIVE_TILE} ${className}`}>
         {content}
-      </Link>
+      </SiteLink>
     );
   }
 

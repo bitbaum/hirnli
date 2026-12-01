@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import SiteLink from '@/components/layout/SiteLink';
 import PageHeader from '@/components/layout/PageHeader';
 import Card from '@/components/ui/Card';
 import NumberInspector from '@/components/metrics/NumberInspector';
@@ -68,7 +68,7 @@ export default function FundraisingClient({
       {/* Quick actions */}
       <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {QUICK_ACTIONS.map(({ href, label }) => (
-          <Link
+          <SiteLink
             key={href}
             href={wp(href)}
             className="flex items-center justify-between rounded-lg border border-border-default bg-surface-base px-5 py-4 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-raised"
@@ -77,7 +77,7 @@ export default function FundraisingClient({
             <span aria-hidden="true" className="text-text-tertiary">
               →
             </span>
-          </Link>
+          </SiteLink>
         ))}
       </div>
 
@@ -124,12 +124,12 @@ export default function FundraisingClient({
               ))}
             </div>
             <div className="mt-4">
-              <Link
+              <SiteLink
                 href="/strategie#community-tech-space"
                 className="text-sm font-medium text-primary hover:underline"
               >
                 Vollständige Vision & Strategie →
-              </Link>
+              </SiteLink>
             </div>
           </Card>
         </section>

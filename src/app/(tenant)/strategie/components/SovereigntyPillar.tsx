@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import SiteLink from '@/components/layout/SiteLink';
 import { PILLAR_COLORS, type PillarColorScheme } from '../pillar-colors';
 
 interface SovereigntyPillarProps {
@@ -88,7 +88,7 @@ export default function SovereigntyPillar({
               <h4 className={`heading-detail ${colors.text} mb-2`}>Mehr erfahren:</h4>
               <div className="space-y-2">
                 {relatedPages.map((page, idx) => (
-                  <Link
+                  <SiteLink
                     key={idx}
                     href={page.href}
                     className={`
@@ -99,7 +99,7 @@ export default function SovereigntyPillar({
                   >
                     <div className={`heading-detail ${colors.text}`}>{page.title}</div>
                     <div className={`text-sm ${colors.text} mt-0.5`}>{page.reason}</div>
-                  </Link>
+                  </SiteLink>
                 ))}
               </div>
             </div>

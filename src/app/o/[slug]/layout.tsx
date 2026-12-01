@@ -13,6 +13,8 @@ import { redirect } from 'next/navigation';
 import { getOrgAccess, getMyOrganizations, getSession } from '@/lib/auth/access';
 import { currentRequestPath, getTenantBranding, getTenantById } from '@/lib/tenant/resolve';
 import { TenantProvider } from '@/lib/tenant/TenantProvider';
+import { SiteBaseProvider } from '@/lib/tenant/site-path';
+import { sitePreviewBase } from '@/lib/tenant/site-path-rule';
 import { OrgSwitcher } from '@/components/org/OrgSwitcher';
 import { AppMasthead } from '@/components/layout/AppMasthead';
 import { AccountControl } from '@/components/layout/AccountControl';
@@ -53,22 +55,51 @@ export default async function OrgLayout({
   ]);
 
   const base = `o/${access.orgSlug}`;
+
+  // Four groups, not ten links in a row: at ten the row ran under the
+  // organisation switcher on a laptop screen.
+  const workspaceNav = [
+    {
+      label: 'Arbeit',
+      items: [
+        { path: base, label: 'Übersicht' },
+        { path: `${base}/fundraising/vorhaben`, label: 'Vorhaben' },
+        { path: `${base}/fundraising`, label: 'Fundraising' },
+      ],
+    },
+    {
+      label: 'Geldgeber',
+      items: [
+        { path: `${base}/fundraising/stiftungen`, label: 'Stiftungen' },
+        { path: `${base}/fundraising/investoren`, label: 'Investoren' },
+      ],
+    },
+    {
+      label: 'Gesuche',
+      items: [
+        { path: `${base}/fundraising/gesuche`, label: 'Gesuche' },
+        { path: `${base}/fundraising/applications`, label: 'Pipeline' },
+      ],
+    },
+    {
+      label: 'Organisation',
+      items: [
+        { path: `${base}/inhalte`, label: 'Inhalte' },
+        // A funder speaks for a register entry and has no pages of its own.
+        ...(access.kind === 'funder'
+          ? []
+          : [{ path: `${base}/seite`, label: 'Öffentliche Seite' }]),
+        { path: `${base}/mitglieder`, label: 'Mitglieder' },
+      ],
+    },
+  ];
   return (
     <div className="flex min-h-screen flex-col">
       <AppMasthead
         name={PLATFORM_BRAND.name}
         tagline={access.orgName}
-        navItems={[
-          { path: base, label: 'Übersicht' },
-          { path: `${base}/fundraising`, label: 'Fundraising' },
-          { path: `${base}/fundraising/vorhaben`, label: 'Vorhaben' },
-          { path: `${base}/fundraising/stiftungen`, label: 'Stiftungen' },
-          { path: `${base}/fundraising/investoren`, label: 'Investoren' },
-          { path: `${base}/fundraising/gesuche`, label: 'Gesuche' },
-          { path: `${base}/fundraising/applications`, label: 'Pipeline' },
-          { path: `${base}/inhalte`, label: 'Inhalte' },
-          { path: `${base}/mitglieder`, label: 'Mitglieder' },
-        ]}
+        navItems={workspaceNav.flatMap((g) => g.items)}
+        navGroups={workspaceNav}
         actions={
           <>
             <OrgSwitcher
@@ -87,7 +118,13 @@ export default async function OrgLayout({
       />
       <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
         <TenantProvider tenant={tenant} branding={branding} themes={themes.themes}>
-          {children}
+          {/* The organisation's public pages are previewed at /o/<slug>/seite.
+              With this base a link written as `/wirkung` leads there from the
+              tools and from the preview's own pages, instead of to a path the
+              platform's host does not have (src/lib/tenant/site-path-rule.ts). */}
+          <SiteBaseProvider base={sitePreviewBase(access.orgSlug)} workspaceSlug={access.orgSlug}>
+            {children}
+          </SiteBaseProvider>
         </TenantProvider>
       </main>
     </div>

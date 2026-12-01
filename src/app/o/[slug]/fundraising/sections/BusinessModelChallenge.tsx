@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import SiteLink from '@/components/layout/SiteLink';
 import Card from '@/components/ui/Card';
 import Callout from '@/components/ui/Callout';
 
@@ -40,9 +40,9 @@ export default function BusinessModelChallenge() {
 
           <p className="text-text-primary leading-relaxed mb-0">
             Detaillierte Finanzdaten sind verfügbar im{' '}
-            <Link href="/finanzen" className="underline">
+            <SiteLink href="/finanzen" className="underline">
               Finanzen-Bereich
-            </Link>{' '}
+            </SiteLink>{' '}
             — alle Zahlen aus Kivitendo, klickbar mit Quellenangabe.
           </p>
         </div>

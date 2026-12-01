@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import SiteLink from '@/components/layout/SiteLink';
 import { BPL_TOTAL_COST_PER_YEAR } from '@/lib/config/team';
 import { PEOPLE_REACHED_PER_YEAR } from '@/lib/config/projections';
 import { formatNumber } from '@/lib/utils/format';
@@ -14,24 +14,24 @@ export default function BildungCTASection({ base }: { base: string }) {
           {PEOPLE_REACHED_PER_YEAR} Menschen/Jahr erreicht.
         </p>
         <div className="flex flex-col justify-center gap-3 sm:flex-row">
-          <Link
+          <SiteLink
             href={`${base}/fundraising`}
             className="rounded-lg bg-text-primary px-6 py-3 text-sm font-semibold text-surface-base transition-colors hover:bg-text-secondary"
           >
             Fundraising-Übersicht
-          </Link>
-          <Link
+          </SiteLink>
+          <SiteLink
             href={`${base}/fundraising/stiftungen`}
             className="rounded-lg border border-border-default bg-surface-base px-6 py-3 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-raised"
           >
             Passende Stiftungen finden
-          </Link>
-          <Link
+          </SiteLink>
+          <SiteLink
             href="/vision"
             className="rounded-lg border border-border-default bg-surface-base px-6 py-3 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-raised"
           >
             Gesamtstrategie 2030
-          </Link>
+          </SiteLink>
         </div>
       </div>
     </section>
