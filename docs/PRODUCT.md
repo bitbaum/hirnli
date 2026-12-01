@@ -129,7 +129,7 @@ reason. It is never filled in to make a form pass, and it never counts as a
 match (the funder model's rule: unknown is never a match).
 
 Heidi is the test of this, because Heidi has no legal entity, no stated seat
-and no amount yet (its profile is on the branch `feat/heidi-org`). What using Hirnli as Heidi
+and no amount yet (its profile is in `org-context/heidi/`). What using Hirnli as Heidi
 shows is missing:
 
 1. **"No legal entity" is a first-class answer** (built 2026-12-01). The form
@@ -143,13 +143,17 @@ shows is missing:
    one kind of money. One organisation has several. Each is written down under
    "Vorhaben" in the workspace (`src/lib/schemas/raise.ts`, stored as
    `org_content['raises']`): what it is for, the amount or why it is open, the
-   kinds of money it can take, and where each kind leads. Not yet: an
-   application or an investor fit that belongs to one raise.
+   kinds of money it can take, and where each kind leads. An application names
+   the Vorhaben it asks money for (`fundraising_applications.raise_id`, checked
+   against the organisation's own Vorhaben on every write), and the Vorhaben
+   page adds up what is asked for and granted against its target. The investor
+   match can be narrowed to one Vorhaben's amount, and the memo then says what
+   the money is for.
 3. **More kinds of funder.** For a language and integration product, public
    programmes and employers who pay for their staff are likely sources. The
    register holds foundations and a first few investors.
 
-Next: tie applications and fit to a raise, then more kinds of funder.
+Next: more kinds of funder.
 
 ## What Hirnli will not do
 

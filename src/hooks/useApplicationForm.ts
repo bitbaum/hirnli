@@ -22,6 +22,8 @@ export interface ApplicationFormFields {
   priorityLevel: string;
   assignedTo: string;
   projectFocus: string;
+  /** A Vorhaben id, or '' for none. */
+  raiseId: string;
   customizationNotes: string;
   contactDate: string;
   submissionDate: string;
@@ -38,6 +40,7 @@ const EMPTY_FIELDS: ApplicationFormFields = {
   priorityLevel: '',
   assignedTo: '',
   projectFocus: '',
+  raiseId: '',
   customizationNotes: '',
   contactDate: '',
   submissionDate: '',
@@ -55,6 +58,7 @@ export function initFieldsFromApplication(app: Application): ApplicationFormFiel
     priorityLevel: app.priorityLevel?.toString() ?? '',
     assignedTo: app.assignedTo ?? '',
     projectFocus: app.projectFocus ?? '',
+    raiseId: app.raiseId ?? '',
     customizationNotes: app.customizationNotes ?? '',
     contactDate: normalizeDateInput(app.contactDate),
     submissionDate: normalizeDateInput(app.submissionDate),
@@ -73,6 +77,7 @@ export function buildPatchPayload(fields: ApplicationFormFields) {
     priorityLevel: fields.priorityLevel ? Number(fields.priorityLevel) : null,
     assignedTo: fields.assignedTo || null,
     projectFocus: fields.projectFocus || null,
+    raiseId: fields.raiseId || null,
     customizationNotes: fields.customizationNotes || null,
     contactDate: fields.contactDate || null,
     submissionDate: fields.submissionDate || null,

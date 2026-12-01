@@ -33,7 +33,7 @@ const BUDGET: Record<string, number> = {
   // Reached zero and removed from this list, so a reappearance is caught by the
   // "no new spelling" case rather than by a budget of 0: ORG_PROFILE,
   // SHARED_ORG_NUMBERS, and the route named after one customer's project.
-  'Revamp-IT': 60,
+  'Revamp-IT': 59,
   'revamp-it': 17,
   revampit: 8,
   // +1 on 2026-11-30: the product's own slug on Loki's public map

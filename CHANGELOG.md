@@ -10,6 +10,10 @@ changelog page renders that profile.
 
 - An owner can publish an organisation's pages, or make it private again, from
   the organisation's overview. Publishing asks for a confirmation first.
+- An application names the Vorhaben it asks money for. The Vorhaben page lists
+  them and adds up what has been asked for and granted against the target.
+- The investor list and memo can be worked out for one Vorhaben: its amount,
+  and in the memo what the money is for.
 - "We have no legal entity yet" is an answer when an organisation is created.
   Hirnli then says, wherever funders are listed, what stays closed until there
   is one (foundations that require a tax exemption, shares for investors), why,

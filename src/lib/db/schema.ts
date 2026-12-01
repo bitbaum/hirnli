@@ -124,7 +124,12 @@ export const applications = pgTable(
 
     // Application details
     requestedAmount: integer('requested_amount'), // CHF
-    projectFocus: text('project_focus'), // Which Revamp-IT program (Werkstatt Ausbau, etc.)
+    projectFocus: text('project_focus'), // Free text, from before Vorhaben existed
+    /**
+     * The Vorhaben this application asks money for: an id in the organisation's
+     * org_content['raises'], checked on every write. Null: none named.
+     */
+    raiseId: text('raise_id'),
     customizationNotes: text('customization_notes'), // Notes on how Gesuch was personalized
 
     // Timeline
@@ -160,6 +165,7 @@ export const applications = pgTable(
     byFoundation: index('fund_applications_foundation_idx').on(table.foundationId),
     byStatus: index('fund_applications_status_idx').on(table.status),
     byOrg: index('fund_applications_org_idx').on(table.orgId),
+    byOrgRaise: index('fund_applications_org_raise_idx').on(table.orgId, table.raiseId),
   }),
 );
 

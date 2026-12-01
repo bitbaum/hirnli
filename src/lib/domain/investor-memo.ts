@@ -70,6 +70,8 @@ export function composeInvestorMemo(
   profile: RaiseProfile,
   investor: Investor,
   today: string,
+  /** The Vorhaben the memo is about, when one is chosen: it says what the money is for. */
+  raise?: { title: string; purpose: string },
 ): InvestorMemo {
   const fit = computeInvestorFit(investor, profile);
   const sections: MemoSection[] = [];
@@ -120,6 +122,7 @@ export function composeInvestorMemo(
   }
 
   const ask: MemoLine[] = [];
+  if (raise) ask.push({ text: `Wofür: ${raise.title}. ${raise.purpose}` });
   if (profile.stage) ask.push({ text: `Phase: ${STAGE_LABELS[profile.stage]}` });
   if (profile.amount) ask.push({ text: `Gesuchter Betrag: ${formatRange(profile.amount)}` });
   if (profile.legalEntity) ask.push({ text: `Rechtsträger: ${profile.legalEntity}` });

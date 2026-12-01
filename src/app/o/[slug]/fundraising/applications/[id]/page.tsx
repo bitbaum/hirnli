@@ -29,6 +29,7 @@ import {
   ApplicationOutcomeFields,
 } from '@/components/fundraising/ApplicationFormSections';
 import ApplicationFoundationCard from '@/components/fundraising/ApplicationFoundationCard';
+import { RaiseSelect } from '@/components/fundraising/RaiseSelect';
 
 interface ApplicationDetailProps {
   params: Promise<{ id: string }>;
@@ -161,6 +162,13 @@ export default function ApplicationDetailPage({ params }: ApplicationDetailProps
               </select>
             </div>
           </div>
+
+          <RaiseSelect
+            value={fields.raiseId}
+            onChange={(v) => updateField('raiseId', v)}
+            className={inputClass}
+            labelClassName={labelClass}
+          />
 
           <div className={FORM_GRID_2COL_CLASS}>
             <div>
