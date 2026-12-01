@@ -52,7 +52,7 @@ export default async function EinladungPage({ params }: { params: Promise<{ id: 
     session != null && session.user.email.toLowerCase() !== invite.email.toLowerCase();
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-16">
+    <div className="mx-auto w-full max-w-md px-4 py-16">
       <Card>
         <h1 className="heading-section">Einladung zu {invite.orgName}</h1>
         <p className="mt-3 text-text-secondary">
@@ -100,6 +100,6 @@ export default async function EinladungPage({ params }: { params: Promise<{ id: 
 
         {!spent && !expired && session && !wrongAccount && <AcceptForm invitationId={id} />}
       </Card>
-    </main>
+    </div>
   );
 }
