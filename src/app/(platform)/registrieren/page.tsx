@@ -22,7 +22,7 @@ export default async function SignUpPage({
 
   const labels = authLabelsFor(await getLocale());
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-col gap-5 px-4 py-16">
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-5 px-4 py-16">
       <h1 className="text-2xl font-bold tracking-tight text-text-primary">
         {labels.createAccount}
       </h1>
@@ -36,6 +36,6 @@ export default async function SignUpPage({
             : `/anmelden?next=${encodeURIComponent(destination)}`
         }
       />
-    </main>
+    </div>
   );
 }

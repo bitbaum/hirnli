@@ -275,7 +275,7 @@ export function getSchwerpunktTemplate(
   );
 }
 
-/** All valid Schwerpunkt route params (for generateStaticParams) */
+/** Every valid Schwerpunkt template address: one per theme and template type. */
 export function getSchwerpunktStaticParams(): { vorlage: string; type: string }[] {
   return SCHWERPUNKT_IDS.flatMap((s) =>
     SCHWERPUNKT_TEMPLATE_TYPES.map((t) => ({ vorlage: s, type: t })),

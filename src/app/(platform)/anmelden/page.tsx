@@ -38,7 +38,7 @@ export default async function SignInPage({
 
   const labels = authLabelsFor(await getLocale());
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-col gap-5 px-4 py-16">
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-5 px-4 py-16">
       <h1 className="text-2xl font-bold tracking-tight text-text-primary">
         {recovering ? (labels.recovery?.reset ?? labels.signIn) : labels.signIn}
       </h1>
@@ -49,6 +49,6 @@ export default async function SignInPage({
         signUpHref={withNext('/registrieren', destination)}
         initialError={Boolean(query.error)}
       />
-    </main>
+    </div>
   );
 }

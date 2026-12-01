@@ -24,7 +24,7 @@ export default async function CreateOrganizationPage() {
   if (!session) redirect('/anmelden');
 
   return (
-    <main className="mx-auto w-full max-w-lg px-4 py-16">
+    <div className="mx-auto w-full max-w-lg px-4 py-16">
       <h1 className="text-2xl font-bold tracking-tight text-text-primary">
         Organisation erstellen
       </h1>
@@ -34,6 +34,6 @@ export default async function CreateOrganizationPage() {
       </p>
 
       <CreateOrganizationForm platformHost={PLATFORM_HOST} defaultEmail={session.user.email} />
-    </main>
+    </div>
   );
 }
