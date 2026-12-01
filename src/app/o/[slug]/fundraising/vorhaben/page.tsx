@@ -13,7 +13,17 @@ import Badge from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { getRaises } from '@/lib/content/raises-source';
 import { legalStanding } from '@/lib/domain/legal-standing';
-import { doorsFor, formatAmount, type Door } from '@/lib/domain/raise-doors';
+import {
+  doorsFor,
+  formatAmount,
+  raiseProgress,
+  type Door,
+  type RaiseApplication,
+} from '@/lib/domain/raise-doors';
+import { and, eq, isNotNull } from 'drizzle-orm';
+import { db } from '@/lib/db/client';
+import { applications, foundations } from '@/lib/db/schema';
+import { getStatusConfig, isActiveApplication } from '@/lib/config/application-statuses';
 import { INSTRUMENT_LABELS, RAISE_STATUS_LABELS, type RaiseStatus } from '@/lib/schemas/raise';
 import { getTenant } from '@/lib/tenant/resolve';
 import { workspacePath } from '@/lib/tenant/workspace-path';
@@ -43,6 +53,33 @@ export default async function VorhabenPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const [raises, tenant] = await Promise.all([getRaises(), getTenant()]);
   const standing = legalStanding(tenant);
+
+  // Applications that name a Vorhaben, this organisation's only.
+  const linked = await db
+    .select({
+      id: applications.id,
+      raiseId: applications.raiseId,
+      status: applications.status,
+      requestedAmount: applications.requestedAmount,
+      awardedAmount: applications.awardedAmount,
+      foundationName: foundations.name,
+    })
+    .from(applications)
+    .leftJoin(foundations, eq(applications.foundationId, foundations.id))
+    .where(and(eq(applications.orgId, tenant.orgId), isNotNull(applications.raiseId)));
+  const byRaise = new Map<string, typeof linked>();
+  for (const row of linked) {
+    const list = byRaise.get(row.raiseId!) ?? [];
+    list.push(row);
+    byRaise.set(row.raiseId!, list);
+  }
+  const asProgressInput = (rows: typeof linked): RaiseApplication[] =>
+    rows.map((r) => ({
+      status: r.status,
+      active: isActiveApplication(r.status) && r.status !== 'accepted',
+      requestedAmount: r.requestedAmount,
+      awardedAmount: r.awardedAmount,
+    }));
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 md:px-0">
@@ -74,6 +111,13 @@ export default async function VorhabenPage({ params }: { params: Promise<{ slug:
                   <>Betrag offen: {raise.amountOpenBecause}</>
                 )}
               </p>
+
+              <RaiseApplications
+                slug={slug}
+                raise={raise}
+                rows={byRaise.get(raise.id) ?? []}
+                progress={raiseProgress(raise, asProgressInput(byRaise.get(raise.id) ?? []))}
+              />
 
               <ul className="mt-3 flex flex-col gap-1 text-sm">
                 {doorsFor(raise, standing).map((door) => (
@@ -112,6 +156,68 @@ export default async function VorhabenPage({ params }: { params: Promise<{ slug:
         <h2 className="mb-3 text-lg font-semibold text-text-primary">Neues Vorhaben</h2>
         <NewRaiseForm orgSlug={slug} />
       </section>
+    </div>
+  );
+}
+
+function chf(value: number): string {
+  return formatAmount({ currency: 'CHF', value });
+}
+
+/** The applications that ask money for one Vorhaben, and what they add up to. */
+function RaiseApplications({
+  slug,
+  raise,
+  rows,
+  progress,
+}: {
+  slug: string;
+  raise: { amount?: { currency: string; value: number } };
+  rows: {
+    id: string;
+    status: Parameters<typeof getStatusConfig>[0];
+    requestedAmount: number | null;
+    awardedAmount: number | null;
+    foundationName: string | null;
+  }[];
+  progress: ReturnType<typeof raiseProgress>;
+}) {
+  if (rows.length === 0) {
+    return (
+      <p className="mt-3 text-sm text-text-secondary">
+        Noch kein Gesuch diesem Vorhaben zugeordnet. Im Gesuch lässt sich das Vorhaben wählen.
+      </p>
+    );
+  }
+  return (
+    <div className="mt-3 rounded-lg bg-surface-raised p-3 text-sm">
+      <p className="text-text-primary">
+        {progress.applications} {progress.applications === 1 ? 'Gesuch' : 'Gesuche'},{' '}
+        {progress.active} laufend. Beantragt {chf(progress.requested)}
+        {progress.requestedUnknown > 0 ? ` (bei ${progress.requestedUnknown} ohne Betrag)` : ''},
+        zugesagt {chf(progress.awarded)}
+        {progress.covered !== null && raise.amount
+          ? ` von ${formatAmount(raise.amount as { currency: 'CHF'; value: number })} (${Math.round(progress.covered * 100)} %)`
+          : ''}
+        .
+      </p>
+      <ul className="mt-2 flex flex-col gap-1">
+        {rows.map((r) => (
+          <li key={r.id}>
+            <Link
+              href={workspacePath(slug, `/fundraising/applications/${r.id}`)}
+              className="underline"
+            >
+              {r.foundationName ?? 'Unbekannte Stiftung'}
+            </Link>{' '}
+            <span className="text-text-secondary">
+              · {getStatusConfig(r.status)?.label ?? r.status}
+              {r.requestedAmount ? ` · beantragt ${chf(r.requestedAmount)}` : ''}
+              {r.awardedAmount ? ` · zugesagt ${chf(r.awardedAmount)}` : ''}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

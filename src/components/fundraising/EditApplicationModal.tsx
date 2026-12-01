@@ -16,6 +16,7 @@ import {
 } from '@/lib/config/application-statuses';
 import { PRIORITY_CONFIG } from '@/lib/config/foundations';
 import { FORM_INPUT_CLASS, FORM_LABEL_CLASS, FORM_GRID_2COL_CLASS } from '@/lib/utils/form-classes';
+import { RaiseSelect } from './RaiseSelect';
 import { patchApplication } from '@/lib/api/applications';
 import { NET_ERR_SAVE, API_ERR_SAVE } from '@/lib/utils/errors';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
@@ -58,6 +59,7 @@ export function EditApplicationModal({
   const [priorityLevel, setPriorityLevel] = useState(init.priorityLevel);
   const [assignedTo, setAssignedTo] = useState(init.assignedTo);
   const [projectFocus, setProjectFocus] = useState(init.projectFocus);
+  const [raiseId, setRaiseId] = useState(init.raiseId);
   const [customizationNotes, setCustomizationNotes] = useState(init.customizationNotes);
   const [contactDate, setContactDate] = useState(init.contactDate);
   const [submissionDate, setSubmissionDate] = useState(init.submissionDate);
@@ -79,6 +81,7 @@ export function EditApplicationModal({
         priorityLevel,
         assignedTo,
         projectFocus,
+        raiseId,
         customizationNotes,
         contactDate,
         submissionDate,
@@ -167,6 +170,13 @@ export function EditApplicationModal({
               </select>
             </div>
           </div>
+
+          <RaiseSelect
+            value={raiseId}
+            onChange={setRaiseId}
+            className={FORM_INPUT_CLASS}
+            labelClassName={FORM_LABEL_CLASS}
+          />
 
           {/* Amounts row */}
           <div className={FORM_GRID_2COL_CLASS}>

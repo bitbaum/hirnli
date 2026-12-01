@@ -25,6 +25,8 @@ import { apiError } from '@/lib/api/route-helpers';
 import { composeFoundation, type AssessmentValues } from '@/lib/db/foundation-compose';
 import type { FoundationAssessmentRow } from '@/lib/db/schema';
 import { requireOrgApi, limitWrite } from '@/lib/auth/require';
+import { rejectUnknownRaise } from '@/lib/content/raises-source';
+import { raiseIdSchema } from '@/lib/schemas/raise';
 
 /**
  * The rich Foundation shape for the joined row, as this organisation sees it.
@@ -53,6 +55,7 @@ const updateApplicationSchema = z.object({
 
   requestedAmount: z.number().positive().optional().nullable(),
   projectFocus: z.string().optional().nullable(),
+  raiseId: raiseIdSchema.optional().nullable(),
   customizationNotes: z.string().optional().nullable(),
 
   contactDate: z.string().optional().nullable(),
@@ -174,6 +177,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
 
     const data = validation.data;
+
+    const badRaise = await rejectUnknownRaise(data.raiseId, ORG_ID);
+    if (badRaise) return badRaise;
 
     // Check required fields for status transitions
     if (data.status) {

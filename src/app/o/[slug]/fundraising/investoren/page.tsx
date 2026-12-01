@@ -9,6 +9,8 @@ import { getTenant } from '@/lib/tenant/resolve';
 import { LegalStandingNotice } from '@/components/foundation/LegalStandingNotice';
 import { getAllInvestors, getRaiseProfile } from '@/lib/db/investors-repo';
 import { compareFit, computeInvestorFit, STAGE_LABELS } from '@/lib/domain/investor-fit';
+import { formatAmount, profileForRaise } from '@/lib/domain/raise-doors';
+import { getRaises } from '@/lib/content/raises-source';
 
 export const metadata: Metadata = {
   title: 'Investoren',
@@ -17,13 +19,26 @@ export const metadata: Metadata = {
 
 export const dynamic = 'force-dynamic';
 
-export default async function InvestorenPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function InvestorenPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ vorhaben?: string }>;
+}) {
   const { slug } = await params;
-  const [investors, profile, tenant] = await Promise.all([
+  const { vorhaben } = await searchParams;
+  const [investors, orgProfile, tenant, raises] = await Promise.all([
     getAllInvestors(),
     getRaiseProfile(),
     getTenant(),
+    getRaises(),
   ]);
+
+  // Investors take shares, so only Vorhaben that can take a share are offered.
+  const equityRaises = raises.filter((r) => r.instruments.includes('equity'));
+  const selected = equityRaises.find((r) => r.id === vorhaben) ?? null;
+  const profile = orgProfile && selected ? profileForRaise(orgProfile, selected) : orgProfile;
 
   const rows = investors
     .map((investor) => ({ investor, fit: profile ? computeInvestorFit(investor, profile) : null }))
@@ -41,6 +56,41 @@ export default async function InvestorenPage({ params }: { params: Promise<{ slu
       />
 
       <LegalStandingNotice tenant={tenant} only="equity" />
+
+      {equityRaises.length > 0 ? (
+        <nav
+          aria-label="Passung für ein Vorhaben"
+          className="mb-6 flex flex-wrap items-center gap-2 text-sm"
+        >
+          <span className="text-text-secondary">Passung berechnen für:</span>
+          <Link
+            href={workspacePath(slug, '/fundraising/investoren')}
+            aria-current={selected ? undefined : 'page'}
+            className={`rounded-full border px-3 py-1 ${selected ? 'border-border-default' : 'border-text-primary font-semibold'}`}
+          >
+            die Organisation
+          </Link>
+          {equityRaises.map((r) => (
+            <Link
+              key={r.id}
+              href={workspacePath(
+                slug,
+                `/fundraising/investoren?vorhaben=${encodeURIComponent(r.id)}`,
+              )}
+              aria-current={selected?.id === r.id ? 'page' : undefined}
+              className={`rounded-full border px-3 py-1 ${selected?.id === r.id ? 'border-text-primary font-semibold' : 'border-border-default'}`}
+            >
+              {r.title}
+              {r.amount ? ` · ${formatAmount(r.amount)}` : ''}
+            </Link>
+          ))}
+        </nav>
+      ) : raises.length > 0 ? (
+        <p className="mb-6 text-sm text-text-secondary">
+          Keines Ihrer Vorhaben nimmt eine Beteiligung an. Investoren sind dafür nicht die
+          Geldgeber.
+        </p>
+      ) : null}
 
       {!profile && (
         <Callout color="warning" className="mb-6">
@@ -63,7 +113,10 @@ export default async function InvestorenPage({ params }: { params: Promise<{ slu
           {rows.map(({ investor, fit }) => (
             <li key={investor.id} className="border-b border-border-default last:border-b-0">
               <Link
-                href={workspacePath(slug, `/fundraising/investoren/${investor.id}`)}
+                href={workspacePath(
+                  slug,
+                  `/fundraising/investoren/${investor.id}${selected ? `?vorhaben=${encodeURIComponent(selected.id)}` : ''}`,
+                )}
                 className="flex min-h-11 flex-col gap-1 px-4 py-4 transition-standard hover:bg-surface-raised sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
                 <div className="min-w-0">

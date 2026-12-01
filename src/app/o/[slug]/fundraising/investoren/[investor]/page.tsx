@@ -10,6 +10,8 @@ import { SourcedFact, SourceNote } from '@/components/investor/SourcedFact';
 import { getInvestorBySlug, getRaiseProfile } from '@/lib/db/investors-repo';
 import { formatRange, REGION_LABELS, STAGE_LABELS } from '@/lib/domain/investor-fit';
 import { composeInvestorMemo } from '@/lib/domain/investor-memo';
+import { profileForRaise } from '@/lib/domain/raise-doors';
+import { getRaises } from '@/lib/content/raises-source';
 import { getTenant } from '@/lib/tenant/resolve';
 import { workspacePath } from '@/lib/tenant/workspace-path';
 import { formatDateCH } from '@/lib/utils/format';
@@ -18,6 +20,7 @@ export const dynamic = 'force-dynamic';
 
 interface Props {
   params: Promise<{ slug: string; investor: string }>;
+  searchParams: Promise<{ vorhaben?: string }>;
 }
 
 const KIND_LABELS = {
@@ -35,14 +38,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: investor ? investor.name : 'Investor nicht gefunden' };
 }
 
-export default async function InvestorDetailPage({ params }: Props) {
+export default async function InvestorDetailPage({ params, searchParams }: Props) {
   const { slug, investor: investorSlug } = await params;
-  const [investor, profile, tenant] = await Promise.all([
+  const { vorhaben } = await searchParams;
+  const [investor, orgProfile, tenant, raises] = await Promise.all([
     getInvestorBySlug(investorSlug),
     getRaiseProfile(),
     getTenant(),
+    getRaises(),
   ]);
   if (!investor) notFound();
+
+  // The match and the memo for one Vorhaben, when one was chosen on the list.
+  const selected =
+    raises.find((r) => r.id === vorhaben && r.instruments.includes('equity')) ?? null;
+  const profile = orgProfile && selected ? profileForRaise(orgProfile, selected) : orgProfile;
+  const listHref = workspacePath(
+    slug,
+    selected
+      ? `/fundraising/investoren?vorhaben=${encodeURIComponent(selected.id)}`
+      : '/fundraising/investoren',
+  );
 
   const today = new Date().toISOString().slice(0, 10);
   const memo = profile
@@ -51,6 +67,7 @@ export default async function InvestorDetailPage({ params }: Props) {
         profile,
         investor,
         today,
+        selected ?? undefined,
       )
     : null;
   const missing = investor.notSourced;
@@ -58,12 +75,14 @@ export default async function InvestorDetailPage({ params }: Props) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 md:px-0">
       <div className="print:hidden">
-        <Link
-          href={workspacePath(slug, '/fundraising/investoren')}
-          className="text-sm text-text-muted underline"
-        >
+        <Link href={listHref} className="text-sm text-text-muted underline">
           Alle Investoren
         </Link>
+        {selected ? (
+          <p className="mt-1 text-sm text-text-secondary">
+            Passung für das Vorhaben «{selected.title}».
+          </p>
+        ) : null}
         <PageHeader
           title={investor.name}
           subtitle="Was das Register über diesen Investor weiss, und woher. Recherchiert, nicht vom Investor bestätigt."

@@ -13,6 +13,7 @@ function makeApp(overrides: Partial<Application> = {}): Application {
     status: 'prospect',
     requestedAmount: null,
     projectFocus: null,
+    raiseId: null,
     customizationNotes: null,
     contactDate: null,
     submissionDate: null,
@@ -122,7 +123,7 @@ describe('initFieldsFromApplication', () => {
     expect(f.successFactors).toBe('Guter Fit');
   });
 
-  it('returns all 13 expected form fields', () => {
+  it('returns all 14 expected form fields', () => {
     const f = initFieldsFromApplication(makeApp());
     const expected = [
       'status',
@@ -131,6 +132,7 @@ describe('initFieldsFromApplication', () => {
       'priorityLevel',
       'assignedTo',
       'projectFocus',
+      'raiseId',
       'customizationNotes',
       'contactDate',
       'submissionDate',
@@ -157,6 +159,7 @@ describe('buildPatchPayload', () => {
     priorityLevel: '',
     assignedTo: '',
     projectFocus: '',
+    raiseId: '',
     customizationNotes: '',
     contactDate: '',
     submissionDate: '',

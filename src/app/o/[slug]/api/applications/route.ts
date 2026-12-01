@@ -29,6 +29,8 @@ import {
 } from '@/lib/utils/errors';
 import { apiError } from '@/lib/api/route-helpers';
 import { requireOrgApi, limitWrite } from '@/lib/auth/require';
+import { rejectUnknownRaise } from '@/lib/content/raises-source';
+import { raiseIdSchema } from '@/lib/schemas/raise';
 
 // Validation schema for creating applications
 const createApplicationSchema = z.object({
@@ -37,6 +39,7 @@ const createApplicationSchema = z.object({
 
   requestedAmount: z.number().positive().optional().nullable(),
   projectFocus: z.string().optional().nullable(),
+  raiseId: raiseIdSchema.optional().nullable(),
   customizationNotes: z.string().optional().nullable(),
 
   contactDate: z.string().optional().nullable(),
@@ -176,6 +179,9 @@ export async function POST(request: NextRequest) {
     }
 
     const data = validation.data;
+
+    const badRaise = await rejectUnknownRaise(data.raiseId, ORG_ID);
+    if (badRaise) return badRaise;
 
     // Verify foundation exists
     const foundation = await db

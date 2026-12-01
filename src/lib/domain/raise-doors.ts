@@ -6,6 +6,7 @@
  */
 
 import type { Instrument, Raise } from '@/lib/schemas/raise';
+import type { RaiseProfile } from '@/lib/schemas/investor';
 import { slugify } from '@/lib/tenant/org-naming';
 import type { LegalStanding } from './legal-standing';
 
@@ -82,4 +83,73 @@ export function raiseIdFor(title: string, taken: readonly string[]): string {
     const candidate = `${base}-${n}`;
     if (!taken.includes(candidate)) return candidate;
   }
+}
+
+/** One application as the Vorhaben page needs it. */
+export type RaiseApplication = {
+  status: string;
+  active: boolean;
+  requestedAmount: number | null;
+  awardedAmount: number | null;
+};
+
+export type RaiseProgress = {
+  applications: number;
+  /** Still being pursued: not accepted, rejected or withdrawn. */
+  active: number;
+  /** Asked for in running and decided applications, CHF. Unknown amounts are counted apart. */
+  requested: number;
+  requestedUnknown: number;
+  /** Granted, CHF: accepted applications with an awarded amount. */
+  awarded: number;
+  /** Share of the target granted, 0..1; null without a target in CHF. */
+  covered: number | null;
+};
+
+/**
+ * What has been asked for and granted against one Vorhaben. Withdrawn and
+ * rejected applications count as applications but not as money asked for:
+ * the sum is what is still, or was successfully, on the table.
+ */
+export function raiseProgress(
+  raise: Pick<Raise, 'amount'>,
+  apps: readonly RaiseApplication[],
+): RaiseProgress {
+  const onTable = apps.filter((a) => a.status !== 'rejected' && a.status !== 'withdrawn');
+  const requested = onTable.reduce((sum, a) => sum + (a.requestedAmount ?? 0), 0);
+  const awarded = apps
+    .filter((a) => a.status === 'accepted')
+    .reduce((sum, a) => sum + (a.awardedAmount ?? 0), 0);
+  const target = raise.amount?.currency === 'CHF' ? raise.amount.value : null;
+  return {
+    applications: apps.length,
+    active: apps.filter((a) => a.active).length,
+    requested,
+    requestedUnknown: onTable.filter((a) => a.requestedAmount === null).length,
+    awarded,
+    covered: target ? Math.min(1, awarded / target) : null,
+  };
+}
+
+/**
+ * The organisation's investor profile, narrowed to one Vorhaben: the amount
+ * sought is that Vorhaben's, or, when it has none, its reason for none.
+ * Everything else (stage, sectors, region) is the organisation's.
+ */
+export function profileForRaise(
+  profile: RaiseProfile,
+  raise: Pick<Raise, 'amount' | 'amountOpenBecause'>,
+): RaiseProfile {
+  if (raise.amount) {
+    const { currency, value } = raise.amount;
+    const notStated = { ...profile.notStated };
+    delete notStated.amount;
+    return { ...profile, amount: { currency, min: value, max: value }, notStated };
+  }
+  const rest = { ...profile };
+  delete rest.amount;
+  return {
+    ...rest,
+    notStated: { ...profile.notStated, amount: raise.amountOpenBecause ?? 'Betrag offen' },
+  };
 }
