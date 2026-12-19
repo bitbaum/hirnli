@@ -50,7 +50,7 @@
     "@bitbaum/design-tokens": "^1.9.1",
     "@bitbaum/limitkit": "^0.2.2",
     "@bitbaum/mail-kit": "^0.4.1",
-    "@bitbaum/sitekit": "^0.13.5",
+    "@bitbaum/sitekit": "^0.13.6",
     "@bitbaum/whenkit": "^0.3.4",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
