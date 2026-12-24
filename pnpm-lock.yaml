@@ -32,8 +32,8 @@ importers:
         specifier: ^0.10.2
         version: 0.10.2(react@19.3.1)
       '@bitbaum/chatkit':
-        specifier: ^0.55.0
-        version: 0.55.0(react@19.3.1)
+        specifier: ^0.56.0
+        version: 0.56.0(react@19.3.1)
       '@bitbaum/design-tokens':
         specifier: ^1.9.2
         version: 1.9.2
@@ -368,8 +368,8 @@ packages:
     peerDependencies:
       react: '>=18'
 
-  '@bitbaum/chatkit@0.55.0':
-    resolution: {integrity: sha512-+Xze0ZOC2bI/IFDZrTpCgbQUUelU7sqW23FD8sgpk+xy+xmMqed/tPuLHHyd5/Zo9EdgZ4AmJ5zIcVXjJ6tutQ==}
+  '@bitbaum/chatkit@0.56.0':
+    resolution: {integrity: sha512-k+0uF6q6wbkr/mu6Lxb6xnS42F5QLxmAunhnYJDYOw2zDhpgXe1M4N137YrwDJlTvAzIwF/Ud7ZvYonZ1LShaw==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -4241,7 +4241,7 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@bitbaum/chatkit@0.55.0(react@19.3.1)':
+  '@bitbaum/chatkit@0.56.0(react@19.3.1)':
     dependencies:
       '@bitbaum/threadkit': 0.1.3
       pdfjs-dist: 6.5.438
