@@ -1,3 +1,4 @@
+import { requireOrgPage } from '@/lib/auth/require';
 import type { Metadata } from 'next';
 import PageHeader from '@/components/layout/PageHeader';
 import {
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ScoringMethodikPage() {
+  await requireOrgPage();
   const foundations = await getAllFoundations();
   const priorityDist = computePriorityDistribution(foundations);
   const readinessDist = computeReadinessDistribution(foundations);

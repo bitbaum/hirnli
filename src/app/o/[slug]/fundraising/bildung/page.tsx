@@ -1,3 +1,4 @@
+import { requireOrgPage } from '@/lib/auth/require';
 import type { Metadata } from 'next';
 import PageHeader from '@/components/layout/PageHeader';
 import ContentNotPublished from '@/components/layout/ContentNotPublished';
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
 };
 
 export default async function BildungPage({ params }: { params: Promise<{ slug: string }> }) {
+  await requireOrgPage();
   const base = workspaceBase((await params).slug);
   const tenant = await getTenant();
 

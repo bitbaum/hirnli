@@ -1,3 +1,4 @@
+import { requireOrgPage } from '@/lib/auth/require';
 import type { Metadata } from 'next';
 import PageHeader from '@/components/layout/PageHeader';
 import { computeFunnelStats } from '@/lib/domain/pipeline-stats';
@@ -21,6 +22,7 @@ export default async function PipelineMethodikPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await requireOrgPage();
   const base = workspaceBase((await params).slug);
   const s = computeFunnelStats(await getAllFoundations());
 

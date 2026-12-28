@@ -1,3 +1,4 @@
+import { requireOrgPage } from '@/lib/auth/require';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -33,12 +34,14 @@ const KIND_LABELS = {
 } as const;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await requireOrgPage();
   const { investor: investorSlug } = await params;
   const investor = await getInvestorBySlug(investorSlug);
   return { title: investor ? investor.name : 'Investor nicht gefunden' };
 }
 
 export default async function InvestorDetailPage({ params, searchParams }: Props) {
+  await requireOrgPage();
   const { slug, investor: investorSlug } = await params;
   const { vorhaben } = await searchParams;
   const [investor, orgProfile, tenant, raises] = await Promise.all([

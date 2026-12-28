@@ -211,9 +211,14 @@ PUBLIC (anyone)                          INTERNAL (members of the organisation)
 any number of organisations ([docs/PRODUCT.md](docs/PRODUCT.md)). An organisation's
 tools and data live in its WORKSPACE, `/o/<slug>/…`: the pages under
 `src/app/o/[slug]/`, the data routes under `src/app/o/[slug]/api/`. The organisation is
-the one named in the URL, and the caller must be a signed-in member of it: the
-workspace layout checks every page, and every data handler starts with
-`requireOrgApi` (`src/lib/auth/require.ts`). Writes and model calls are rate-limited
+the one named in the URL, and the caller must be a signed-in member of it: every
+page starts with `await requireOrgPage()`, as does its `generateMetadata`, and every
+data handler starts with `requireOrgApi` (`src/lib/auth/require.ts`). A layout does
+NOT gate its pages (Next renders the page beside it), so the check in the workspace
+layout protects only the layout: from 2026-11-30 to 2026-12-28 it was the only check,
+and the pages went out to signed-out visitors inside the redirect. A test
+(`src/lib/auth/__tests__/every-workspace-page-is-gated.test.ts`) refuses a page without
+the guard, a client page, and a bare re-export of another page. Writes and model calls are rate-limited
 per person (`@bitbaum/limitkit`). The shared register of funders is changed only by
 the platform's admin (`requireOperator`; the fleet's `admin` role from
 `@bitbaum/accountkit/auth/roles`, first granted through the owner link on the account
@@ -224,7 +229,10 @@ without the gate, and a data route outside the workspace. An organisation's own 
 serves only its public pages, and only if the organisation is public
 (`org_profiles.visibility`; private is the default; an owner changes it on the overview, the operator with `scripts/set-visibility.ts`).
 The shared password (`INTERNAL_PASSWORD`) and the public mode (`INTERNAL_AUTH=off`)
-were removed on 2026-11-30; the middleware only routes hosts.
+were removed on 2026-11-30. The middleware routes hosts and sends a request for a
+workspace page that carries no session cookie to sign in before anything renders
+(`src/lib/auth/session-cookie.ts`); a cookie being present is not authorisation, the
+page's guard is.
 The accounts are on **`@bitbaum/accountkit`** (the fleet's
 account runtime, Better Auth underneath: email+password, passkeys, second factor, a
 sign-in link and password recovery by email, "Weiter mit OrangeCat" with

@@ -1,3 +1,4 @@
+import { requireOrgPage } from '@/lib/auth/require';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getTenant } from '@/lib/tenant/resolve';
@@ -22,6 +23,7 @@ interface Props {
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await requireOrgPage();
   const tenant = await getTenant();
   const { vorlage: schwerpunkt, type } = await params;
   const sp = isSchwerpunktId(schwerpunkt) ? SCHWERPUNKTE[schwerpunkt] : undefined;
@@ -35,6 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SchwerpunktGesuchDokumentPage({ params }: Props) {
+  await requireOrgPage();
   const tenant = await getTenant();
   const { slug: orgSlug, vorlage: schwerpunkt, type } = await params;
   const base = workspaceBase(orgSlug);

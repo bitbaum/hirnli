@@ -6,6 +6,7 @@
  * kind leads in Hirnli given the organisation's legal standing.
  */
 
+import { requireOrgPage } from '@/lib/auth/require';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/layout/PageHeader';
@@ -50,6 +51,7 @@ const NEXT_STATUS: Record<RaiseStatus, { to: RaiseStatus; label: string }[]> = {
 };
 
 export default async function VorhabenPage({ params }: { params: Promise<{ slug: string }> }) {
+  await requireOrgPage();
   const { slug } = await params;
   const [raises, tenant] = await Promise.all([getRaises(), getTenant()]);
   const standing = legalStanding(tenant);

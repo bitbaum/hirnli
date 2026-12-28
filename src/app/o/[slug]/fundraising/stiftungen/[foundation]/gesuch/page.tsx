@@ -1,3 +1,4 @@
+import { requireOrgPage } from '@/lib/auth/require';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getTenant } from '@/lib/tenant/resolve';
@@ -24,6 +25,7 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await requireOrgPage();
   const tenant = await getTenant();
   const { foundation: slug } = await params;
   const foundation = await getFoundationBySlug(slug);
@@ -40,6 +42,7 @@ function getPrimaryColor(gesuch: ComposedGesuch): string {
 }
 
 export default async function GesuchPage({ params }: Props) {
+  await requireOrgPage();
   const { slug: orgSlug, foundation: slug } = await params;
   const base = workspaceBase(orgSlug);
   const tenant = await getTenant();

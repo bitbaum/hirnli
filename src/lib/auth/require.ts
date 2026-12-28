@@ -12,11 +12,22 @@
  * a member of it. A page sends everyone else to sign in; a data route answers
  * 401 or 403. An organisation's own host serves only its public site.
  *
+ * EVERY page asks, as its first statement, and so does its `generateMetadata`.
+ * The workspace layout asks too, but a layout does not gate its pages: Next
+ * renders the page beside the layout, so a redirect thrown by the layout alone
+ * left the page's own output in the response. From 2026-11-30 to 2026-12-28 the
+ * layout was the only place that asked, and the members' pages went out to
+ * signed-out visitors inside the redirect. A test now holds every page to the
+ * guard (src/lib/auth/__tests__/every-workspace-page-is-gated.test.ts), and the
+ * middleware turns away a request with no session cookie before it renders.
+ *
  * Writes and model calls are also rate-limited per person through
  * @bitbaum/limitkit, so one account cannot flood an organisation's data or
  * spend its model budget.
  */
 
+import { createElement, type ComponentType, type ReactElement } from 'react';
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { NextResponse } from 'next/server';
 import { slidingWindow, toHeaders } from '@bitbaum/limitkit';
@@ -77,8 +88,9 @@ export async function requireOrgApi(
 }
 
 /**
- * For a page or layout. Sends a visitor who is not signed in to sign in and
- * back; shows a member of another organisation where their own are.
+ * For a page or layout, as its FIRST statement, before anything is read. Sends
+ * a visitor who is not signed in to sign in and back; shows a member of another
+ * organisation where their own are. Nothing after the call runs for either.
  */
 export async function requireOrgPage(minRole: OrgRole = 'member'): Promise<OrgCaller> {
   const caller = await resolveCaller(minRole);
@@ -88,6 +100,30 @@ export async function requireOrgPage(minRole: OrgRole = 'member'): Promise<OrgCa
     redirect(`/anmelden?next=${encodeURIComponent(next)}`);
   }
   redirect('/start');
+}
+
+/**
+ * A page written for somewhere else, shown in the workspace to members only.
+ *
+ * The preview of an organisation's public pages (`/o/<slug>/seite/…`) is the
+ * public pages themselves. A bare re-export ran them for anyone who asked, and
+ * in the workspace they read whichever organisation the URL names, public or
+ * private. Wrapped, the page is not rendered until the caller is shown to be a
+ * member of that organisation.
+ */
+export function membersOnly(Page: ComponentType) {
+  return async function MembersOnlyPage(): Promise<ReactElement> {
+    await requireOrgPage();
+    return createElement(Page);
+  };
+}
+
+/** The same for such a page's `generateMetadata`: its title names the organisation. */
+export function membersOnlyMetadata(generate: () => Metadata | Promise<Metadata>) {
+  return async function generateMetadata(): Promise<Metadata> {
+    await requireOrgPage();
+    return generate();
+  };
 }
 
 /** 120 writes a minute per person and organisation: far above any real use. */

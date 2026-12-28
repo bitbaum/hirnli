@@ -1,11 +1,19 @@
 /**
  * Everything under /o/<slug>/ acts as ONE organisation, named in the URL.
  *
- * The guard runs here rather than per page, so a new page added below is
- * protected by existing, not by remembering. `getOrgAccess` returns null both
- * for "not signed in" and "not a member" — we redirect rather than 404 for the
- * first, and treat the second the same way, because confirming that an
- * organisation exists would leak the customer list to anyone guessing slugs.
+ * This layout asks who is calling before it draws the organisation's name and
+ * menu. That protects the layout and nothing else: Next renders a page beside
+ * its layout, not after it, so the redirect below does not stop the page. Every
+ * page under here therefore starts with `requireOrgPage()` itself
+ * (src/lib/auth/require.ts), and a test refuses one that does not
+ * (src/lib/auth/__tests__/every-workspace-page-is-gated.test.ts). This file
+ * used to say the guard here covered the pages; it did not, and from
+ * 2026-11-30 to 2026-12-28 they went out to signed-out visitors.
+ *
+ * `getOrgAccess` returns null both for "not signed in" and "not a member" — we
+ * redirect rather than 404 for the first, and treat the second the same way,
+ * because confirming that an organisation exists would leak the customer list
+ * to anyone guessing slugs.
  */
 
 import { getThemeVocabulary } from '@/lib/content/themes-source';

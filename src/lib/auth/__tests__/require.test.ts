@@ -37,7 +37,14 @@ vi.mock('@/lib/db/client', () => ({
 vi.mock('@/lib/db/auth-schema', () => ({ user: { id: 'id', role: 'role' } }));
 
 import { NextResponse } from 'next/server';
-import { limitWrite, requireOperator, requireOrgApi, requireOrgPage } from '../require';
+import {
+  limitWrite,
+  membersOnly,
+  membersOnlyMetadata,
+  requireOperator,
+  requireOrgApi,
+  requireOrgPage,
+} from '../require';
 
 const member = { userId: 'u1', orgId: 'org_beispiel', orgSlug: 'beispiel', role: 'member' };
 
@@ -92,6 +99,47 @@ describe('requireOrgPage', () => {
     state.access = null;
     await expect(requireOrgPage()).rejects.toThrow('redirect');
     expect(state.redirectedTo).toBe('/start');
+  });
+});
+
+describe('membersOnly', () => {
+  /** A page written for somewhere else; it records that it ran. */
+  const ran = { page: 0, metadata: 0 };
+  const Page = () => {
+    ran.page++;
+    return null;
+  };
+  const metadata = async () => {
+    ran.metadata++;
+    return { title: 'Beispiel' };
+  };
+
+  beforeEach(() => {
+    ran.page = 0;
+    ran.metadata = 0;
+  });
+
+  it('hands a member the page, to be rendered after the check', async () => {
+    const element = await membersOnly(Page)();
+    expect(element.type).toBe(Page);
+    expect(await membersOnlyMetadata(metadata)()).toEqual({ title: 'Beispiel' });
+    expect(ran.metadata).toBe(1);
+  });
+
+  it('runs neither the page nor its metadata for a signed-out visitor', async () => {
+    state.session = null;
+    await expect(membersOnly(Page)()).rejects.toThrow('redirect');
+    expect(state.redirectedTo).toBe('/anmelden?next=%2Fstart');
+    await expect(membersOnlyMetadata(metadata)()).rejects.toThrow('redirect');
+    expect(ran).toEqual({ page: 0, metadata: 0 });
+  });
+
+  it('runs neither for a member of another organisation', async () => {
+    state.access = null;
+    await expect(membersOnly(Page)()).rejects.toThrow('redirect');
+    expect(state.redirectedTo).toBe('/start');
+    await expect(membersOnlyMetadata(metadata)()).rejects.toThrow('redirect');
+    expect(ran).toEqual({ page: 0, metadata: 0 });
   });
 });
 

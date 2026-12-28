@@ -141,7 +141,10 @@ describe('every data route is gated', () => {
 });
 
 describe('the tools are members only', () => {
-  it('one layout covers every page under /o/[slug]', () => {
+  it('the workspace layout asks who is calling', () => {
+    // That protects the layout, not the pages under it: each page asks for
+    // itself (every-workspace-page-is-gated.test.ts). This test used to say
+    // one layout covered every page, which is not how Next renders them.
     const layout = readFileSync('src/app/o/[slug]/layout.tsx', 'utf-8');
     expect(layout).toMatch(/const access = await getOrgAccess\(slug\);/);
     expect(layout).toMatch(/if \(!access\) redirect\(/);

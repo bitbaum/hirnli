@@ -1,3 +1,4 @@
+import { requireOrgPage } from '@/lib/auth/require';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getAllFoundations, getFoundationBySlug } from '@/lib/db/foundations-repo';
@@ -30,6 +31,7 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await requireOrgPage();
   const { foundation: slug } = await params;
   const foundation = await getFoundationBySlug(slug);
   if (!foundation) return { title: 'Stiftung nicht gefunden' };
@@ -40,6 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function FoundationDetailPage({ params }: Props) {
+  await requireOrgPage();
   const tenant = await getTenant();
   // The viewing organisation's own theme priorities. Null when it has stated
   // none, which weights every matched theme equally rather than ranking its

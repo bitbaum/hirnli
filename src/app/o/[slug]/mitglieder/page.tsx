@@ -7,8 +7,7 @@
  */
 
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { getOrgAccess } from '@/lib/auth/access';
+import { requireOrgPage } from '@/lib/auth/require';
 import { roleAtLeast } from '@/lib/auth/roles';
 import { listOrgMembers, listPendingInvitations } from '@/lib/auth/membership';
 import { PLATFORM_HOST } from '@/lib/tenant/registry';
@@ -17,10 +16,8 @@ import { MembersClient } from './MembersClient';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Mitglieder' };
 
-export default async function MitgliederPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const access = await getOrgAccess(slug);
-  if (!access) notFound();
+export default async function MitgliederPage() {
+  const access = await requireOrgPage();
 
   const [members, invitations] = await Promise.all([
     listOrgMembers(access.orgId),

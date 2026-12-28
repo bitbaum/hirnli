@@ -16,8 +16,7 @@
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { getOrgAccess } from '@/lib/auth/access';
+import { requireOrgPage } from '@/lib/auth/require';
 import { roleAtLeast } from '@/lib/auth/roles';
 import { collectFields } from '@/lib/content/block-fields';
 import { EDITABLE_BLOCKS } from '@/lib/content/editable-blocks';
@@ -29,10 +28,8 @@ export const metadata: Metadata = { title: 'Inhalte' };
 
 const TODO_MARKER = '[Bitte ergänzen]';
 
-export default async function InhaltePage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const access = await getOrgAccess(slug);
-  if (!access) notFound();
+export default async function InhaltePage() {
+  const access = await requireOrgPage();
 
   const canEdit = roleAtLeast(access.role, 'admin');
 

@@ -7,6 +7,7 @@
  * route that is not a re-export: the same move, inside the preview.
  */
 
+import { requireOrgPage } from '@/lib/auth/require';
 import { redirect } from 'next/navigation';
 import { sitePreviewBase } from '@/lib/tenant/site-path-rule';
 
@@ -15,6 +16,7 @@ export default async function LegacyVisionPreview({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<never> {
+  await requireOrgPage();
   const { slug } = await params;
   redirect(`${sitePreviewBase(slug)}/vision`);
 }
