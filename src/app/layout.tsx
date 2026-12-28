@@ -4,7 +4,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ThemeProvider } from '@/components/layout/ThemeProvider';
 import { BRANDING } from '@/lib/config/branding';
-import { getTenantOrNull } from '@/lib/tenant/resolve';
+import { getOrgAccess } from '@/lib/auth/access';
+import { getTenantOrNull, workspaceSlug } from '@/lib/tenant/resolve';
 import { PLATFORM_BRAND } from '@/lib/config/platform-brand';
 import { inter } from './fonts';
 import './globals.css';
@@ -17,7 +18,13 @@ export async function generateMetadata(): Promise<Metadata> {
   // pages too — /registrieren, /anmelden, /plattform — and the platform host
   // is not a tenant. getTenant() would redirect them all to the marketing
   // page from inside metadata, after the body had already streamed as a 200.
-  const tenant = await getTenantOrNull();
+  //
+  // A workspace URL names an organisation, and naming one grants nothing: its
+  // name goes into the title only for a member of it. Anyone else gets the
+  // product's own title, so a guessed slug does not say whether an organisation
+  // exists. This runs beside the pages, not before them, like every layout.
+  const slug = await workspaceSlug();
+  const tenant = slug && !(await getOrgAccess(slug)) ? null : await getTenantOrNull();
   const siteTitle = tenant
     ? `${tenant.name} — Transparentes Fundraising`
     : `${PLATFORM_BRAND.name} — ${PLATFORM_BRAND.tagline}`;

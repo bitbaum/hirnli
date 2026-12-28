@@ -1,3 +1,4 @@
+import { requireOrgPage } from '@/lib/auth/require';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -26,6 +27,7 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await requireOrgPage();
   const tenant = await getTenant();
   const { foundation: slug } = await params;
   const foundation = await getFoundationBySlug(slug);
@@ -37,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function GesuchDokumentPage({ params, searchParams }: Props) {
+  await requireOrgPage();
   const tenant = await getTenant();
   const { slug: orgSlug, foundation: slug } = await params;
   const base = workspaceBase(orgSlug);

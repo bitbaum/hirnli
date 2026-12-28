@@ -1,3 +1,4 @@
+import { requireOrgPage } from '@/lib/auth/require';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import FoundationListClient from './FoundationListClient';
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function StiftungenPage() {
+  await requireOrgPage();
   const [foundations, tenant] = await Promise.all([getAllFoundations(), getTenant()]);
   return (
     <Suspense fallback={<PageLoadingSpinner />}>

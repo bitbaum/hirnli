@@ -1,5 +1,5 @@
 /**
- * Host routing. Not authorisation.
+ * Host routing, and the outer door of the workspace. Not authorisation.
  *
  * This file used to be the gate in front of the tools: one shared HTTP Basic
  * password for `/fundraising/**` and nine `/api` prefixes, or no gate at all
@@ -7,13 +7,23 @@
  * organisation they belonged to (the Edge runtime cannot read the database),
  * so the one password opened every organisation's data.
  *
- * Authorisation now happens where the organisation and the person are both
- * known: `requireOrgPage()` in the tools' layout and `requireOrgApi()` at the
- * top of every data handler (src/lib/auth/require.ts). A test holds every data
- * route to that. INTERNAL_PASSWORD and INTERNAL_AUTH are no longer read.
+ * Authorisation happens where the organisation and the person are both known:
+ * `requireOrgPage()` as the first statement of every page under `/o/<slug>/`
+ * and `requireOrgApi()` at the top of every data handler
+ * (src/lib/auth/require.ts). Two tests hold every page and every data route to
+ * that. INTERNAL_PASSWORD and INTERNAL_AUTH are no longer read.
  *
- * What remains here:
+ * What this file does:
  *   - the platform host's `/` goes to the product page;
+ *   - a request for a workspace page that carries no session cookie is sent to
+ *     sign in, before anything is rendered. A cookie being PRESENT proves
+ *     nothing: this runtime cannot read the database, so it cannot tell a
+ *     session from a made-up value, nor a member from a stranger. It only
+ *     keeps a request that could never pass from reaching the pages at all;
+ *     who may see what is still decided by `requireOrgPage()`. It is here
+ *     because from 2026-11-30 to 2026-12-28 the only check was in the
+ *     workspace's layout, which does not stop its pages, and their content
+ *     went out to signed-out visitors inside the redirect;
  *   - every request carries the host and path it was made to, for the code
  *     that resolves the organisation from them.
  *
@@ -21,6 +31,8 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { safeNextPath } from '@/lib/auth/next-path';
+import { hasSessionCookie, isWorkspacePage, SIGN_IN_PATH } from '@/lib/auth/session-cookie';
 import { PLATFORM_BRAND } from '@/lib/config/platform-brand';
 import {
   isPlatformHost,
@@ -49,6 +61,18 @@ function withTenantHeader(request: NextRequest, host: string): NextResponse {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = request.headers.get('host');
+
+  // ── The workspace's outer door ───────────────────────────────────────────
+  // No session cookie, no rendering: the same redirect `requireOrgPage()` would
+  // answer with, given before a page starts. Presence only (see the top of
+  // this file); a request WITH a cookie goes on and is checked properly there.
+  if (isWorkspacePage(pathname) && !hasSessionCookie((name) => request.cookies.get(name)?.value)) {
+    const url = request.nextUrl.clone();
+    const next = safeNextPath(pathname + request.nextUrl.search, '/start');
+    url.pathname = SIGN_IN_PATH;
+    url.search = `?next=${encodeURIComponent(next)}`;
+    return NextResponse.redirect(url, 307);
+  }
 
   // ── Host routing ─────────────────────────────────────────────────────────
   // The platform host serves the product, not a tenant. Its root would
@@ -91,7 +115,14 @@ export const config = {
   // (cron routes carry their own Bearer auth via CRON_SECRET and must not be
   // touched here). It runs on every other path because every request needs
   // its host and path forwarded; who may do what is decided in the handlers.
+  //
+  // The workspace is matched a second time, with no exception for a path that
+  // ends like an image. A workspace address whose last part is chosen by the
+  // caller (`/o/<slug>/…/<id>`) would otherwise skip this file when that part
+  // ends in `.png`: past the outer door, and with the path header, which the
+  // guard reads, left for the caller to set.
   matcher: [
     '/((?!_next/static|_next/image|api/cron|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|ico|webp|woff2?)$).*)',
+    '/o/:path*',
   ],
 };

@@ -9,7 +9,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getOrgAccess } from '@/lib/auth/access';
+import { requireOrgPage } from '@/lib/auth/require';
 import { roleAtLeast } from '@/lib/auth/roles';
 import { collectFields } from '@/lib/content/block-fields';
 import { editableBlock } from '@/lib/content/editable-blocks';
@@ -23,6 +23,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ block: string }>;
 }): Promise<Metadata> {
+  await requireOrgPage();
   const { block } = await params;
   return { title: editableBlock(block)?.label ?? 'Inhalte' };
 }
@@ -32,15 +33,13 @@ export default async function BlockPage({
 }: {
   params: Promise<{ slug: string; block: string }>;
 }) {
-  const { slug, block: blockKey } = await params;
+  // First, before anything is read: a layout does not gate its pages. Whether
+  // THIS person may edit is the narrower question, asked further down.
+  const access = await requireOrgPage();
+  const { block: blockKey } = await params;
 
   const definition = editableBlock(blockKey);
   if (!definition) notFound();
-
-  // The layout above already redirected anyone without access; this is the
-  // narrower question of whether THIS person may edit.
-  const access = await getOrgAccess(slug);
-  if (!access) notFound();
 
   const stored = await getVersionedOrgContent(definition.key, definition.schema, {
     orgId: access.orgSlug,

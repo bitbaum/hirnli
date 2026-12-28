@@ -1,3 +1,4 @@
+import { requireOrgPage } from '@/lib/auth/require';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/layout/PageHeader';
@@ -26,6 +27,7 @@ export default async function InvestorenPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ vorhaben?: string }>;
 }) {
+  await requireOrgPage();
   const { slug } = await params;
   const { vorhaben } = await searchParams;
   const [investors, orgProfile, tenant, raises] = await Promise.all([

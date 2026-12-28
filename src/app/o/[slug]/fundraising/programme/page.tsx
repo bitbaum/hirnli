@@ -5,6 +5,7 @@
  * What a page does not state says so. Hirnli applies to no programme.
  */
 
+import { requireOrgPage } from '@/lib/auth/require';
 import type { Metadata } from 'next';
 import PageHeader from '@/components/layout/PageHeader';
 import Badge from '@/components/ui/Badge';
@@ -62,6 +63,7 @@ function SourcedLine({ label, fact }: { label: string; fact: Fact }) {
 }
 
 export default async function ProgrammePage({ params }: { params: Promise<{ slug: string }> }) {
+  await requireOrgPage();
   const { slug } = await params;
   const [programmes, tenant, vocabulary] = await Promise.all([
     getAllProgrammes(),

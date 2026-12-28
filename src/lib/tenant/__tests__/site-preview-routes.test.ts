@@ -2,11 +2,15 @@
  * The preview in the workspace shows the public pages themselves.
  *
  * Every page of an organisation's public site (`src/app/(tenant)`) is also
- * reachable for its members at `/o/<slug>/seite/…`, by re-export. These are
- * source tests on purpose: the failures they guard against are a file that is
- * missing (a public page added later, with no preview), a copy that drifts
- * from the page it copies, and a link in the tools that leads to a path the
- * platform's host does not have.
+ * reachable for its members at `/o/<slug>/seite/…`: the public page itself,
+ * behind `membersOnly` (src/lib/auth/require.ts). Until 2026-12-28 the preview
+ * was a bare re-export, which ran the page for anyone who asked, and in the
+ * workspace a page reads whichever organisation the URL names.
+ *
+ * These are source tests on purpose: the failures they guard against are a
+ * file that is missing (a public page added later, with no preview), a copy
+ * that drifts from the page it copies, and a link in the tools that leads to a
+ * path the platform's host does not have.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -40,7 +44,45 @@ const isRedirectOnly = (source: string) => /\bpermanentRedirect\(/.test(source);
 /** JSX: a closing tag, a self-closing one, or a fragment. */
 const MARKUP = /<\/[A-Za-z]|\/>|<>/;
 
+/** A file that is one re-export and nothing else: a loading screen. */
 const RE_EXPORT = /^export \{ ([\w, ]+) \} from '(@\/app\/\(tenant\)\/[\w\-/]+)';$/;
+
+/**
+ * A preview page: the public page, imported and handed to `membersOnly`, with
+ * whatever else the public page exports for Next passed on. Returns the file
+ * it is the preview of and the names it passes on, or null for any other shape.
+ */
+function previewOf(source: string): { from: string; names: string[] } | null {
+  const lines = source.split('\n').filter((line) => line.trim() !== '');
+  const page =
+    /^import Page(, \{ generateMetadata as publicMetadata \})? from '(@\/app\/\(tenant\)\/[\w\-/]+)';$/.exec(
+      lines[0] ?? '',
+    );
+  if (!page) return null;
+  const from = page[2];
+  const names = ['default'];
+  const rest = lines.slice(1);
+
+  const guard = page[1]
+    ? "import { membersOnly, membersOnlyMetadata } from '@/lib/auth/require';"
+    : "import { membersOnly } from '@/lib/auth/require';";
+  if (rest.shift() !== guard) return null;
+
+  if (page[1]) {
+    if (rest.shift() !== 'export const generateMetadata = membersOnlyMetadata(publicMetadata);') {
+      return null;
+    }
+    names.push('generateMetadata');
+  }
+  const passed = /^export \{ ([\w, ]+) \} from '([^']+)';$/.exec(rest[0] ?? '');
+  if (passed) {
+    if (passed[2] !== from) return null;
+    names.push(...passed[1].split(',').map((n) => n.trim()));
+    rest.shift();
+  }
+  if (rest.shift() !== 'export default membersOnly(Page);') return null;
+  return rest.length === 0 ? { from, names } : null;
+}
 
 describe('every public page has a preview', () => {
   it('finds the pages it is meant to check', () => {
@@ -50,7 +92,7 @@ describe('every public page has a preview', () => {
   for (const page of publicPages) {
     const route = relative(PUBLIC_DIR, page);
 
-    it(`${route} is re-exported under the preview`, () => {
+    it(`${route} is shown under the preview, to members only`, () => {
       const counterpart = join(PREVIEW_DIR, route);
       expect(existsSync(counterpart), `missing ${counterpart}`).toBe(true);
 
@@ -64,13 +106,16 @@ describe('every public page has a preview', () => {
         return;
       }
 
-      const match = RE_EXPORT.exec(preview);
-      expect(match, `${counterpart} must be one re-export and nothing else`).not.toBeNull();
-      const [, names, from] = match!;
+      const shown = previewOf(preview);
+      expect(
+        shown,
+        `${counterpart} must be the public page behind membersOnly and nothing else`,
+      ).not.toBeNull();
+      const { names: exported, from } = shown!;
       expect(`src/${from.slice(2)}.tsx`).toBe(page);
 
-      // Whatever the page exports for Next, the preview passes on.
-      const exported = names.split(',').map((n) => n.trim());
+      // Whatever the page exports for Next, the preview passes on; a title
+      // that names the organisation, behind the same check as the page.
       expect(exported).toContain('default');
       for (const name of ['generateMetadata', 'metadata', 'dynamic', 'revalidate']) {
         const has = new RegExp(`^export (?:async )?(?:function|const) ${name}\\b`, 'm').test(
@@ -97,16 +142,19 @@ describe('the preview holds no pages of its own', () => {
     expect(previewFiles.length).toBeGreaterThan(10);
   });
 
-  it('every file but the layout is a re-export of a public file, or the old address', () => {
+  it('every file but the layout shows a public file, or the old address', () => {
     for (const file of previewFiles) {
       if (file === join(PREVIEW_DIR, 'layout.tsx')) continue;
       const source = code(readFileSync(file, 'utf-8'));
       // No markup: nothing is drawn here that the public page does not draw.
       expect(source, file).not.toMatch(MARKUP);
 
-      const match = RE_EXPORT.exec(source);
-      if (match) {
-        const original = `src/${match[2].slice(2)}.tsx`;
+      // A page is the public page behind membersOnly. Only a loading screen,
+      // which reads nothing, is still passed on as it is.
+      const isPage = /(^|\/)page\.tsx$/.test(file);
+      const from = isPage ? previewOf(source)?.from : RE_EXPORT.exec(source)?.[2];
+      if (from) {
+        const original = `src/${from.slice(2)}.tsx`;
         expect(existsSync(original), `${file} re-exports a file that is gone`).toBe(true);
         expect(relative(PREVIEW_DIR, file)).toBe(relative(PUBLIC_DIR, original));
         continue;
@@ -114,7 +162,7 @@ describe('the preview holds no pages of its own', () => {
       const original = join(PUBLIC_DIR, relative(PREVIEW_DIR, file));
       expect(
         existsSync(original) && isRedirectOnly(readFileSync(original, 'utf-8')),
-        `${file} is neither a re-export nor the preview of a redirect`,
+        `${file} is neither a public file shown here nor the preview of a redirect`,
       ).toBe(true);
     }
   });

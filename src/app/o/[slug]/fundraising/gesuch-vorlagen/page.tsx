@@ -1,3 +1,4 @@
+import { requireOrgPage } from '@/lib/auth/require';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Card from '@/components/ui/Card';
@@ -13,6 +14,7 @@ import { SCHWERPUNKTE, SCHWERPUNKT_IDS } from '@/lib/config/schwerpunkte';
 import { workspaceBase } from '@/lib/tenant/workspace-path';
 
 export async function generateMetadata(): Promise<Metadata> {
+  await requireOrgPage();
   const tenant = await getTenant();
   return {
     title: `Gesuch-Vorlagen — ${tenant.name}`,
@@ -61,6 +63,7 @@ export default async function GesuchVorlagenPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await requireOrgPage();
   const base = workspaceBase((await params).slug);
   const tenant = await getTenant();
   const generisch = resolveTemplateLabels(tenant)['generisch'];

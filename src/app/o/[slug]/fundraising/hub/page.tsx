@@ -1,3 +1,4 @@
+import { requireOrgPage } from '@/lib/auth/require';
 import type { Metadata } from 'next';
 import CTABanner from '@/components/ui/CTABanner';
 import PageHeader from '@/components/layout/PageHeader';
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HubPage({ params }: { params: Promise<{ slug: string }> }) {
+  await requireOrgPage();
   const base = workspaceBase((await params).slug);
   const tenant = await getTenant();
 

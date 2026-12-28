@@ -3,11 +3,12 @@
  *
  * A private organisation's own host serves nothing, so without this its
  * members could not see the pages they are writing. Every page below is the
- * public page itself, re-exported from `src/app/(tenant)`: what a member sees
- * here is what a visitor would see there.
+ * public page itself, from `src/app/(tenant)`, behind `membersOnly`: what a
+ * member sees here is what a visitor would see there.
  *
- * Membership is checked by the workspace layout above. That layout also
- * provides what the pages read: the tenant, its branding and themes
+ * Membership is checked here and in every page below, each for itself: a
+ * layout does not gate its pages (src/lib/auth/require.ts). The workspace
+ * layout above provides what the pages read: the tenant, its branding and themes
  * (`TenantProvider`, the same values the public layout passes) and the link
  * base `/o/<slug>/seite` (`SiteBaseProvider`), so links between the pages stay
  * inside the preview. Neither is provided a second time here.
@@ -19,7 +20,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { eq } from 'drizzle-orm';
-import { getOrgAccess } from '@/lib/auth/access';
+import { requireOrgPage } from '@/lib/auth/require';
 import { db } from '@/lib/db/client';
 import { orgDomains, orgProfiles } from '@/lib/db/schema';
 import { parseVisibility } from '@/lib/tenant/visibility';
@@ -31,18 +32,10 @@ import { SitePreviewNav } from '@/components/layout/SitePreviewNav';
 /** Members only, and a copy of pages that have their own address when public. */
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-export default async function SitePreviewLayout({
-  children,
-  params,
-}: {
-  children: React.ReactNode;
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const access = await getOrgAccess(slug);
-  // The workspace layout already redirected; this satisfies the type. A funder
-  // speaks for a register entry and has no public pages of its own.
-  if (!access || access.kind === 'funder') notFound();
+export default async function SitePreviewLayout({ children }: { children: React.ReactNode }) {
+  const access = await requireOrgPage();
+  // A funder speaks for a register entry and has no public pages of its own.
+  if (access.kind === 'funder') notFound();
 
   const [[profileRow], [domain], hiddenHrefs] = await Promise.all([
     db

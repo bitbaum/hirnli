@@ -4,6 +4,25 @@ What changed on Hirnli, newest first. Each entry is dated by the day it reached
 `main`. Loki reads this file for the product's public profile, and the site's
 changelog page renders that profile.
 
+## 2026-12-28
+
+### Fixed
+
+- Members' pages no longer send their content to visitors who are not signed
+  in. Since the tools moved into the workspace on 30 November, a request
+  without a sign-in was answered with the redirect to the sign-in page, but
+  the response still carried the page it had asked for: an organisation's
+  list of foundations with what it keeps about them, its applications, and
+  from 1 December the preview of its public pages, for a private organisation
+  too. The check stood in one place in front of all pages, where it does not
+  stop them. Now every page checks for itself, before it reads anything, that
+  the caller is a member of the organisation; a request without a sign-in is
+  turned away before a page is rendered; and a test refuses a page without the
+  check. The data routes were not affected: they have asked for a member since
+  30 November.
+- The title of a workspace page names the organisation only to its members.
+  It named it to anyone who asked for the address.
+
 ## 2026-12-01
 
 ### Added

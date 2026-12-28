@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { getOrgAccess } from '@/lib/auth/access';
+import { requireOrgPage } from '@/lib/auth/require';
 import { db } from '@/lib/db/client';
 import { orgDomains, orgProfiles } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
@@ -17,22 +16,14 @@ import { VisibilityForm } from './VisibilityForm';
 import { roleAtLeast } from '@/lib/auth/roles';
 import { LegalStandingNotice } from '@/components/foundation/LegalStandingNotice';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const access = await getOrgAccess(slug);
-  return { title: access ? access.orgName : 'Organisation' };
+export async function generateMetadata(): Promise<Metadata> {
+  const access = await requireOrgPage();
+  return { title: access.orgName };
 }
 
-export default async function OrgHome({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const access = await getOrgAccess(slug);
-  // The layout already redirected; this satisfies the type and covers the
-  // theoretical case of membership being revoked between the two calls.
-  if (!access) notFound();
+export default async function OrgHome() {
+  // First, before anything is read: a layout does not gate its pages.
+  const access = await requireOrgPage();
 
   // A funder has no org_profiles row and no site of its own — it speaks for a
   // register entry. Reading a seeker's profile for one would throw, so the two
