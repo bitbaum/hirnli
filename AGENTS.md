@@ -28,6 +28,13 @@ into this file.
   not fit the model, find another way (another format or publisher, the
   official tool measured, the model extended) and do it. What truly cannot be
   done yet is tracked with its plan, never presented as a limit of the product.
+- **Work from the plan, and keep it true** (the owner, 2026-12-26). The plan is
+  `docs/prd/<name>/PRD.md` where there is one, else `ROADMAP.md`. Read it
+  before you start; with Loki's tools connected, `loki_plan_read` shows it with
+  the owner's newest changes. In the same pull request, tick what you finished
+  and write in what was decided or added. End a commit message with
+  `PRD: <item ID>` where the item has one, or `PRD: none, <why>`. Loki lists
+  what was built and is in no plan.
 - **We improve as we work.** Every session leaves the system better at the
   next one. When something fails, fix the cause where it lives (package,
   template, check, prompt, these rules) and add the check that would have
@@ -35,6 +42,13 @@ into this file.
   Gemini, Cursor), study how theirs works and take the good parts. Write what
   the next agent needs where it will read it, dated (fleet `AGENTS.md`, "We
   improve as we work").
+- **We only pay when somebody pays us** (the owner, 2026-12-23). A person's own
+  AI key pays for itself: we are the plumbing. A subscriber's models are paid
+  out of what they paid, never more. Everybody else gets free models and a
+  clear offer to subscribe or bring a key. No spending on free users, tools or
+  ads until the owner sets a loss budget in the back office
+  (`@bitbaum/adminkit/spend`, `AiMoney`); do not propose any. Never write a
+  second set of these limits in an app (fleet `AGENTS.md`, "Money").
 - **Every page leads to an action.** What a reader learns, they can act on
   from the same screen: file, pay, apply, compare, ask, contact.
 - **One shape per kind.** Things of the same kind look the same and sit in the
