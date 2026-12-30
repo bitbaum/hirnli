@@ -32,8 +32,8 @@ importers:
         specifier: ^0.10.2
         version: 0.10.2(react@19.3.1)
       '@bitbaum/chatkit':
-        specifier: ^0.71.0
-        version: 0.71.0(react@19.3.1)
+        specifier: ^0.71.1
+        version: 0.71.1(react@19.3.1)
       '@bitbaum/design-tokens':
         specifier: ^1.9.2
         version: 1.9.2
@@ -44,8 +44,8 @@ importers:
         specifier: ^0.4.1
         version: 0.4.1
       '@bitbaum/sitekit':
-        specifier: ^0.16.1
-        version: 0.16.1(react@19.3.1)
+        specifier: ^0.19.0
+        version: 0.19.0(react@19.3.1)
       '@bitbaum/whenkit':
         specifier: ^0.3.4
         version: 0.3.4(react@19.3.1)
@@ -369,8 +369,8 @@ packages:
     peerDependencies:
       react: '>=18'
 
-  '@bitbaum/chatkit@0.71.0':
-    resolution: {integrity: sha512-H0JrS/KdhQyJKBW2ZbA3A7Rzd7V9Euymbj3QzPQUO8YOicCnrFm9sqM/PU6igd8I6keLTNPS3yTtFOPQfWv6Dw==}
+  '@bitbaum/chatkit@0.71.1':
+    resolution: {integrity: sha512-nG0TFomcyrI0nGe1b98g/vPxIviFwF8EwWqPn+9JWh6Q8QoL0LHrLEK6GGbBtnPhf/1wnZHIQ+AfNFeY6BHZGw==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -398,8 +398,8 @@ packages:
       nodemailer:
         optional: true
 
-  '@bitbaum/sitekit@0.16.1':
-    resolution: {integrity: sha512-uiFr7XBvfG27iWiPIkahBgrMbqi4+zfxkbH06sY82NdSqw/yCmkmYwFDuIAw0PSDWqwJLqTjoRfuKh1AINEvaw==}
+  '@bitbaum/sitekit@0.19.0':
+    resolution: {integrity: sha512-9e6vpgahEFZv0IXVpQP5vC6TPV5Or6akix8FVhgL0O1JwbsZn+dhxNNzAjH8kGKH0anWs+4UiQXN9HbV0mh9yg==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -4243,7 +4243,7 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@bitbaum/chatkit@0.71.0(react@19.3.1)':
+  '@bitbaum/chatkit@0.71.1(react@19.3.1)':
     dependencies:
       '@bitbaum/threadkit': 0.1.3
       pdfjs-dist: 6.5.438
@@ -4257,7 +4257,7 @@ snapshots:
 
   '@bitbaum/mail-kit@0.4.1': {}
 
-  '@bitbaum/sitekit@0.16.1(react@19.3.1)':
+  '@bitbaum/sitekit@0.19.0(react@19.3.1)':
     dependencies:
       react: 19.3.1
       zod: 4.6.7
