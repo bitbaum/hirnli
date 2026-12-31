@@ -42,7 +42,7 @@
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.20",
     "@better-auth/passkey": "^1.7.20",
-    "@bitbaum/accountkit": "^0.48.0",
+    "@bitbaum/accountkit": "^0.48.2",
     "@bitbaum/ai-kit": "^1.48.1",
     "@bitbaum/bip-kit": "^0.18.0",
     "@bitbaum/chartkit": "^0.10.2",
