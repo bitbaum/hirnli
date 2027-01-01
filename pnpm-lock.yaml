@@ -23,7 +23,7 @@ importers:
         specifier: ^0.50.1
         version: 0.50.1(7ffcc22d7175e92e7e022bc8d14f18f3)
       '@bitbaum/ai-kit':
-        specifier: ^1.49.0
+        specifier: ^1.49.1
         version: 1.49.1(react@19.3.1)
       '@bitbaum/bip-kit':
         specifier: ^0.20.0
